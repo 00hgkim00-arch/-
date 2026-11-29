@@ -421,6 +421,10 @@
 
         <div class="corridor" style="left:3.5%;top:42.5%;width:93%;height:13%">
           <span class="corr-label">복도</span>
+          <span class="f sofa" style="left:13%;top:34%;width:9%;height:34%"></span>
+          <span class="f plant" style="left:1.6%;top:26%;width:1.4%;height:48%"></span>
+          <span class="f plant" style="left:95.4%;top:26%;width:1.4%;height:48%"></span>
+          <span class="f cup" style="left:52%;top:44%"></span>
         </div>
 
         <div class="zone" data-room="dev" role="button" tabindex="0" aria-label="개발·QA실 열기" style="--zc:#34d399;left:3.5%;top:57.5%;width:93%;height:38%">
@@ -604,33 +608,33 @@
 
   /* 자음 피클 캐릭터 도형 (viewBox 100x100) */
   var CH = {
-    wong:{ c1:'#BAE6FD', c2:'#38BDF8', shade:'#0B3B57',
+    wong:{ c1:'#BAE6FD', c2:'#38BDF8', shade:'#2A6E92',
       paths:['M25 36 H75'], thin:['M39 14 H61'], circles:[{cx:50,cy:67,r:18}],
       plate:{cx:50,cy:67,rx:10.2,ry:9.6}, eyes:[[45.4,64.6],[54.6,64.6]], er:2.9,
       smile:'M46.4 70.8 q3.6 3 7.2 0', blush:[[41.6,71.4],[58.4,71.4]] },
-    director:{ c1:'#DDD6FE', c2:'#8B5CF6', shade:'#2A1B4D',
+    director:{ c1:'#DDD6FE', c2:'#8B5CF6', shade:'#5B3FA8',
       paths:['M70 22 H32 V78 H70'], thin:[], circles:[],
       plate:{cx:58,cy:50,rx:9,ry:8.4}, eyes:[[54.6,47.8],[62.2,47.8]], er:2.5,
       smile:'M55.4 53.8 q3.2 2.8 6.4 0', blush:[[51.6,52.6],[65.2,52.6]] },
-    painter:{ c1:'#FED7AA', c2:'#FB7185', shade:'#4A1D26',
+    painter:{ c1:'#FED7AA', c2:'#FB7185', shade:'#8C3B4A',
       paths:[], thin:[], circles:[{cx:50,cy:50,r:26}],
       plate:{cx:50,cy:48,rx:15,ry:13.4}, eyes:[[44.4,45.4],[55.6,45.4]], er:3.3,
       smile:'M45 54 q5 4 10 0', blush:[[38.5,53.5],[61.5,53.5]],
       extra:'<g><line x1="77" y1="86" x2="86" y2="68" stroke="#F3DFC0" stroke-width="3" stroke-linecap="round"/><rect x="84.2" y="63.4" width="3.4" height="5" rx="1" transform="rotate(-24 86 66)" fill="#CBD5E1"/><circle cx="87.6" cy="60.4" r="2.7" fill="#FB7185"/></g>' },
-    thinker:{ c1:'#A7F3D0', c2:'#10B981', shade:'#0B3B32',
+    thinker:{ c1:'#A7F3D0', c2:'#10B981', shade:'#0B6B50',
       paths:['M50 24 L28 80','M50 24 L72 80'], thin:[], circles:[],
       plate:{cx:50,cy:60,rx:8.4,ry:7.8}, eyes:[[46.6,58.2],[53.4,58.2]], er:2.5,
       smile:'M47.2 63.6 q2.8 2.6 5.6 0', blush:[[44.4,62.2],[55.6,62.2]] },
-    dev:{ c1:'#C7D2FE', c2:'#4F46E5', shade:'#1E1B4B',
+    dev:{ c1:'#C7D2FE', c2:'#4F46E5', shade:'#3B3596',
       paths:['M30 28 H64 V78'], thin:[], circles:[],
       plate:{cx:47,cy:54,rx:11,ry:10.2}, eyes:[[42.6,52],[51.4,52]], er:2.8,
       smile:'M43 58 q4 3.2 8 0', blush:[[39.4,57.2],[55.2,57.2]] },
-    qa:{ c1:'#FDE68A', c2:'#F59E0B', shade:'#4A2B06',
+    qa:{ c1:'#FDE68A', c2:'#F59E0B', shade:'#8A5B08',
       paths:['M32 26 H66 V78'], thin:['M32 52 H58'], circles:[],
       plate:{cx:44,cy:65,rx:10.4,ry:9.4}, eyes:[[40.2,63.2],[47.8,63.2]], er:2.7,
       smile:'M40.6 68.6 q3.4 2.8 6.8 0', blush:[[37.6,67.4],[50.4,67.4]],
       extra:'<g stroke="#FFF7DB" stroke-width="2.8" fill="none" stroke-linecap="round"><circle cx="78" cy="66" r="7.6"/><path d="M83.6 71.6 L91 79"/></g>' },
-    fixer:{ c1:'#FECDD3', c2:'#E11D48', shade:'#4C0519',
+    fixer:{ c1:'#FECDD3', c2:'#E11D48', shade:'#8E1035',
       paths:['M50 30 L28 80','M50 30 L72 80'], thin:['M27 24 H73'], circles:[],
       plate:{cx:50,cy:56,rx:8.6,ry:7.9}, eyes:[[47,54.2],[53,54.2]], er:2.4,
       smile:'M47.6 59.6 q2.4 2.4 4.8 0', blush:[[45,58.2],[55,58.2]] }
