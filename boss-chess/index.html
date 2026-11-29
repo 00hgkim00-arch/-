@@ -123,7 +123,7 @@
 
   /* boss token */
   .bossEl{position:absolute;z-index:6;left:37.5%;top:0;width:25%;height:25%;pointer-events:none;transition:left .34s cubic-bezier(.3,.8,.3,1),top .34s cubic-bezier(.3,.8,.3,1);will-change:left,top}
-  .bossEl .fenrir{width:100%;height:100%;display:block;overflow:visible;transform:scale(1.07);transform-origin:50% 52%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.75))}
+  .bossEl .fenrir{width:100%;height:100%;display:block;overflow:visible;transform:scale(1.02);transform-origin:50% 54%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.75))}
   .bossEl .breathe{animation:bossBreathe 4s ease-in-out infinite;transform-origin:50% 88%}
   @keyframes bossBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.022)}}
   .bossEl.hit .fenrir{animation:bossHit .42s ease-out}
@@ -370,7 +370,7 @@
     </div>
     <div class="sheet-body">
       <h3>🎯 목표</h3>
-      <p>하단 백 진영의 기물로 상단의 거대 늑대 <b>펜리르(2×2칸 · HP 20)</b>를 쓰러뜨리면 승리합니다. 펜리르나 늑대에게 <b>내 킹이 잡히면</b> 패배합니다.</p>
+      <p>하단 백 진영의 기물로 상단의 거대 늑대 <b>펜리르(2×2칸 · HP 20)</b>를 쓰러뜨리면 승리합니다. <b>펜리르의 몸에 내 킹이 짓밟히면</b> 패배합니다. (늑대는 킹을 물지 않습니다)</p>
 
       <h3>♟ 내 기물과 초능력 · 데미지</h3>
       <table class="tbl">
