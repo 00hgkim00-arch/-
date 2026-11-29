@@ -209,8 +209,10 @@
   .log li.boss{color:#ffc9c9}
   .log li.sys{color:#8fa6bd}
   .codex-list{display:grid;gap:5px;margin:0;padding:0;list-style:none;font-size:11.3px;color:#a9c1d4}
-  .codex-list li{display:flex;gap:6px;justify-content:space-between;align-items:baseline}
-  .codex-list b{color:#dff2ff;font-weight:800;flex:none}
+  .codex-list li{display:flex;gap:6px;justify-content:space-between;align-items:center}
+  .codex-list b{color:#dff2ff;font-weight:800;flex:none;margin-right:auto}
+  .codex-list .cx{width:18px;height:18px;flex:none;display:grid;place-items:center;font-size:13px;line-height:1}
+  .codex-list .cx svg{width:18px;height:18px}
   .codex-list em{font-style:normal;color:#8fa6bd;text-align:right}
   .codex-btn{width:100%;margin-top:8px}
 
@@ -348,13 +350,13 @@
     <div class="card">
       <div class="cardhead">기물 도감 <span class="sp">데미지</span></div>
       <ul class="codex-list">
-        <li><b>♙ 폰 · 1</b><em>약점 찌르기 3 (적 인접)</em></li>
-        <li><b>♘ 나이트 · 3</b><em>암살 복귀 6 치명타</em></li>
-        <li><b>♗ 비숍 · 3</b><em>광선 6 (반사 1회)</em></li>
-        <li><b>♖ 룩 · 5</b><em>성벽 2턴 · 충돌 -2</em></li>
-        <li><b>♕ 퀸 · 8</b><em>돌파로 아군 넘기</em></li>
-        <li><b>♔ 킹 · 2</b><em>허수아비 1회 보호</em></li>
-        <li><b>🐺 늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
+        <li><span class="cx" data-pc="p"></span><b>폰 · 1</b><em>약점 찌르기 3 (적 인접)</em></li>
+        <li><span class="cx" data-pc="n"></span><b>나이트 · 3</b><em>암살 복귀 6 치명타</em></li>
+        <li><span class="cx" data-pc="b"></span><b>비숍 · 3</b><em>광선 6 (반사 1회)</em></li>
+        <li><span class="cx" data-pc="r"></span><b>룩 · 5</b><em>성벽 2턴 · 충돌 -2</em></li>
+        <li><span class="cx" data-pc="q"></span><b>퀸 · 8</b><em>돌파로 아군 넘기</em></li>
+        <li><span class="cx" data-pc="k"></span><b>킹 · 2</b><em>허수아비 1회 보호</em></li>
+        <li><span class="cx wf">🐺</span><b>늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
       </ul>
       <button class="btn codex-btn" id="rulesBtn2" type="button">? 전체 규칙 보기</button>
     </div>
@@ -1921,6 +1923,10 @@
   });
 
   /* ============ boot ============ */
+  (function fillCodex(){
+    var nodes = document.querySelectorAll('.codex-list .cx[data-pc]');
+    for(var i=0;i<nodes.length;i++){ nodes[i].innerHTML = pieceSvg(nodes[i].getAttribute('data-pc'), true); }
+  })();
   newGame();
   window.addEventListener('resize', function(){ /* layout is CSS-driven */ });
 })();
