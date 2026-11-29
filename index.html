@@ -127,8 +127,8 @@
     background-image:repeating-linear-gradient(90deg,rgba(127,216,255,.1) 0 10px,transparent 10px 26px);background-size:100% 2px;background-position:center;background-repeat:no-repeat}
   .corr-label{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:9.5px;font-weight:800;letter-spacing:.22em;color:#5f86a3}
 
-  .door{position:absolute;z-index:2;background:#0b1725;border-left:1px solid rgba(150,195,235,.35);border-right:1px solid rgba(150,195,235,.35)}
-  .door::after{content:"";position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(180deg,rgba(127,216,255,.16),transparent);}
+  .door{position:absolute;z-index:2;background:linear-gradient(180deg,#15293c,#0d1c2b);border-left:1px solid rgba(150,195,235,.5);border-right:1px solid rgba(150,195,235,.5);border-radius:1px}
+  .door::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:1px;background:rgba(127,216,255,.45)}
 
   /* furniture */
   .f{position:absolute;z-index:1;pointer-events:none;border-radius:4px}
@@ -154,11 +154,11 @@
   .easel::after{content:"";position:absolute;left:22%;bottom:18%;width:56%;height:12%;background:rgba(56,182,247,.45)}
 
   /* pickles on the map */
-  .pickle{position:absolute;z-index:6;width:38px;height:44px;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:end center;transition:transform .18s}
-  @media (min-width:760px){ .pickle{width:54px;height:62px} }
+  .pickle{position:absolute;z-index:6;width:46px;height:54px;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:end center;transition:transform .18s}
+  @media (min-width:760px){ .pickle{width:68px;height:78px} }
   .pickle:hover,.pickle:focus-visible{transform:translate(-50%,-50%) scale(1.08);outline:none}
   .pickle.on{z-index:9}
-  .pickle .fig{display:block;width:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+  .pickle .fig{display:block;width:100%;filter:drop-shadow(0 5px 7px rgba(0,0,0,.6));background:radial-gradient(58% 52% at 50% 62%,rgba(190,235,255,.16),transparent 72%);border-radius:50%}
   .pickle .nm{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font-size:8.5px;font-weight:800;letter-spacing:-.02em;color:#dff2ff;background:rgba(6,16,28,.82);border:1px solid rgba(140,195,235,.25);border-radius:999px;padding:0 5px;white-space:nowrap;line-height:12px}
   @media (min-width:760px){ .pickle .nm{font-size:10px;bottom:-13px;line-height:14px} }
   .pickle::after{content:"";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:22px;height:4px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(1.5px);z-index:-1}
@@ -407,10 +407,10 @@
           <span class="f plant" style="left:92%;top:74%;width:6%;height:18%"></span>
         </div>
 
-        <span class="door" style="left:19%;top:39.5%;width:7%;height:6%"></span>
-        <span class="door" style="left:65%;top:39.5%;width:7%;height:6%"></span>
-        <span class="door" style="left:22%;top:54.5%;width:7%;height:6%"></span>
-        <span class="door" style="left:70%;top:54.5%;width:7%;height:6%"></span>
+        <span class="door" style="left:19%;top:39.2%;width:6%;height:3.2%"></span>
+        <span class="door" style="left:66%;top:39.2%;width:6%;height:3.2%"></span>
+        <span class="door" style="left:22%;top:56.3%;width:6%;height:3.2%"></span>
+        <span class="door" style="left:70%;top:56.3%;width:6%;height:3.2%"></span>
 
         <div class="bubble" id="mapBubble" role="status" aria-live="polite"></div>
       </div>
@@ -578,14 +578,14 @@
       plate:{cx:50,cy:67,rx:10.2,ry:9.6}, eyes:[[45.4,64.6],[54.6,64.6]], er:2.9,
       smile:'M46.4 70.8 q3.6 3 7.2 0', blush:[[41.6,71.4],[58.4,71.4]] },
     director:{ c1:'#DDD6FE', c2:'#8B5CF6', shade:'#2A1B4D',
-      paths:['M70 26 H38 V74 H70'], thin:[], circles:[],
-      plate:{cx:55,cy:50,rx:11.6,ry:10.8}, eyes:[[50.4,47.6],[59.6,47.6]], er:2.9,
-      smile:'M51 54.2 q4 3.4 8 0', blush:[[47,53],[63,53]] },
+      paths:['M70 22 H32 V78 H70'], thin:[], circles:[],
+      plate:{cx:58,cy:50,rx:9,ry:8.4}, eyes:[[54.6,47.8],[62.2,47.8]], er:2.5,
+      smile:'M55.4 53.8 q3.2 2.8 6.4 0', blush:[[51.6,52.6],[65.2,52.6]] },
     painter:{ c1:'#FED7AA', c2:'#FB7185', shade:'#4A1D26',
       paths:[], thin:[], circles:[{cx:50,cy:50,r:26}],
       plate:{cx:50,cy:48,rx:15,ry:13.4}, eyes:[[44.4,45.4],[55.6,45.4]], er:3.3,
       smile:'M45 54 q5 4 10 0', blush:[[38.5,53.5],[61.5,53.5]],
-      extra:'<g stroke-linecap="round"><path d="M78 84 L89 60" stroke="#FDE68A" stroke-width="3.4" fill="none"/><circle cx="90.4" cy="57.4" r="3.1" fill="#FFF3C4"/><circle cx="86" cy="88" r="2.1" fill="#FDBA74" opacity=".85"/></g>' },
+      extra:'<g><line x1="77" y1="86" x2="86" y2="68" stroke="#F3DFC0" stroke-width="3" stroke-linecap="round"/><rect x="84.2" y="63.4" width="3.4" height="5" rx="1" transform="rotate(-24 86 66)" fill="#CBD5E1"/><circle cx="87.6" cy="60.4" r="2.7" fill="#FB7185"/></g>' },
     thinker:{ c1:'#A7F3D0', c2:'#10B981', shade:'#0B3B32',
       paths:['M50 24 L28 80','M50 24 L72 80'], thin:[], circles:[],
       plate:{cx:50,cy:60,rx:8.4,ry:7.8}, eyes:[[46.6,58.2],[53.4,58.2]], er:2.5,
@@ -639,7 +639,7 @@
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   /* ================= map pickles ================= */
-  var PICKLE_POS = { wong:[13.5,31], director:[30.5,33.5], painter:[60,32], thinker:[84,32], dev:[15,80], qa:[45,82], fixer:[73,79] };
+  var PICKLE_POS = { wong:[13.5,29.5], director:[30.5,31.5], painter:[60,30.5], thinker:[84,30.5], dev:[15,78], qa:[45,80], fixer:[73,77] };
   var map = document.getElementById('officeMap');
   var bubble = document.getElementById('mapBubble');
 
@@ -819,9 +819,9 @@
   /* ================= open chat ================= */
   var feedEl = document.getElementById('feed');
   var CHAT_ROOM = {
-    command:'지휘실로 오셨네요. 오늘 일정부터 정리해 드릴게요.',
-    creative:'아이디어·디자인실입니다. 새 시안 보여드릴까요?',
-    dev:'개발·QA실이에요. 방금 배포 로그 확인하고 있었어요.'
+    command:'지휘실입니다. 오늘 일정부터 정리해 드릴게요.',
+    creative:'아이디어·디자인실이에요. 새 시안 보여드릴까요?',
+    dev:'개발·QA실입니다. 방금 배포 로그 확인하고 있었어요.'
   };
   var LINES = {
     wong:['오늘 일정표 정리해서 올렸어요. 급한 건 위쪽에 표시해 뒀습니다.','7명 전원 출근 완료! 업무 배분 확인 중이에요.','새로 들어온 요청 3건, 담당자한테 나눠서 전달했어요.','오후 회의는 지휘실에서 잡아 둘게요.','배포 상태 체크해서 오픈챗에 바로 공유할게요.'],
