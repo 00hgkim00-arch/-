@@ -149,6 +149,13 @@
   .rack{background:linear-gradient(180deg,#16283a,#0d1a28);border:1px solid rgba(160,205,240,.24);border-radius:3px;background-image:repeating-linear-gradient(180deg,rgba(127,216,255,.22) 0 1px,transparent 1px 12%);}
   .bench{background:linear-gradient(170deg,#22364c,#152436);border:1px dashed rgba(160,205,240,.28);border-radius:4px}
   .bench::after{content:"";position:absolute;left:14%;top:26%;width:34%;height:30%;border-radius:2px;background:rgba(127,216,255,.16)}
+  .rug{position:absolute;z-index:0;border:1px dashed rgba(127,216,255,.2);border-radius:9px;background:radial-gradient(ellipse at 50% 50%,rgba(127,216,255,.06),rgba(127,216,255,.015))}
+  .chair{position:absolute;z-index:1;aspect-ratio:1;border-radius:50%;background:#1c3044;border:1px solid rgba(160,205,240,.24);box-shadow:0 4px 8px -6px #000}
+  .frame{position:absolute;z-index:1;border:1px solid rgba(160,205,240,.35);background:linear-gradient(160deg,#2c455d,#1a2b3d);border-radius:2px}
+  .frame::after{content:"";position:absolute;inset:22% 26%;background:rgba(127,216,255,.28);border-radius:1px}
+  .clockf{position:absolute;z-index:1;border-radius:50%;background:#eaf6fd;border:1px solid rgba(160,205,240,.45)}
+  .clockf::after{content:"";position:absolute;left:50%;top:20%;width:1px;height:30%;background:#0b2130}
+  .cup{position:absolute;z-index:1;border-radius:50%;background:#d8ecf8;opacity:.85}
   .easel{background:linear-gradient(180deg,#f4fbff,#d9e8f3);border:1px solid rgba(160,205,240,.5);border-radius:2px;transform:rotate(-4deg)}
   .easel::before{content:"";position:absolute;left:22%;top:18%;width:30%;height:24%;border-radius:50%;background:rgba(251,113,133,.65)}
   .easel::after{content:"";position:absolute;left:22%;bottom:18%;width:56%;height:12%;background:rgba(56,182,247,.45)}
@@ -377,7 +384,14 @@
 
         <div class="zone" data-room="command" role="button" tabindex="0" aria-label="지휘실 열기" style="--zc:#4cc3ff;left:3.5%;top:4.5%;width:44.5%;height:36%">
           <span class="zone-tag"><i>🎯</i>지휘실<span class="c">2</span></span>
+          <span class="f rug" style="left:55%;top:30%;width:40%;height:48%"></span>
           <span class="f board" style="left:7%;top:7%;width:30%;height:11%"></span>
+          <span class="f frame" style="left:46%;top:6%;width:8%;height:11%"></span>
+          <span class="f clockf" style="left:60%;top:6%;width:6%;height:11%;border-radius:50%"></span>
+          <span class="f chair" style="left:60%;top:34%;width:6%"></span>
+          <span class="f chair" style="left:88%;top:40%;width:6%"></span>
+          <span class="f chair" style="left:74%;top:62%;width:6%"></span>
+          <span class="f cup" style="left:24%;top:29%;width:4%;height:5%"></span>
           <span class="f desk" style="left:5%;top:27%;width:26%;height:20%"></span>
           <span class="f desk" style="left:36%;top:27%;width:22%;height:20%"></span>
           <span class="f table" style="left:64%;top:38%;width:26%;height:32%"></span>
@@ -386,7 +400,13 @@
 
         <div class="zone" data-room="creative" role="button" tabindex="0" aria-label="아이디어·디자인실 열기" style="--zc:#c084fc;left:52%;top:4.5%;width:44.5%;height:36%">
           <span class="zone-tag"><i>🎨</i>아이디어·디자인실<span class="c">2</span></span>
+          <span class="f rug" style="left:14%;top:44%;width:42%;height:34%"></span>
           <span class="f board" style="left:62%;top:7%;width:30%;height:11%"></span>
+          <span class="f frame" style="left:44%;top:6%;width:8%;height:11%"></span>
+          <span class="f clockf" style="left:34%;top:6%;width:6%;height:11%;border-radius:50%"></span>
+          <span class="f chair" style="left:20%;top:22%;width:6%"></span>
+          <span class="f chair" style="left:44%;top:22%;width:6%"></span>
+          <span class="f cup" style="left:38%;top:28%;width:4%;height:5%"></span>
           <span class="f desk" style="left:20%;top:26%;width:30%;height:20%"></span>
           <span class="f easel" style="left:5%;top:30%;width:9%;height:30%"></span>
           <span class="f sofa" style="left:24%;top:54%;width:28%;height:15%"></span>
@@ -403,7 +423,12 @@
           <span class="f desk" style="left:31%;top:13%;width:23%;height:19%"></span>
           <span class="f bench" style="left:58%;top:13%;width:20%;height:17%"></span>
           <span class="f rack" style="left:88%;top:11%;width:7%;height:33%"></span>
-          <span class="f board" style="left:4%;top:42%;width:22%;height:12%"></span>
+          <span class="f frame" style="left:40%;top:6%;width:8%;height:11%"></span>
+          <span class="f clockf" style="left:52%;top:6%;width:6%;height:11%;border-radius:50%"></span>
+          <span class="f chair" style="left:14%;top:34%;width:5%"></span>
+          <span class="f chair" style="left:41%;top:34%;width:5%"></span>
+          <span class="f chair" style="left:66%;top:32%;width:5%"></span>
+          <span class="f board" style="left:4%;top:39%;width:20%;height:11%"></span>
           <span class="f plant" style="left:92%;top:74%;width:6%;height:18%"></span>
         </div>
 
@@ -574,7 +599,7 @@
   /* 자음 피클 캐릭터 도형 (viewBox 100x100) */
   var CH = {
     wong:{ c1:'#BAE6FD', c2:'#38BDF8', shade:'#0B3B57',
-      paths:['M25 36 H75'], thin:['M41 16 H59'], circles:[{cx:50,cy:67,r:18}],
+      paths:['M25 36 H75'], thin:['M39 14 H61'], circles:[{cx:50,cy:67,r:18}],
       plate:{cx:50,cy:67,rx:10.2,ry:9.6}, eyes:[[45.4,64.6],[54.6,64.6]], er:2.9,
       smile:'M46.4 70.8 q3.6 3 7.2 0', blush:[[41.6,71.4],[58.4,71.4]] },
     director:{ c1:'#DDD6FE', c2:'#8B5CF6', shade:'#2A1B4D',
@@ -615,11 +640,11 @@
     var circ = a.circles.map(function(c){ return '<circle cx="'+c.cx+'" cy="'+c.cy+'" r="'+c.r+'" fill="none"/>'; }).join('');
     var outline = '<g stroke="'+a.shade+'" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95">'
         + '<g stroke-width="20">'+paths+'</g>'
-        + '<g stroke-width="15">'+thin+'</g>'
+        + '<g stroke-width="14">'+thin+'</g>'
         + '<g stroke-width="20">'+circ+'</g></g>';
     var body = '<g stroke="url(#'+n+')" stroke-linecap="round" stroke-linejoin="round" fill="none">'
         + '<g stroke-width="13">'+paths+'</g>'
-        + '<g stroke-width="9">'+thin+'</g>'
+        + '<g stroke-width="11">'+thin+'</g>'
         + '<g stroke-width="13">'+circ+'</g></g>';
     var plate = a.plate ? '<ellipse cx="'+a.plate.cx+'" cy="'+a.plate.cy+'" rx="'+a.plate.rx+'" ry="'+a.plate.ry+'" fill="#F4FCFF" stroke="rgba(8,24,38,.16)" stroke-width=".9"/>' : '';
     var eyes = a.eyes.map(function(p){
@@ -639,7 +664,7 @@
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   /* ================= map pickles ================= */
-  var PICKLE_POS = { wong:[13.5,29.5], director:[30.5,31.5], painter:[60,30.5], thinker:[84,30.5], dev:[15,78], qa:[45,80], fixer:[73,77] };
+  var PICKLE_POS = { wong:[13.5,29.5], director:[30.5,31.5], painter:[60,30.5], thinker:[84,30.5], dev:[15,84], qa:[45,85], fixer:[73,82] };
   var map = document.getElementById('officeMap');
   var bubble = document.getElementById('mapBubble');
 
