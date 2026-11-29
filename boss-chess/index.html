@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c14">
 <title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드)</title>
-<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20)와 뱀 요르문간드(6칸, HP 24)에 도전하는 보스 레이드. 6종 초능력, 성벽·암살·광선과 독 예고 타일을 읽고 맞서세요.">
+<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20)와 뱀 요르문간드(6칸, HP 40)에 도전하는 보스 레이드. 6종 초능력, 성벽·암살·광선과 독 예고 타일을 읽고 맞서세요.">
 <meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드">
 <meta property="og:description" content="펜리르와 요르문간드, 두 보스에 맞서는 초능력 체스 보스 레이드.">
 <meta property="og:type" content="website">
@@ -399,7 +399,7 @@
         <li><span class="cx" data-pc="q"></span><b>퀸 · 8</b><em>돌파로 아군 넘기</em></li>
         <li><span class="cx" data-pc="k"></span><b>킹 · 2</b><em>허수아비 1회 보호</em></li>
         <li id="codexWolf"><span class="cx wf">🐺</span><b>늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
-        <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · 뱀</b><em>삼키면 +1칸·+5 HP / 꼬리 절단</em></li>
+        <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · 뱀</b><em>삼키면 +1칸·+10 HP / 꼬리 절단</em></li>
       </ul>
       <button class="btn codex-btn" id="rulesBtn2" type="button">? 전체 규칙 보기</button>
     </div>
@@ -468,12 +468,12 @@
 
     <div class="sheet-body" id="rulesJorm" style="display:none">
       <h3>🎯 목표</h3>
-      <p>하단 백 진영의 기물로 상단에서 꿈틀대는 거대 뱀 <b>요르문간드(길이 6칸 · HP 24)</b>를 쓰러뜨리면 승리합니다. 머리가 내 기물을 <b>삼키면</b> 길이와 체력이 함께 늘어나니, 머리를 최대한 일찍 끊어야 합니다.</p>
+      <p>하단 백 진영의 기물로 상단에서 꿈틀대는 거대 뱀 <b>요르문간드(길이 6칸 · HP 40)</b>를 쓰러뜨리면 승리합니다. 머리가 내 기물을 <b>삼키면</b> 길이와 체력이 함께 늘어나니, 머리를 최대한 일찍 끊어야 합니다.</p>
 
       <h3>🐍 이동 — 머리를 따라 몸통이 따라옵니다</h3>
       <p>요르문간드는 머리가 <b>상하좌우 1칸</b>씩 전진하면 몸통과 꼬리 세그먼트가 <b>순서대로 그 칸을 따라옵니다</b>. 자기 몸통과 보드 밖으로는 갈 수 없습니다. 매 턴 <b>다음 머리 칸을 초록 예고 타일</b>로 미리 보여 줍니다.</p>
       <div class="rule-grid">
-        <div class="rule-item"><b><span class="sym">🐍</span>이동하며 삼키기</b><span>예고된 머리 칸으로 전진해 그 칸의 기물을 삼킵니다. <b>삼키면 길이 +1, 최대 체력과 현재 체력 +5</b>. 머리에 내 킹이 있으면 패배합니다 (허수아비 대역이 1회 막아 줍니다).</span></div>
+        <div class="rule-item"><b><span class="sym">🐍</span>이동하며 삼키기</b><span>예고된 머리 칸으로 전진해 그 칸의 기물을 삼킵니다. <b>삼키면 길이 +1, 최대 체력과 현재 체력 +10</b>. 머리에 내 킹이 있으면 패배합니다 (허수아비 대역이 1회 막아 줍니다).</span></div>
         <div class="rule-item"><b><span class="sym">☠</span>독 던지기</b><span>보드 내 <b>랜덤 5칸</b>에 보라·초록 독 경고 타일을 띄우고, 다음 턴에 그 5칸을 독으로 때립니다. 그 칸의 기물은 제거되지만 <b>킹은 독에 즉사하지 않습니다</b> (펜리르 광역과 같은 규칙).</span></div>
         <div class="rule-item"><b><span class="sym">💫</span>경직 · 방향 전환</b><span>머리 앞을 성벽으로 막으면 성벽이 부서지고 <b>요르문간드 -2 피해</b>에 그 턴 이동이 취소되며, 다음 턴은 몸을 추스르며 방향을 바꿉니다.</span></div>
       </div>
@@ -496,7 +496,7 @@
         <tr><td>♕ 퀸</td><td><b>8</b></td><td><b>돌파</b> — 아군을 넘어 머리·몸통을 강타</td></tr>
         <tr><td>♔ 킹</td><td><b>2</b></td><td><b>허수아비</b> — 삼켜질 때 폰이 대신 사라지고 킹은 탈출 (게임당 1회)</td></tr>
       </table>
-      <p><b>승리 조건은 요르문간드 HP 0.</b> 삼킬 때마다 +5씩 회복하므로, 꼬리를 잘라 성장을 막고 머리를 집중 공격하세요.</p>
+      <p><b>승리 조건은 요르문간드 HP 0.</b> 삼킬 때마다 +10씩 회복하므로, 꼬리를 잘라 성장을 막고 머리를 집중 공격하세요.</p>
     </div>
   </div>
 </div>
@@ -542,7 +542,7 @@
     roar:  { i:'📢', n:'포효 넉백', cls:'' }
   };
   var JORM = {
-    BASE_LEN:6, BASE_HP:24, GROW_HP:5,
+    BASE_LEN:6, BASE_HP:40, GROW_HP:10,
     PLAN:{
       bite:  { i:'🐍', n:'삼키기 돌진', cls:'bite' },
       poison:{ i:'☠', n:'독 던지기', cls:'poison' },
@@ -621,7 +621,7 @@
     S.boss.plan = chooseBossPlan();
     buildStrip();
     if(k==='jorm'){
-      pushLog('새 게임을 시작합니다. 요르문간드 길이 6 · HP 24.', 'sys');
+      pushLog('새 게임을 시작합니다. 요르문간드 길이 6 · HP 40.', 'sys');
       pushLog('예고: ' + planLabel(S.boss.plan) + ' — 초록·보라 타일을 확인하세요.', 'boss');
     } else {
       pushLog('새 게임을 시작합니다. 펜리르 HP 20 · 늑대 4마리.', 'sys');
@@ -1265,7 +1265,7 @@
       $('wolfline').innerHTML = '<span class="wchip">🐍 몸통 <b>'+b.segs.length+'</b>칸</span>'
         + '<span class="wchip">삼킨 기물 <b>'+S.stats.swallowed+'</b></span>'
         + '<span class="wchip">✂ 절단 <b>'+S.stats.cuts+'</b></span>'
-        + '<span class="sub" style="color:#93a6b8">삼키면 길이+1 · 체력+5</span>';
+        + '<span class="sub" style="color:#93a6b8">삼키면 길이+1 · 체력+10</span>';
       return;
     }
     bossEl.style.left = (b.c/N*100)+'%';
@@ -1863,8 +1863,8 @@
       b.max += JORM.GROW_HP;
       S.stats.swallowed++;
       pushLog('🐍 요르문간드가 '+(p?PN[p.type]+' '+sqName(t):'기물')+'을 삼켰다! 길이 '+oldLen+'→'+b.segs.length+' · 체력 '+oldHp+'→'+b.hp, 'boss');
-      toast('요르문간드 삼킴! 길이 +1 · 체력 +5', false);
-      fxBanner('🐍 삼킴! 길이 +1 · 체력 +5', '요르문간드가 더 길어집니다', 'jorm');
+      toast('요르문간드 삼킴! 길이 +1 · 체력 +10', false);
+      fxBanner('🐍 삼킴! 길이 +1 · 체력 +10', '요르문간드가 더 길어집니다', 'jorm');
       sndGulp();
     } else {
       b.segs.pop();
