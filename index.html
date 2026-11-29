@@ -649,9 +649,9 @@
     var thin = a.thin.map(function(d){ return '<path d="'+d+'"/>'; }).join('');
     var circ = a.circles.map(function(c){ return '<circle cx="'+c.cx+'" cy="'+c.cy+'" r="'+c.r+'" fill="none"/>'; }).join('');
     var outline = '<g stroke="'+a.shade+'" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95">'
-        + '<g stroke-width="17">'+paths+'</g>'
+        + '<g stroke-width="16">'+paths+'</g>'
         + '<g stroke-width="14">'+thin+'</g>'
-        + '<g stroke-width="17">'+circ+'</g></g>';
+        + '<g stroke-width="16">'+circ+'</g></g>';
     var body = '<g stroke="url(#'+n+')" stroke-linecap="round" stroke-linejoin="round" fill="none">'
         + '<g stroke-width="13">'+paths+'</g>'
         + '<g stroke-width="11">'+thin+'</g>'
