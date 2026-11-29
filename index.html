@@ -150,12 +150,12 @@
   .bench{background:linear-gradient(170deg,#22364c,#152436);border:1px dashed rgba(160,205,240,.28);border-radius:4px}
   .bench::after{content:"";position:absolute;left:14%;top:26%;width:34%;height:30%;border-radius:2px;background:rgba(127,216,255,.16)}
   .rug{position:absolute;z-index:0;border:1px dashed rgba(127,216,255,.2);border-radius:9px;background:radial-gradient(ellipse at 50% 50%,rgba(127,216,255,.06),rgba(127,216,255,.015))}
-  .chair{position:absolute;z-index:1;aspect-ratio:1;border-radius:50%;background:#1c3044;border:1px solid rgba(160,205,240,.24);box-shadow:0 4px 8px -6px #000}
-  .frame{position:absolute;z-index:1;border:1px solid rgba(160,205,240,.35);background:linear-gradient(160deg,#2c455d,#1a2b3d);border-radius:2px}
+  .chair{position:absolute;z-index:1;width:14px;height:14px;border-radius:50%;background:#1c3044;border:1px solid rgba(160,205,240,.24);box-shadow:0 4px 8px -6px #000}
+  .frame{position:absolute;z-index:1;width:22px;height:26px;border:1px solid rgba(160,205,240,.35);background:linear-gradient(160deg,#2c455d,#1a2b3d);border-radius:2px}
   .frame::after{content:"";position:absolute;inset:22% 26%;background:rgba(127,216,255,.28);border-radius:1px}
-  .clockf{position:absolute;z-index:1;border-radius:50%;background:#eaf6fd;border:1px solid rgba(160,205,240,.45)}
+  .clockf{position:absolute;z-index:1;width:16px;height:16px;border-radius:50%;background:#eaf6fd;border:1px solid rgba(160,205,240,.45)}
   .clockf::after{content:"";position:absolute;left:50%;top:20%;width:1px;height:30%;background:#0b2130}
-  .cup{position:absolute;z-index:1;border-radius:50%;background:#d8ecf8;opacity:.85}
+  .cup{position:absolute;z-index:1;width:8px;height:8px;border-radius:50%;background:#d8ecf8;opacity:.85}
   .easel{background:linear-gradient(180deg,#f4fbff,#d9e8f3);border:1px solid rgba(160,205,240,.5);border-radius:2px;transform:rotate(-4deg)}
   .easel::before{content:"";position:absolute;left:22%;top:18%;width:30%;height:24%;border-radius:50%;background:rgba(251,113,133,.65)}
   .easel::after{content:"";position:absolute;left:22%;bottom:18%;width:56%;height:12%;background:rgba(56,182,247,.45)}
@@ -322,6 +322,12 @@
   footer p{margin:0;font-size:10.5px;color:#7b95ab;text-align:right;line-height:1.6}
   @media (max-width:560px){ footer{flex-direction:column;align-items:flex-start} footer p{text-align:left} }
 
+  @media (max-width:640px){
+    .chair{width:11px;height:11px}
+    .frame{width:17px;height:20px}
+    .clockf{width:13px;height:13px}
+    .cup{width:7px;height:7px}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   }
@@ -386,12 +392,12 @@
           <span class="zone-tag"><i>🎯</i>지휘실<span class="c">2</span></span>
           <span class="f rug" style="left:55%;top:30%;width:40%;height:48%"></span>
           <span class="f board" style="left:7%;top:7%;width:30%;height:11%"></span>
-          <span class="f frame" style="left:46%;top:6%;width:8%;height:11%"></span>
-          <span class="f clockf" style="left:60%;top:6%;width:6%;height:11%;border-radius:50%"></span>
-          <span class="f chair" style="left:60%;top:34%;width:6%"></span>
-          <span class="f chair" style="left:88%;top:40%;width:6%"></span>
-          <span class="f chair" style="left:74%;top:62%;width:6%"></span>
-          <span class="f cup" style="left:24%;top:29%;width:4%;height:5%"></span>
+          <span class="f frame" style="left:46%;top:6%"></span>
+          <span class="f clockf" style="left:60%;top:6%;border-radius:50%"></span>
+          <span class="f chair" style="left:60%;top:34%"></span>
+          <span class="f chair" style="left:88%;top:40%"></span>
+          <span class="f chair" style="left:74%;top:62%"></span>
+          <span class="f cup" style="left:24%;top:29%"></span>
           <span class="f desk" style="left:5%;top:27%;width:26%;height:20%"></span>
           <span class="f desk" style="left:36%;top:27%;width:22%;height:20%"></span>
           <span class="f table" style="left:64%;top:38%;width:26%;height:32%"></span>
@@ -402,11 +408,11 @@
           <span class="zone-tag"><i>🎨</i>아이디어·디자인실<span class="c">2</span></span>
           <span class="f rug" style="left:14%;top:44%;width:42%;height:34%"></span>
           <span class="f board" style="left:62%;top:7%;width:30%;height:11%"></span>
-          <span class="f frame" style="left:44%;top:6%;width:8%;height:11%"></span>
-          <span class="f clockf" style="left:34%;top:6%;width:6%;height:11%;border-radius:50%"></span>
-          <span class="f chair" style="left:20%;top:22%;width:6%"></span>
-          <span class="f chair" style="left:44%;top:22%;width:6%"></span>
-          <span class="f cup" style="left:38%;top:28%;width:4%;height:5%"></span>
+          <span class="f frame" style="left:44%;top:6%"></span>
+          <span class="f clockf" style="left:34%;top:6%;border-radius:50%"></span>
+          <span class="f chair" style="left:20%;top:22%"></span>
+          <span class="f chair" style="left:44%;top:22%"></span>
+          <span class="f cup" style="left:38%;top:28%"></span>
           <span class="f desk" style="left:20%;top:26%;width:30%;height:20%"></span>
           <span class="f easel" style="left:5%;top:30%;width:9%;height:30%"></span>
           <span class="f sofa" style="left:24%;top:54%;width:28%;height:15%"></span>
@@ -423,11 +429,11 @@
           <span class="f desk" style="left:31%;top:13%;width:23%;height:19%"></span>
           <span class="f bench" style="left:58%;top:13%;width:20%;height:17%"></span>
           <span class="f rack" style="left:88%;top:11%;width:7%;height:33%"></span>
-          <span class="f frame" style="left:40%;top:6%;width:8%;height:11%"></span>
-          <span class="f clockf" style="left:52%;top:6%;width:6%;height:11%;border-radius:50%"></span>
-          <span class="f chair" style="left:14%;top:34%;width:5%"></span>
-          <span class="f chair" style="left:41%;top:34%;width:5%"></span>
-          <span class="f chair" style="left:66%;top:32%;width:5%"></span>
+          <span class="f frame" style="left:40%;top:6%"></span>
+          <span class="f clockf" style="left:52%;top:6%;border-radius:50%"></span>
+          <span class="f chair" style="left:14%;top:34%"></span>
+          <span class="f chair" style="left:41%;top:34%"></span>
+          <span class="f chair" style="left:66%;top:32%"></span>
           <span class="f board" style="left:4%;top:39%;width:20%;height:11%"></span>
           <span class="f plant" style="left:92%;top:74%;width:6%;height:18%"></span>
         </div>
