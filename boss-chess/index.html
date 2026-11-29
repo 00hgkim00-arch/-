@@ -245,10 +245,18 @@
   .sheet-body li{margin:2px 0}
   .sheet-body b{color:#eaf6ff}
   .sheet-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:rgba(127,216,255,.1);border:1px solid var(--line);border-radius:5px;padding:0 4px;color:#bfeaff}
-  .tbl{width:100%;border-collapse:collapse;font-size:11.8px;margin:4px 0 10px}
-  .tbl th,.tbl td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.8px;margin:4px 0 10px;table-layout:fixed}
+  .tbl th,.tbl td{border:1px solid var(--line);padding:5px 8px;text-align:left;word-break:keep-all}
   .tbl th{background:rgba(127,216,255,.08);color:#cdeaff;font-weight:800;font-size:11px}
+  .tbl th:first-child,.tbl td:first-child{width:64px;white-space:nowrap}
+  .tbl th:nth-child(2),.tbl td:nth-child(2){width:46px;text-align:center;white-space:nowrap}
   .tbl td b{color:#ffd9a8}
+  @media (max-width:520px){
+    .tbl{font-size:11px}
+    .tbl th,.tbl td{padding:4px 5px}
+    .tbl th:first-child,.tbl td:first-child{width:52px}
+    .tbl th:nth-child(2),.tbl td:nth-child(2){width:34px}
+  }
   .rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-bottom:6px}
   .rule-item{border:1px solid var(--line);border-radius:12px;background:rgba(14,26,42,.6);padding:9px 10px}
   .rule-item b{display:block;font-size:12px;margin-bottom:3px}
@@ -378,7 +386,7 @@
 
       <h3>♟ 내 기물과 초능력 · 데미지</h3>
       <table class="tbl">
-        <tr><th>기물</th><th>공격력</th><th>초능력</th></tr>
+        <tr><th>기물</th><th>공격</th><th>초능력</th></tr>
         <tr><td>♙ 폰</td><td><b>1</b></td><td><b>앙파상 강제 → 약점 찌르기</b> — 보스 옆구리에 붙어 3의 추가 피해 (쿨 3턴)</td></tr>
         <tr><td>♘ 나이트</td><td><b>3</b></td><td><b>암살</b> — 판 밖에 잠복했다가 다음 턴 복귀. <b>보스 옆 칸에 착지하면 6 치명타</b>, 그 외에는 3 피해 (쿨 3턴)</td></tr>
         <tr><td>♗ 비숍</td><td><b>3</b></td><td><b>광선</b> — 대각선 원거리 공격, 벽에 1회 반사. 명중 시 <b>6 피해</b>·안전 딜 (쿨 3턴)</td></tr>
@@ -805,7 +813,10 @@
     if(b.hp<=10){ ph.textContent='위상 2 · 광폭화'; ph.classList.add('p2'); }
     else { ph.textContent='위상 1'; ph.classList.remove('p2'); }
     var kind=b.pending;
-    if(kind){
+    if(S.over){
+      $('nextTag').textContent = S.result==='win' ? '🗡 처치 완료' : '💀 전투 종료';
+      $('nextTiles').textContent = S.result==='win' ? '펜리르 쓰러짐' : '킹이 잡혔습니다';
+    } else if(kind){
       $('nextTag').textContent = PAT[kind].icon+' '+PAT[kind].name;
       var tiles = patTiles(kind).map(sqName);
       var show = tiles.slice(0,6).join(' · ') + (tiles.length>6?' 외 '+(tiles.length-6)+'칸':'');
