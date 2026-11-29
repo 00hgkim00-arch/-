@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c14">
-<title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드)</title>
-<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20)와 뱀 요르문간드(6칸, HP 40)에 도전하는 보스 레이드. 6종 초능력, 성벽·암살·광선과 독 예고 타일을 읽고 맞서세요.">
-<meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드">
-<meta property="og:description" content="펜리르와 요르문간드, 두 보스에 맞서는 초능력 체스 보스 레이드.">
+<title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드 · 폰(?))</title>
+<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20), 뱀 요르문간드(6칸, HP 40), 그리고 평범한 폰에서 할로우 퀸까지 3페이즈로 변신하는 '폰(?)'에 도전하는 보스 레이드. 6종 초능력과 예고 타일을 읽고 맞서세요.">
+<meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드 · 폰(?)">
+<meta property="og:description" content="펜리르·요르문간드, 그리고 3페이즈 변신 보스 '폰(?)'에 맞서는 초능력 체스 보스 레이드.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070c14'/%3E%3Cpath d='M14 22l8 6 10-10 10 10 8-6-5 24H19z' fill='%23222e3e' stroke='%23ef4444' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='40' r='3' fill='%23fca5a5'/%3E%3Ccircle cx='39' cy='40' r='3' fill='%23fca5a5'/%3E%3C/svg%3E">
 <style>
@@ -69,11 +69,23 @@
   body.jorm .hpnum{color:#d6ffe6}
   body.jorm .bnext .tag{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.12);color:#d9ffe6}
   body.jorm .bnext .tiles{color:#a7e8c2}
+  /* pawn(?) 3-phase boss theme */
+  body.pawnx .bosspanel{border-color:rgba(168,85,247,.34);background:linear-gradient(150deg,rgba(40,16,58,.88),rgba(9,13,24,.94));box-shadow:0 22px 44px -36px rgba(168,85,247,.95)}
+  body.pawnx .bosspanel::after{background:radial-gradient(circle,rgba(168,85,247,.34),transparent 70%)}
+  body.pawnx .hpbar{border-color:rgba(168,85,247,.32)}
+  body.pawnx .hpbar i{background:linear-gradient(90deg,#3b0764,#a855f7 55%,#e9d5ff);box-shadow:0 0 14px -2px rgba(168,85,247,.9)}
+  body.pawnx .bphase{border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.16);color:#eed9ff}
+  body.pawnx .bphase.p2{border-color:rgba(216,180,254,.55);background:rgba(216,180,254,.18);color:#f4e8ff}
+  body.pawnx .bphase.p3{border-color:rgba(244,114,182,.6);background:linear-gradient(120deg,rgba(88,28,135,.72),rgba(8,6,14,.8));color:#fbe9ff;animation:phaseGlow 1.9s ease-in-out infinite}
+  body.pawnx .hpnum{color:#f1ddff}
+  body.pawnx .bnext .tag{border-color:rgba(168,85,247,.38);background:rgba(168,85,247,.14);color:#f0dcff}
+  body.pawnx .bnext .tiles{color:#d8b4fe}
   .brow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bname{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
   .bname em{font-style:normal;font-size:9.5px;letter-spacing:.14em;color:#f0a3a3;font-weight:700}
   .bphase{margin-left:auto;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(239,68,68,.34);background:rgba(239,68,68,.14);color:#ffc9c9;white-space:nowrap}
   .bphase.p2{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.16);color:#ffe3a3;animation:phaseGlow 2.2s ease-in-out infinite}
+  .bphase.p3{border-color:rgba(244,114,182,.55);background:linear-gradient(120deg,rgba(88,28,135,.7),rgba(10,6,16,.85));color:#fbe9ff;animation:phaseGlow 1.7s ease-in-out infinite}
   @keyframes phaseGlow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.35)}50%{box-shadow:0 0 0 6px rgba(251,191,36,0)}}
   .hprow{display:flex;align-items:center;gap:9px;margin-top:8px}
   .hpbar{position:relative;flex:1;height:15px;border-radius:999px;background:rgba(6,12,20,.9);border:1px solid rgba(239,68,68,.28);overflow:hidden}
@@ -128,6 +140,10 @@
   .warn.sweep{background:repeating-linear-gradient(90deg,rgba(239,68,68,.3) 0 5px,rgba(239,68,68,.08) 5px 10px)}
   .warn.poison{background:radial-gradient(circle,rgba(168,85,247,.5),rgba(74,222,128,.2) 58%,transparent);border-color:rgba(168,85,247,.6);color:#f0d9ff;text-shadow:0 0 9px rgba(88,28,135,.9)}
   .warn.bite{background:radial-gradient(circle,rgba(74,222,128,.44),rgba(20,83,45,.14) 70%,transparent);border-color:rgba(74,222,128,.55);color:#d9ffe6}
+  .warn.qrun{background:repeating-linear-gradient(45deg,rgba(192,132,252,.3) 0 6px,rgba(88,28,135,.12) 6px 12px);border-color:rgba(216,180,254,.6);color:#f3e8ff}
+  .warn.shock{background:radial-gradient(circle,rgba(233,213,255,.5),rgba(126,34,206,.3) 58%,transparent);border-color:rgba(233,213,255,.8);color:#f6ecff;animation:warnPulse 1.05s ease-in-out infinite}
+  .warn.slash{background:repeating-linear-gradient(-45deg,rgba(244,114,182,.42) 0 5px,rgba(88,28,135,.16) 5px 10px);border-color:rgba(244,114,182,.75);color:#ffe6f5}
+  .warn.land{background:radial-gradient(circle,rgba(233,213,255,.5),rgba(126,34,206,.3) 68%,transparent);border:2px solid rgba(245,243,255,.92);box-shadow:inset 0 0 14px rgba(233,213,255,.55);animation:warnPulse 1.1s ease-in-out infinite;color:#fff}
 
   /* jormungandr snake */
   .snakeEl{position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity .6s ease}
@@ -151,14 +167,27 @@
   .btab:hover{color:#e3f4ff;background:rgba(127,216,255,.08)}
   .btab.active{background:linear-gradient(150deg,rgba(169,234,255,.95),rgba(56,182,247,.9));color:#04202e;box-shadow:0 8px 18px -12px rgba(56,182,247,.9)}
   .btab.jorm.active{background:linear-gradient(150deg,#a7f3d0,#22c55e);color:#032414;box-shadow:0 8px 18px -12px rgba(34,197,94,.9)}
-  @media (max-width:400px){ .btab{font-size:10.5px;padding:5px 6px} }
+  .btab.pwn.active{background:linear-gradient(150deg,#f3e8ff,#a855f7);color:#1b0733;box-shadow:0 8px 18px -12px rgba(168,85,247,.95)}
+  @media (max-width:400px){ .btab{font-size:10px;padding:5px 4px;gap:3px} }
+  @media (max-width:360px){ .btab{font-size:9.5px;letter-spacing:-.02em} }
 
   /* boss token */
   .bossEl{position:absolute;z-index:6;left:37.5%;top:0;width:25%;height:25%;pointer-events:none;transition:left .34s cubic-bezier(.3,.8,.3,1),top .34s cubic-bezier(.3,.8,.3,1);will-change:left,top}
+  .bossEl.single{width:12.5%;height:12.5%}
+  .bossEl .pawnsv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.78));transform-origin:50% 62%}
+  .bossEl .pawnsv .prem{animation:premAura 3.4s ease-in-out infinite}
+  @keyframes premAura{0%,100%{opacity:.16}50%{opacity:.6}}
+  .bossEl .pawnsv .hollowaura{animation:hollowAura 2.1s ease-in-out infinite}
+  @keyframes hollowAura{0%,100%{opacity:.45;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+  .bossEl .pawnsv .hcore{animation:hollowAura 1.4s ease-in-out infinite}
+  .bossEl.evolve .pawnsv{animation:evolveIn .9s cubic-bezier(.2,.85,.2,1)}
+  @keyframes evolveIn{0%{transform:scale(.3) rotate(-14deg);filter:brightness(3.4) saturate(.4)}52%{transform:scale(1.24) rotate(5deg);filter:brightness(1.7)}100%{transform:scale(1) rotate(0);filter:none}}
   .bossEl .fenrir{width:100%;height:100%;display:block;overflow:visible;transform:scale(1.02);transform-origin:50% 54%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.75))}
   .bossEl .breathe{animation:bossBreathe 4s ease-in-out infinite;transform-origin:50% 88%}
   @keyframes bossBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.022)}}
   .bossEl.hit .fenrir{animation:bossHit .42s ease-out}
+  .bossEl.hit .pawnsv{animation:pawnHit .42s ease-out}
+  @keyframes pawnHit{0%{filter:brightness(3.2) saturate(.3) drop-shadow(0 0 16px #fff)}45%{filter:brightness(1.5) saturate(.85)}100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.78))}}
   @keyframes bossHit{0%{filter:brightness(3.2) saturate(.3) drop-shadow(0 0 22px #fff)}45%{filter:brightness(1.5) saturate(.8)}100%{filter:drop-shadow(0 10px 16px rgba(0,0,0,.75))}}
   .bossEl.dead{opacity:0;transform:scale(.7) rotate(-8deg);transition:all .8s ease}
   .board.shake{animation:shakeB .4s cubic-bezier(.36,.07,.19,.97)}
@@ -191,9 +220,20 @@
   .banner.jorm{background:linear-gradient(150deg,#06331f,#04150e);border-color:rgba(74,222,128,.75);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(34,197,94,.7)}
   .banner.jorm b{color:#eafff2;font-size:14px}
   .banner.jorm span{color:#a7e8c2}
+  .banner.pawnx{background:linear-gradient(150deg,#2c0a44,#0b0514);border-color:rgba(192,132,252,.8);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(168,85,247,.75)}
+  .banner.pawnx b{color:#f6ebff}
+  .banner.pawnx span{color:#d8b4fe}
+  .banner.hollow{background:linear-gradient(150deg,#160a24,#05030a);border-color:rgba(233,213,255,.85);box-shadow:0 24px 60px -22px #000,0 0 56px -2px rgba(233,213,255,.75)}
+  .banner.hollow b{color:#fff;font-size:16px;text-shadow:0 0 14px rgba(216,180,254,.9)}
+  .banner.hollow span{color:#e9d5ff;white-space:normal;line-height:1.35;max-width:262px;margin-left:auto;margin-right:auto}
+  .wchip.cdready{border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.14);color:#d7ffe4}
+  .wchip.skill{border-color:rgba(216,180,254,.45);background:rgba(168,85,247,.16);color:#f3e8ff}
+  .wchip.skill b{color:#fff}
   .flare{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(239,68,68,.55),rgba(127,29,29,.25) 45%,transparent 72%);animation:flareOut 1.1s ease-out forwards}
+  .flare.violet{background:radial-gradient(circle at 50% 50%,rgba(233,213,255,.6),rgba(126,34,206,.28) 45%,transparent 72%)}
   @keyframes flareOut{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
   .shock{position:absolute;z-index:9;left:50%;top:50%;width:20%;height:20%;border-radius:50%;border:3px solid rgba(239,68,68,.85);transform:translate(-50%,-50%);animation:shockOut .85s ease-out forwards;pointer-events:none}
+  .shock.violet{border-color:rgba(233,213,255,.9);box-shadow:0 0 24px rgba(168,85,247,.7)}
   @keyframes shockOut{0%{opacity:.95;width:30%;height:30%}100%{opacity:0;width:100%;height:100%}}
   .push{position:absolute;transform:translate(-50%,-50%);font-size:min(4vw,18px);animation:pushOut .8s ease-out forwards;pointer-events:none}
   @keyframes pushOut{0%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%)}}
@@ -331,6 +371,7 @@
       <div class="bosstabs" role="tablist" aria-label="보스 선택">
         <button class="btab active" type="button" role="tab" data-kind="fenrir" id="tabFenrir" aria-selected="true">🐺 펜리르</button>
         <button class="btab jorm" type="button" role="tab" data-kind="jorm" id="tabJorm" aria-selected="false">🐍 요르문간드</button>
+        <button class="btab pwn" type="button" role="tab" data-kind="pawn" id="tabPawn" aria-selected="false">♟️ 폰(?)</button>
       </div>
       <div class="brow">
         <span class="bname" id="bname">🐺 펜리르 <em>FENRIR · 2×2</em></span>
@@ -400,6 +441,7 @@
         <li><span class="cx" data-pc="k"></span><b>킹 · 2</b><em>허수아비 1회 보호</em></li>
         <li id="codexWolf"><span class="cx wf">🐺</span><b>늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
         <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · 뱀</b><em>삼키면 +1칸·+10 HP / 꼬리 절단</em></li>
+        <li id="codexPawn" style="display:none"><span class="cx">♟️</span><b>폰(?) · 3페이즈</b><em>평범한 폰(1) → 퀸(1) → 할로우 퀸(24)</em></li>
       </ul>
       <button class="btn codex-btn" id="rulesBtn2" type="button">? 전체 규칙 보기</button>
     </div>
@@ -464,6 +506,49 @@
         <li>PC에서는 체스판을 클릭한 뒤 <b>방향키 + Enter</b>로도 조작할 수 있습니다. <code>Esc</code>는 선택 취소.</li>
         <li><b>새 게임</b>으로 언제든 다시 시작할 수 있습니다.</li>
       </ul>
+    </div>
+
+    <div class="sheet-body" id="rulesPawn" style="display:none">
+      <h3>🎯 목표 — 세 번 쓰러뜨려야 끝납니다</h3>
+      <p>상단 중앙에서 시작하는 <b>♟️ 폰(?)</b>는 <b>총 3페이즈</b>로 변신하는 보스입니다. 1·2페이즈는 체스 기물처럼 <b>한 대만 맞으면 즉시 다음 페이즈로 진화</b>하고, 마지막 <b>할로우 퀸(HP 24)</b>의 HP를 0으로 만들면 최종 승리입니다.</p>
+      <table class="tbl">
+        <tr><th>페이즈</th><th>HP</th><th>모습 · 특징</th></tr>
+        <tr><td>1페이즈</td><td><b>1</b></td><td><b>평범한 폰</b> — 어두운 흑색 폰. 전진 1칸 · 대각선 포획. 한 대 맞으면 극적인 연출과 함께 <b>2페이즈 퀸</b>으로 진화</td></tr>
+        <tr><td>2페이즈</td><td><b>1</b></td><td><b>퀸</b> — 보라·붉은 오라의 왕관. 퀸의 활주로 경로 위 기물을 쓸어버립니다. 한 대 맞으면 <b>3페이즈 할로우 퀸</b>으로 진화 <span style="color:#c084fc">(몸에서 공허의 균열이 새어 나오는 전조)</span></td></tr>
+        <tr><td>3페이즈</td><td><b>24</b></td><td><b>할로우 퀸</b> — 공허·균열·빛나는 눈의 최종 보스. 등장 즉시 패시브 + 전용 스킬 2종</td></tr>
+      </table>
+
+      <h3>♟ 1페이즈 · 평범한 폰 (HP 1)</h3>
+      <p>일반 폰처럼 <b>앞으로 1칸</b> 전진하고, <b>대각선 앞 칸</b>의 기물을 포획합니다. 바로 앞이 기물로 막히면 <b>돌진</b>해 그 기물을 밀어버리고 전진하며, 보드 끝에 닿으면 <b>방향을 돌려</b> 다시 쫓아옵니다. 다음 수는 항상 <b>보라 예고 타일</b>로 표시됩니다.</p>
+
+      <h3>♛ 2페이즈 · 퀸 (HP 1)</h3>
+      <p>체스의 퀸과 동일하게 <b>상하좌우·대각선 8방향 직선</b>으로 활주합니다. 이동 경로에 있는 아군 기물을 <b>지나가며 전부 포획</b>하므로, 예고된 <b>보라 사선 타일</b>에서 기물을 빼야 합니다. 예고는 항상 1턴 전에 표시됩니다.</p>
+      <ul>
+        <li><b>룩 성벽</b>이 경로를 막으면 성벽이 부서지고 퀸은 그 앞에서 멈추며 <b>-2 피해</b>를 입습니다. (HP 1이라 이 피해로도 3페이즈로 진화합니다)</li>
+        <li>예고 타일 중 <b>♛ 표시가 있는 결승 칸</b>이 퀸이 멈추는 곳입니다. 킹은 활주로를 <b>지나치는 것만으로는</b> 잡히지 않고, <b>결승 칸에 서 있을 때만</b> 직접 포획됩니다(허수아비 1회 방어). 결승 칸이 내 킹의 자리라면 킹을 옆으로 빼거나 앞을 기물·성벽으로 막으세요.</li>
+      </ul>
+
+      <h3>👑 3페이즈 · 할로우 퀸 (HP 24)</h3>
+      <div class="rule-grid">
+        <div class="rule-item" style="border-color:rgba(192,132,252,.45);background:rgba(46,16,68,.55)"><b><span class="sym">💀</span>등장 패시브 — 절반 소멸</b><span>3페이즈로 넘어오는 <b>순간</b>, 킹을 제외한 남아 있는 아군 기물의 <b>절반(반올림)</b>이 무작위로 즉시 소멸합니다. 어떤 기물이 사라졌는지 배너와 전투 일지에 모두 표시됩니다.</span></div>
+        <div class="rule-item"><b><span class="sym">♘</span>암살 잠복은 안전</b><span>나이트가 <b>암살</b>로 보드 밖에 잠복 중이라면 소멸 대상에서 <b>제외</b>됩니다. 잠복 타이밍을 노리면 공허를 피할 수 있습니다.</span></div>
+        <div class="rule-item"><b><span class="sym">💥</span>스킬 1 · 충격파</b><span>할로우 퀸 주변 <b>3×3 칸</b>을 예고한 뒤 다음 턴 충격파로 휩씁니다. 범위 안 기물은 제거되지만 <b>킹은 즉사하지 않습니다</b> (직격 이동으로만 잡힘). <b>쿨다운 4턴</b></span></div>
+        <div class="rule-item"><b><span class="sym">🗡</span>스킬 2 · 베기</b><span>앞·뒤·양옆 4방향 중 <b>적이 있는 방향</b>의 <b>부채꼴 8칸</b>(1줄 3칸 + 2줄 5칸)을 예고한 뒤 강력한 베기를 날립니다. 범위 안 기물 제거, <b>킹은 즉사하지 않습니다</b>. <b>쿨다운 4턴</b></span></div>
+        <div class="rule-item"><b><span class="sym">⏳</span>쿨다운 4턴</b><span>두 스킬은 각각 <b>4턴</b> 쿨다운을 공유하지 않고 따로 돕니다. 쿨다운 중에는 <b>일반 퀸 이동·활주</b>으로 공격하고, 남은 쿨다운은 HUD와 전투 일지에 표시됩니다.</span></div>
+      </div>
+      <p>스킬은 <b>1턴 전 예고 타일</b>로 범위가 그대로 보이므로, 그 칸에서 기물을 빼거나 <b>성벽</b>으로 길을 막아 대응할 수 있습니다. 단, 킹은 광역(충격파·베기)으로 즉사하지 않고, <b>퀸의 결승 칸에 섰을 때만</b> 직접 포획됩니다.</p>
+
+      <h3>♟ 6종 초능력은 그대로</h3>
+      <table class="tbl">
+        <tr><th>기물</th><th>공격</th><th>폰(?)전 활용</th></tr>
+        <tr><td>♙ 폰</td><td><b>1</b></td><td><b>약점 찌르기</b> — 인접한 보스를 찔러 <b>+3</b>. 1·2페이즈는 이것만으로 즉시 진화</td></tr>
+        <tr><td>♘ 나이트</td><td><b>3</b></td><td><b>암살</b> — 옆 칸 복귀 시 <b>6 치명타</b> · 잠복 중엔 3페이즈 절반 소멸을 피함</td></tr>
+        <tr><td>♗ 비숍</td><td><b>3</b></td><td><b>광선</b> — 1회 반사, 명중 <b>6 피해</b></td></tr>
+        <tr><td>♖ 룩</td><td><b>5</b></td><td><b>성벽</b> — 퀸의 활주를 막으면 성벽이 부서지고 <b>보스 -2</b></td></tr>
+        <tr><td>♕ 퀸</td><td><b>8</b></td><td><b>돌파</b> — 아군을 넘어 보스에게 붙어 강타</td></tr>
+        <tr><td>♔ 킹</td><td><b>2</b></td><td><b>허수아비</b> — 킹이 잡히는 순간 폰이 대신 사라짐 (게임당 1회)</td></tr>
+      </table>
+      <p><b>승리 조건은 3페이즈 할로우 퀸의 HP 0.</b> 1·2페이즈를 빠르게 넘기고, 3페이즈에서는 넓어진 스킬 범위를 피하면서 아군을 최대한 지키세요.</p>
     </div>
 
     <div class="sheet-body" id="rulesJorm" style="display:none">
@@ -549,6 +634,20 @@
       recover:{ i:'💫', n:'경직 · 방향 전환', cls:'' }
     }
   };
+  /* 폰(?) — 3페이즈 변신 보스 */
+  var PAWN = {
+    PHASE_HP:[0,1,1,24],
+    NAMES:['','평범한 폰','퀸','할로우 퀸'],
+    SKILL_CD:4,
+    PLAN:{
+      step:  { i:'♟', n:'전진', cls:'qrun', mi:'♟' },
+      cap:   { i:'♟', n:'대각 포획', cls:'qrun', mi:'♟' },
+      charge:{ i:'♟', n:'돌진', cls:'qrun', mi:'♟' },
+      qmove: { i:'♛', n:'여왕의 활주', cls:'qrun', mi:'' },
+      shock: { i:'💥', n:'충격파', cls:'shock', mi:'💥' },
+      slash: { i:'🗡', n:'베기', cls:'slash', mi:'🗡' }
+    }
+  };
 
   var S = null, pendingTurn = null;
   var $ = function(id){ return document.getElementById(id); };
@@ -568,12 +667,12 @@
   var pidSeq = 0, mobNodes = {};
 
   function savedKind(){
-    try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir') ? v : null; }catch(e){ return null; }
+    try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn') ? v : null; }catch(e){ return null; }
   }
 
   function newGame(kind){
     if(pendingTurn){ clearTimeout(pendingTurn); pendingTurn = null; }
-    var k = (kind==='jorm'||kind==='fenrir') ? kind : ((S && S.kind) || savedKind() || 'fenrir');
+    var k = (kind==='jorm'||kind==='fenrir'||kind==='pawn') ? kind : ((S && S.kind) || savedKind() || 'fenrir');
     S = {
       kind:k,
       turn:1, phase:'player', over:false, result:null,
@@ -591,6 +690,8 @@
         r:2, c:2, segs:[{r:2,c:2},{r:1,c:2},{r:1,c:3},{r:0,c:3},{r:0,c:4},{r:0,c:5}],
         dir:[1,0], stun:false, poisonCd:0
       };
+    } else if(k==='pawn'){
+      S.boss = { r:1, c:3, dir:1, phase:1, hp:PAWN.PHASE_HP[1], max:PAWN.PHASE_HP[1], plan:null, shockCd:0, slashCd:0 };
     } else {
       S.boss = { r:0, c:3, hp:20, max:20, plan:null, pounceReady:true, howlCd:0, roarCd:0 };
     }
@@ -609,10 +710,13 @@
       ];
     }
     $('result').classList.remove('show');
-    bossEl.classList.remove('dead','hit');
+    bossEl.classList.remove('dead','hit','evolve');
     bossEl.dataset.built = '';
+    bossEl.classList.toggle('single', k==='pawn');
     bossEl.style.display = (k==='jorm') ? 'none' : '';
-    bossEl.innerHTML = (k==='fenrir') ? ('<div class="breathe">' + bossSVG() + '</div>') : '';
+    bossEl.dataset.phase = '1';
+    bossEl.innerHTML = (k==='fenrir') ? ('<div class="breathe">' + bossSVG() + '</div>')
+      : (k==='pawn' ? ('<div class="breathe">' + pawnPhaseSVG(1) + '</div>') : '');
     snakeEl.innerHTML = '';
     snakeNodes = [];
     snakeEl.classList.remove('dead');
@@ -623,6 +727,9 @@
     if(k==='jorm'){
       pushLog('새 게임을 시작합니다. 요르문간드 길이 6 · HP 40.', 'sys');
       pushLog('예고: ' + planLabel(S.boss.plan) + ' — 초록·보라 타일을 확인하세요.', 'boss');
+    } else if(k==='pawn'){
+      pushLog('새 게임을 시작합니다. 폰(?) 페이즈 1/3 · 평범한 폰 (HP 1).', 'sys');
+      pushLog('한 대 맞으면 퀸 → 할로우 퀸으로 진화합니다. 예고: ' + planLabel(S.boss.plan), 'boss');
     } else {
       pushLog('새 게임을 시작합니다. 펜리르 HP 20 · 늑대 4마리.', 'sys');
       pushLog('예고: ' + planLabel(S.boss.plan) + ' — 붉은 타일에서 벗어나세요.', 'boss');
@@ -630,6 +737,8 @@
     render();
     if(k==='jorm'){
       hint('기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.');
+    } else if(k==='pawn'){
+      hint('기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다. 한 대 맞히면 진화합니다.');
     } else {
       hint('기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.');
     }
@@ -665,9 +774,27 @@
   }
   function bossCells(){
     if(S.kind==='jorm') return S.boss.segs.map(function(g){ return sq(g.r,g.c); });
+    if(S.kind==='pawn') return [sq(S.boss.r, S.boss.c)];
     return bodyAt(S.boss.r, S.boss.c);
   }
   function isJorm(){ return S.kind==='jorm'; }
+  function isPawn(){ return S.kind==='pawn'; }
+  function isFenrir(){ return S.kind==='fenrir'; }
+  function pawnPhase(){ return isPawn() ? (S.boss.phase||1) : 0; }
+  function bossShort(){
+    if(isJorm()) return '요르문간드';
+    if(isPawn()) return pawnPhase()===3 ? '할로우 퀸' : (pawnPhase()===2 ? '퀸' : '폰(?)');
+    return '펜리르';
+  }
+  function bossBadge(){
+    if(isJorm()) return '🐍 요르문간드';
+    if(isPawn()) return pawnPhase()===3 ? '👑 할로우 퀸' : (pawnPhase()===2 ? '♛ 퀸' : '♟️ 폰(?)');
+    return '🐺 펜리르';
+  }
+  function pieceSigil(p){
+    if(!p) return '?';
+    return ({p:'♙',n:'♘',b:'♗',r:'♖',q:'♕',k:'♔'})[p.type] || '?';
+  }
   function jormHeadSq(){ return isJorm() ? sq(S.boss.r, S.boss.c) : -1; }
   function jormLen(){ return isJorm() ? S.boss.segs.length : 0; }
   function isBoss(s){ return bossCells().indexOf(s) >= 0; }
@@ -805,7 +932,7 @@
 
   function returnCells(){
     var b=S.boss, out=[];
-    if(isJorm()){
+    if(isJorm() || isPawn()){
       for(var jr=b.r-1;jr<=b.r+1;jr++) for(var jc=b.c-1;jc<=b.c+1;jc++){
         if(!inB(jr,jc)) continue;
         var jt=sq(jr,jc);
@@ -891,6 +1018,7 @@
       if(plan.kind==='bite') return (plan.target!=null) ? [plan.target] : [];
       return [];
     }
+    if(isPawn()) return pawnPlanTiles(plan);
     if(plan.kind==='sweep') return sweepTiles();
     if(plan.kind==='howl') return howlTiles();
     if(plan.kind==='roar') return ringTiles();
@@ -908,6 +1036,7 @@
 
   function chooseBossPlan(){
     if(isJorm()) return chooseJormPlan();
+    if(isPawn()) return choosePawnPlan();
     var b=S.boss, best=null, i, step, d;
     var base = minDistToPieces(b.r,b.c);
     if(b.hp<=10) b.pounceReady = true;
@@ -970,13 +1099,13 @@
 
   function planLabel(plan){
     if(!plan) return '—';
-    var meta = isJorm() ? JORM.PLAN[plan.kind] : PLAN[plan.kind];
+    var meta = isJorm() ? JORM.PLAN[plan.kind] : (isPawn() ? PAWN.PLAN[plan.kind] : PLAN[plan.kind]);
     if(!meta) return '—';
     return meta.i + ' ' + meta.n;
   }
   function planName(plan){
     if(!plan) return '공격';
-    var meta = isJorm() ? JORM.PLAN[plan.kind] : PLAN[plan.kind];
+    var meta = isJorm() ? JORM.PLAN[plan.kind] : (isPawn() ? PAWN.PLAN[plan.kind] : PLAN[plan.kind]);
     return meta ? meta.n : '공격';
   }
 
@@ -1014,6 +1143,342 @@
       if(!best || sc>best.sc) best = { kind:'bite', dr:d[0], dc:d[1], target:t, sc:sc };
     });
     return best || { kind:'recover' };
+  }
+
+  /* ============ pawn(?) boss — 3 phases ============ */
+  function cdText(n){ return n>0 ? (n+'턴') : '준비'; }
+
+  function shockTiles(){
+    var b=S.boss, out=[];
+    for(var r=b.r-1;r<=b.r+1;r++) for(var c=b.c-1;c<=b.c+1;c++){
+      if(!inB(r,c)) continue;
+      if(r===b.r && c===b.c) continue;
+      out.push(sq(r,c));
+    }
+    return out;
+  }
+
+  /* 앞·뒤·양옆 4방향 부채꼴 8칸 (1줄 3칸 + 2줄 5칸) */
+  function slashFan(dr,dc){
+    var b=S.boss, out=[];
+    function ring(mult, spread){
+      var br=b.r+dr*mult, bc=b.c+dc*mult;
+      var pr = dc!==0 ? 1 : 0;
+      var pc = dc!==0 ? 0 : 1;
+      for(var k=-spread;k<=spread;k++){
+        var r=br+pr*k, c=bc+pc*k;
+        if(inB(r,c)) out.push(sq(r,c));
+      }
+    }
+    ring(1,1); ring(2,2);
+    return out;
+  }
+
+  function queenRay(dr,dc,maxD){
+    var b=S.boss, out=[];
+    for(var i=1;i<=maxD;i++){
+      var r=b.r+dr*i, c=b.c+dc*i;
+      if(!inB(r,c)) break;
+      var t=sq(r,c);
+      out.push({ sq:t, r:r, c:c, wall:isWall(t) });
+      if(isWall(t)) break;
+    }
+    return out;
+  }
+
+  function queenMoveBest(){
+    var b=S.boss, best=null, base=minDistToPieces(b.r,b.c);
+    DIR8.forEach(function(d){
+      var ray=queenRay(d[0],d[1],7), sc=0;
+      for(var i=0;i<ray.length;i++){
+        if(ray[i].wall) break;
+        var p=pieceAt(ray[i].sq), len=i+1;
+        var nr=b.r+d[0]*len, nc=b.c+d[1]*len;
+        if(p && p.type!=='k') sc += 72 + (WORTH[p.type]||10)/4;
+        /* 킹은 결승 칸에 설 때만 노린다 — 기물을 먼저 사냥하고, 손에 잡히면 덮친다 */
+        var total = sc + (p && p.type==='k' ? 60 : 0) + (base - minDistToPieces(nr,nc))*2.4 + len*0.3;
+        if(best===null || total>best.sc) best = { kind:'qmove', dr:d[0], dc:d[1], dist:len, sc:total };
+      }
+    });
+    return best;
+  }
+
+  function choosePawnP1(){
+    var b=S.boss, dr=b.dir, cands=[];
+    function consider(kind, r, c){
+      if(!inB(r,c)) return;
+      var t=sq(r,c), oc=occ(t), p=pieceAt(t), sc=0;
+      if(kind==='step'){
+        if(oc!=='empty') return;
+        sc = -nearestPieceDist(r,c)*8;
+      } else if(kind==='cap'){
+        if(!p) return;
+        sc = (p.type==='k') ? 9000 : (80 + (WORTH[p.type]||10)/4);
+      } else {
+        if(!p) return;
+        sc = (p.type==='k') ? 9000 : 66;
+      }
+      cands.push({ kind:kind, dr:r-b.r, dc:c-b.c, sc:sc });
+    }
+    consider('cap', b.r+dr, b.c-1);
+    consider('cap', b.r+dr, b.c+1);
+    var fr=b.r+dr, fc=b.c;
+    if(inB(fr,fc)){
+      var ocF=occ(sq(fr,fc));
+      if(ocF==='empty') consider('step', fr, fc);
+      else if(ocF==='own') consider('charge', fr, fc);
+    }
+    cands.sort(function(x,y){ return y.sc - x.sc; });
+    if(cands.length) return cands[0];
+    b.dir = -b.dir;                                  /* 보드 끝 → 방향 전환 */
+    var nr=b.r+b.dir;
+    if(inB(nr,b.c)) return { kind:'step', dr:b.dir, dc:0, sc:0 };
+    return { kind:'step', dr:0, dc:(b.c<4?1:-1), sc:0 };
+  }
+
+  function choosePawnPlan(){
+    if(pawnPhase()===1) return choosePawnP1();
+    var b=S.boss, best=queenMoveBest();
+    if(pawnPhase()===3){
+      if(b.shockCd<=0){
+        var k=0;
+        shockTiles().forEach(function(t){ var p=pieceAt(t); if(p && p.type!=='k') k++; });
+        if(k>0){
+          var scs = k*74 + 22;
+          if(!best || scs>best.sc) best = { kind:'shock', sc:scs };
+        }
+      }
+      if(b.slashCd<=0){
+        var bd=null;
+        [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+          var n=0;
+          slashFan(d[0],d[1]).forEach(function(t){ var p=pieceAt(t); if(p && p.type!=='k') n++; });
+          if(n>0){
+            var s2 = n*78 + 16;
+            if(!bd || s2>bd.sc) bd = { kind:'slash', dr:d[0], dc:d[1], sc:s2 };
+          }
+        });
+        if(bd && (!best || bd.sc>best.sc)) best=bd;
+      }
+    }
+    if(!best){
+      var kp=kingPiece(), dr=0, dc=0;
+      if(kp){ dr=Math.sign(rowOf(kp.sq)-b.r); dc=Math.sign(colOf(kp.sq)-b.c); }
+      if(!dr && !dc) dr=1;
+      best = { kind:'qmove', dr:dr, dc:dc, dist:1, sc:0 };
+    }
+    return best;
+  }
+
+  function pawnPlanTiles(plan){
+    if(!plan) return [];
+    var b=S.boss;
+    if(plan.kind==='shock') return shockTiles();
+    if(plan.kind==='slash') return slashFan(plan.dr, plan.dc);
+    if(plan.kind==='qmove'){
+      var out=[];
+      for(var i=1;i<=(plan.dist||1);i++){
+        var r=b.r+plan.dr*i, c=b.c+plan.dc*i;
+        if(!inB(r,c)) break;
+        var t=sq(r,c);
+        if(isWall(t)) break;
+        out.push(t);
+      }
+      return out;
+    }
+    var nr=b.r+plan.dr, nc=b.c+plan.dc;
+    return inB(nr,nc) ? [sq(nr,nc)] : [];
+  }
+
+  function execPawnP1(plan){
+    var b=S.boss;
+    var nr=b.r+plan.dr, nc=b.c+plan.dc;
+    if(!inB(nr,nc)){ b.dir=-b.dir; render(); return; }
+    var t=sq(nr,nc), w=wallAt(t);
+    if(w){
+      S.walls.splice(S.walls.indexOf(w),1);
+      fxEmote(t,'🧱'); shake(); sndWall();
+      toast('성벽이 폰(?)을 막아섰다!', true);
+      pushLog('🧱 성벽 충돌! 폰(?) -2 피해 · 이동 취소', 'good');
+      damageBoss(2, null, 'wall', t);
+      return;
+    }
+    var p=pieceAt(t);
+    if(p){
+      if(p.type==='k'){ kingDown('폰(?)의 돌진'); if(S.over){ render(); return; } }
+      else if(p.alive){
+        p.alive=false; S.stats.lost++;
+        fxEmote(t,'💀');
+        pushLog('♟ 폰(?)가 '+PN[p.type]+' '+sqName(t)+'을 '+(plan.kind==='charge'?'돌진으로 밀어냈다':'대각선으로 포획했다'), 'boss');
+      }
+    }
+    b.r=nr; b.c=nc;
+    if(b.r===7 && b.dir===1) b.dir=-1;
+    else if(b.r===0 && b.dir===-1) b.dir=1;
+    shake(); beep(150,0.1,'square',0.05);
+    render();
+  }
+
+  function execQueenMove(plan){
+    var b=S.boss, dr=plan.dr, dc=plan.dc, dist=plan.dist||1;
+    if(pawnPhase()===3){
+      pushLog((b.shockCd>0 || b.slashCd>0)
+        ? ('⏳ 스킬 쿨다운 — 충격파 '+cdText(b.shockCd)+' · 베기 '+cdText(b.slashCd)+' → 일반 활주')
+        : '🎯 스킬 범위에 적 없음 (충격파·베기 준비) → 일반 활주', 'sys');
+    }
+    var nr=b.r, nc=b.c, wallHit=null, swept=[], steps=[];
+    for(var i=1;i<=dist;i++){
+      var r=b.r+dr*i, c=b.c+dc*i;
+      if(!inB(r,c)) break;
+      var t=sq(r,c);
+      if(isWall(t)){ wallHit=t; break; }
+      nr=r; nc=c; steps.push(t);
+      var p=pieceAt(t);
+      if(p) swept.push({ p:p, t:t });
+    }
+    if(!steps.length && !wallHit){ render(); return; }
+    var fromNm=sqName(sq(b.r,b.c));
+    b.r=nr; b.c=nc;
+    steps.forEach(function(t,i){ setTimeout(function(){ fxPulse(t); }, i*38); });
+    shake();
+    var killed=[], kingHit=false;
+    swept.forEach(function(h){
+      if(h.p.type==='k'){ kingHit=true; return; }   /* 활주로를 지나가며 쓰는 것은 킹을 잡지 못한다 */
+      if(h.p.alive){
+        h.p.alive=false; S.stats.lost++;
+        fxEmote(h.t,'💀');
+        killed.push(pieceSigil(h.p)+' '+sqName(h.t));
+      }
+    });
+    if(killed.length){
+      pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc))+' — 경로의 '+killed.join(' · ')+' 포획', 'boss');
+    } else {
+      pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc)), 'boss');
+    }
+    if(wallHit){
+      var w=wallAt(wallHit);
+      if(w) S.walls.splice(S.walls.indexOf(w),1);
+      fxEmote(wallHit,'🧱'); sndWall();
+      toast('성벽이 퀸의 활주를 막아섰다!', true);
+      pushLog('🧱 성벽 충돌! '+bossShort()+'의 활주가 '+sqName(wallHit)+'에서 막히고 -2 피해', 'good');
+    }
+    render();
+    if(kingHit && kingPiece() && kingPiece().sq===sq(nr,nc)){
+      /* 결승 칸에 선 킹만 직접 포획 (지나치기만 한 킹은 살아남는다) */
+      kingDown(bossShort()+'의 활주');
+      if(S.over) return;
+    } else if(kingHit){
+      pushLog('♔ 킹은 퀸의 활주로를 뚫고 지나간 것만으로는 잡히지 않았다. (결승 칸에 서야 잡힌다)', 'sys');
+    }
+    if(wallHit){
+      var ph0=pawnPhase();
+      damageBoss(2, null, 'wall', wallHit);
+      if(S.over || pawnPhase()!==ph0) return;
+    }
+  }
+
+  function execShock(){
+    var b=S.boss, tiles=shockTiles();
+    tiles.forEach(function(t,i){ setTimeout(function(){ fxPulse(t); }, i*28); });
+    shake(); fxShock('violet'); fxFlare('violet'); sndRoar();
+    var guarded=false, killed=[];
+    tiles.forEach(function(t){
+      var p=pieceAt(t);
+      if(!p) return;
+      if(p.type==='k'){ guarded=true; return; }
+      p.alive=false; S.stats.lost++;
+      killed.push(pieceSigil(p)+' '+sqName(t));
+      fxEmote(t,'☠');
+    });
+    b.shockCd = PAWN.SKILL_CD;
+    fxBanner('💥 충격파!', '3×3 범위 · 남은 쿨다운 4턴', 'pawnx');
+    toast('할로우 퀸의 충격파!', false);
+    if(guarded) pushLog('♔ 킹은 충격파를 버텼다. (직격 활주로에만 잡힌다)', 'sys');
+    pushLog('💥 충격파 — 주변 3×3'+(killed.length?' · '+killed.join(' · ')+' 제거':' · 제거된 기물 없음'), 'boss');
+    pushLog('⏳ 충격파 쿨다운 4턴 시작 (베기 '+cdText(b.slashCd)+')', 'sys');
+    render();
+  }
+
+  function execSlash(plan){
+    var b=S.boss, fan=slashFan(plan.dr,plan.dc);
+    var dirName = plan.dr===-1?'위':(plan.dr===1?'아래':(plan.dc===-1?'왼쪽':'오른쪽'));
+    fan.forEach(function(t,i){ setTimeout(function(){ fxPulse(t); }, i*26); });
+    shake(); fxFlare('violet');
+    beep(520,0.12,'sawtooth',0.06); setTimeout(function(){ beep(220,0.2,'square',0.05); },80);
+    var guarded=false, killed=[];
+    fan.forEach(function(t){
+      var p=pieceAt(t);
+      if(!p) return;
+      if(p.type==='k'){ guarded=true; return; }
+      p.alive=false; S.stats.lost++;
+      killed.push(pieceSigil(p)+' '+sqName(t));
+      fxEmote(t,'🗡');
+    });
+    b.slashCd = PAWN.SKILL_CD;
+    fxBanner('🗡 베기!', dirName+' 방향 부채꼴 8칸 · 남은 쿨다운 4턴', 'pawnx');
+    toast('할로우 퀸의 베기!', false);
+    if(guarded) pushLog('♔ 킹은 베기를 버텼다. (직격 활주로에만 잡힌다)', 'sys');
+    pushLog('🗡 베기 — '+dirName+' 방향 부채꼴 8칸'+(killed.length?' · '+killed.join(' · ')+' 제거':' · 제거된 기물 없음'), 'boss');
+    pushLog('⏳ 베기 쿨다운 4턴 시작 (충격파 '+cdText(b.shockCd)+')', 'sys');
+    render();
+  }
+
+  function execPawnPlan(plan){
+    if(!plan) return;
+    if(pawnPhase()===1){ execPawnP1(plan); return; }
+    if(plan.kind==='shock'){ execShock(); return; }
+    if(plan.kind==='slash'){ execSlash(plan); return; }
+    execQueenMove(plan);
+  }
+
+  function pawnHollowPassive(){
+    var pool = alivePieces().filter(function(p){ return p.type!=='k'; });
+    var n = Math.round(pool.length*0.5);
+    for(var i=pool.length-1;i>0;i--){
+      var k=Math.floor(Math.random()*(i+1));
+      var tmp=pool[i]; pool[i]=pool[k]; pool[k]=tmp;
+    }
+    var pick=pool.slice(0,n), gone=[];
+    pick.forEach(function(p){
+      p.alive=false; S.stats.lost++;
+      gone.push(pieceSigil(p)+' '+sqName(p.sq));
+      fxEmote(p.sq,'💀'); fxPulse(p.sq);
+    });
+    if(gone.length){
+      pushLog('💀 등장 패시브 「공허 소멸」 — 킹 제외 아군 절반(반올림) '+gone.length+'기 즉시 소멸: '+gone.join(' · '), 'bad');
+      fxBanner('💀 공허 소멸', gone.join(' '), 'hollow');
+    } else {
+      pushLog('💀 등장 패시브 「공허 소멸」 — 소멸할 아군 기물이 없습니다.', 'sys');
+    }
+    if(S.knight.lurk) pushLog('♘ 암살로 보드 밖에 잠복 중인 나이트는 공허 소멸을 피했습니다.', 'good');
+  }
+
+  function advancePawnPhase(){
+    var b=S.boss, before=b.phase||1;
+    if(before>=3) return false;
+    b.phase = before+1;
+    b.hp = PAWN.PHASE_HP[b.phase];
+    b.max = PAWN.PHASE_HP[b.phase];
+    b.plan = null;
+    bossEl.classList.remove('evolve');
+    void bossEl.offsetWidth;
+    bossEl.classList.add('evolve');
+    render();
+    if(b.phase===2){
+      fxBanner('♟️ ➜ ♛ 퀸으로 진화!', '페이즈 2/3 · 여왕의 활주', 'pawnx');
+      fxFlare('violet'); fxShock('violet'); shake(); sndEvolve();
+      toast('폰(?)이 퀸으로 진화했습니다!', false);
+      pushLog('♛ 폰(?)의 HP가 0 — 검은 폰의 몸이 갈라지며 2페이즈 「퀸」으로 진화!', 'boss');
+      pushLog('❔ 퀸의 몸에서 공허의 균열이 새어 나옵니다… (3페이즈 전조)', 'boss');
+    } else {
+      fxBanner('👑 할로우 퀸 강림!', '페이즈 3/3 · 등장 패시브 발동', 'hollow');
+      fxFlare('violet'); fxShock('violet'); fxShock('violet'); shake(); sndEvolve();
+      pushLog('👑 3페이즈 「할로우 퀸」 강림 — HP '+b.hp+' (최종 보스)', 'boss');
+      pawnHollowPassive();
+    }
+    b.plan = choosePawnPlan();
+    render();
+    return true;
   }
 
   /* ============ art ============ */
@@ -1158,6 +1623,101 @@
       + '</svg>';
   }
 
+  /* ============ pawn(?) art — 3 phase ============ */
+  function pawnSVG1(){
+    return '<svg class="pawnsv" viewBox="0 0 96 96" aria-hidden="true">'
+      + '<defs>'
+      + '<linearGradient id="pwA" x1=".22" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#5c6473"/><stop offset="42%" stop-color="#2b3241"/><stop offset="100%" stop-color="#090c12"/></linearGradient>'
+      + '<linearGradient id="pwB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4353"/><stop offset="100%" stop-color="#0b0f16"/></linearGradient>'
+      + '<radialGradient id="pwE" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#e9d5ff" stop-opacity=".85"/><stop offset="100%" stop-color="#a855f7" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<ellipse cx="48" cy="89" rx="25" ry="4.6" fill="#000" opacity=".5"/>'
+      + '<path d="M21 76 L75 76 L79 88 L17 88 Z" fill="url(#pwB)" stroke="#05070b" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<path d="M26 63 L70 63 L73 75 L23 75 Z" fill="url(#pwB)" stroke="#05070b" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<path d="M42.5 40 C35 46 31.5 54 30.5 62 L65.5 62 C64.5 54 61 46 53.5 40 Z" fill="url(#pwA)" stroke="#05070b" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<circle cx="48" cy="29" r="13.4" fill="url(#pwA)" stroke="#05070b" stroke-width="2.4"/>'
+      + '<path d="M38 22 C40 15.5 45.5 12.5 51 13.5" stroke="#98a5b8" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>'
+      + '<path d="M40.5 47 C44 50.5 52 50.5 55.5 47" stroke="#080c12" stroke-width="1.6" fill="none" opacity=".65" stroke-linecap="round"/>'
+      + '<ellipse cx="45" cy="32" rx="4.6" ry="1.9" fill="url(#pwE)" opacity=".3"/>'
+      + '<path d="M48 63 L48 73" stroke="#151a23" stroke-width="1.4" opacity=".75"/>'
+      + '<path d="M35 78 L35 86 M61 78 L61 86" stroke="#20262f" stroke-width="1.4" opacity=".6"/>'
+      + '</svg>';
+  }
+
+  function pawnSVG2(){
+    return '<svg class="pawnsv" viewBox="0 0 96 96" aria-hidden="true">'
+      + '<defs>'
+      + '<radialGradient id="qAura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a855f7" stop-opacity=".5"/><stop offset="58%" stop-color="#be185d" stop-opacity=".2"/><stop offset="100%" stop-color="#a855f7" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="qBody" x1=".2" y1="0" x2=".86" y2="1"><stop offset="0" stop-color="#d8ccff"/><stop offset="24%" stop-color="#8b5cf6"/><stop offset="66%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#12041f"/></linearGradient>'
+      + '<linearGradient id="qBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="100%" stop-color="#0d0418"/></linearGradient>'
+      + '<radialGradient id="qEye" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="46%" stop-color="#f0abfc"/><stop offset="100%" stop-color="#be185d" stop-opacity="0"/></radialGradient>'
+      + '<filter id="qGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+      + '</defs>'
+      + '<circle cx="48" cy="50" r="45" fill="url(#qAura)"/>'
+      + '<g class="prem">'
+      + '<path d="M48 11 L42 2 M48 11 L55 3 M62 17 L73 11 M34 17 L23 11" stroke="#e9d5ff" stroke-width="1.1" fill="none" opacity=".8" stroke-linecap="round"/>'
+      + '<path d="M17 52 L7 47 M79 52 L89 47 M24 71 L15 78 M72 71 L81 78" stroke="#c084fc" stroke-width="1" fill="none" opacity=".62" stroke-linecap="round"/>'
+      + '</g>'
+      + '<ellipse cx="48" cy="89" rx="24" ry="4.6" fill="#000" opacity=".55"/>'
+      + '<path d="M22 75 L74 75 L79 87 L17 87 Z" fill="url(#qBase)" stroke="#08030f" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M27 61 L69 61 L72 74 L24 74 Z" fill="url(#qBase)" stroke="#08030f" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M31 33 L65 33 L69 61 L27 61 Z" fill="url(#qBody)" stroke="#08030f" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M26 32 L28 15 L37 25 L43 11 L48 22 L53 11 L59 25 L68 15 L70 32 Z" fill="url(#qBody)" stroke="#08030f" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M26 31.5 L70 31.5 L69 37 L27 37 Z" fill="#2e1065" stroke="#08030f" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<g fill="#f0abfc"><circle cx="28" cy="14.4" r="2.4"/><circle cx="43.6" cy="10.2" r="2.1"/><circle cx="48" cy="21" r="2.6"/><circle cx="52.4" cy="10.2" r="2.1"/><circle cx="68" cy="14.4" r="2.4"/></g>'
+      + '<ellipse cx="41" cy="44" rx="4.2" ry="2.6" fill="url(#qEye)" filter="url(#qGlow)"/>'
+      + '<ellipse cx="55" cy="44" rx="4.2" ry="2.6" fill="url(#qEye)" filter="url(#qGlow)"/>'
+      + '<circle cx="41" cy="44" r="1.1" fill="#1b0733"/><circle cx="55" cy="44" r="1.1" fill="#1b0733"/>'
+      + '<path d="M38 51 C42 56.6 54 56.6 58 51 Z" fill="#0b0416" stroke="#f0abfc" stroke-width="1" stroke-linejoin="round" opacity=".95"/>'
+      + '<path d="M41 51.8 L42.7 55.2 L44.4 51.9 Z M46 52.4 L47.5 55.8 L49 52.5 Z M50.8 52.6 L52.2 55.7 L53.6 52.4 Z" fill="#f8e7ff"/>'
+      + '<path d="M38.2 50.6 L39.6 54.6 L41.4 50.8 Z" fill="#f0abfc"/>'
+      + '<g stroke="#f5d0fe" stroke-width=".9" fill="none" opacity=".55" stroke-linecap="round"><path d="M45 37.6 L46.4 41 L44.6 43.4"/><path d="M62.4 47.6 L59.4 49.6 L61.6 52.4"/><path d="M33.4 52 L36 54.4 L34 57"/></g>'
+      + '<path d="M34 39 C36 47 35 54 33.5 59" stroke="#f5d0fe" stroke-width="1.6" fill="none" opacity=".35" stroke-linecap="round"/>'
+      + '<path d="M62 46 L66 52 L63 54" stroke="#e9d5ff" stroke-width="1" fill="none" opacity=".55"/>'
+      + '</svg>';
+  }
+
+  function pawnSVG3(){
+    return '<svg class="pawnsv" viewBox="0 0 96 96" aria-hidden="true">'
+      + '<defs>'
+      + '<radialGradient id="hAura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5f3ff" stop-opacity=".3"/><stop offset="40%" stop-color="#a855f7" stop-opacity=".3"/><stop offset="100%" stop-color="#1b0733" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="hBody" x1=".2" y1="0" x2=".86" y2="1"><stop offset="0" stop-color="#453c60"/><stop offset="28%" stop-color="#181128"/><stop offset="100%" stop-color="#03020a"/></linearGradient>'
+      + '<radialGradient id="hCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#04010a"/><stop offset="42%" stop-color="#2b0a4d"/><stop offset="70%" stop-color="#a855f7" stop-opacity=".92"/><stop offset="88%" stop-color="#f5f3ff" stop-opacity=".85"/><stop offset="100%" stop-color="#6b21a8" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="hEye" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="55%" stop-color="#f5d0fe"/><stop offset="100%" stop-color="#a855f7" stop-opacity="0"/></radialGradient>'
+      + '<filter id="hGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+      + '</defs>'
+      + '<g class="hollowaura">'
+      + '<circle cx="48" cy="50" r="46" fill="url(#hAura)"/>'
+      + '<path d="M48 3 L51.5 14 L44.5 14 Z M83 33 L74 40 L78.5 46.5 Z M85 66 L74 60 L79 54 Z M13 33 L22 40 L17.5 46.5 Z M11 66 L22 60 L17 54 Z M48 93 L44 82 L52 82 Z" fill="#e9d5ff" opacity=".55"/>'
+      + '</g>'
+      + '<ellipse cx="48" cy="89" rx="24" ry="4.6" fill="#000" opacity=".6"/>'
+      + '<path d="M22 75 L74 75 L79 87 L17 87 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M27 61 L69 61 L72 74 L24 74 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M31 33 L65 33 L69 61 L27 61 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M26 32 L29 17 L37 26 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<path d="M42.5 31 L48 11 L53.5 31 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<path d="M59 31 L66 18 L71 32 Z" fill="url(#hBody)" stroke="#05030a" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<g fill="#f5f3ff" opacity=".9"><path d="M48 5 L50.4 11.4 L45.6 11.4 Z"/><path d="M29.4 11 L31.6 16.4 L27.2 16.4 Z"/><path d="M68.6 12 L70.8 17.4 L66.4 17.4 Z"/></g>'
+      + '<path d="M26 31.5 L70 31.5 L69 37 L27 37 Z" fill="#1b0733" stroke="#05030a" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<ellipse cx="48" cy="52" rx="8.6" ry="9.8" fill="#03020a"/>'
+      + '<ellipse class="hcore" cx="48" cy="52" rx="5" ry="6.3" fill="url(#hCore)" filter="url(#hGlow)"/>'
+      + '<g stroke="#f5d0fe" stroke-width=".9" fill="none" opacity=".7" stroke-linecap="round">'
+      + '<path d="M48 42 L48 28"/><path d="M40 44 L31 36"/><path d="M56 44 L65 36"/><path d="M39 57 L29 62"/><path d="M57 57 L67 62"/><path d="M48 62 L48 71"/>'
+      + '</g>'
+      + '<ellipse cx="40.5" cy="42" rx="3.4" ry="2.1" fill="url(#hEye)" filter="url(#hGlow)"/>'
+      + '<ellipse cx="55.5" cy="42" rx="3.4" ry="2.1" fill="url(#hEye)" filter="url(#hGlow)"/>'
+      + '<path d="M35 40.4 L44.4 42 M61 40.4 L51.6 42" stroke="#08040f" stroke-width="1.2" fill="none"/>'
+      + '<path d="M38 57 L44 58.6 L41 61 M58 57 L52 58.6 L55 61" stroke="#f5d0fe" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/>'
+      + '<path d="M33 45 L27 51 M63 47 L68 53" stroke="#d8b4fe" stroke-width=".9" fill="none" opacity=".55"/>'
+      + '</svg>';
+  }
+
+  function pawnPhaseSVG(ph){
+    if(ph===1) return pawnSVG1();
+    if(ph===2) return pawnSVG2();
+    return pawnSVG3();
+  }
+
   /* ============ render ============ */
   function render(){
     renderCells();
@@ -1199,8 +1759,13 @@
     }
 
     var warnKind = S.over ? null : (S.boss.plan ? S.boss.plan.kind : null);
-    var warnMeta = warnKind ? ((isJorm() ? JORM.PLAN : PLAN)[warnKind] || null) : null;
+    var warnMeta = warnKind ? ((isJorm() ? JORM.PLAN : (isPawn() ? PAWN.PLAN : PLAN))[warnKind] || null) : null;
     var warn = new Set(warnKind ? planTiles(S.boss.plan) : []);
+    var landSq = null;
+    if(warnKind==='qmove' && S.boss.plan){
+      var wpt = planTiles(S.boss.plan);
+      if(wpt.length) landSq = wpt[wpt.length-1];
+    }
     var dPiece = decoyPawn();
 
     var html='';
@@ -1227,14 +1792,16 @@
         if(dt.has(s)) inner += '<span class="dt"></span>';
         if(warn.has(s)){
           var wk = warnMeta ? warnMeta.cls : '';
-          inner += '<span class="warn'+(wk?' '+wk:'')+'">'+(warnMeta?warnMeta.i:'!')+'</span>';
+          var wi = warnMeta ? (warnMeta.mi!=null ? warnMeta.mi : warnMeta.i) : '!';
+          if(s===landSq){ wk += ' land'; wi = '♛'; }
+          inner += '<span class="warn'+(wk?' '+wk:'')+'">'+wi+'</span>';
         }
         if(c===0) inner += '<span class="coord r">'+(8-r)+'</span>';
         if(r===7) inner += '<span class="coord f">'+FILES[c]+'</span>';
         var label = sqName(s);
         if(pp) label += ' ' + PN[pp.type];
         var wf = wolfAt(s); if(wf) label += ' 늑대';
-        if(isBoss(s)) label += isJorm() ? (s===jormHeadSq() ? ' 요르문간드 머리' : ' 요르문간드 몸통') : ' 펜리르';
+        if(isBoss(s)) label += isJorm() ? (s===jormHeadSq() ? ' 요르문간드 머리' : ' 요르문간드 몸통') : (isPawn() ? ' 폰(?)' : ' 펜리르');
         if(warn.has(s)) label += ' 예고';
         html += '<div class="'+cls+'" data-sq="'+s+'" role="button" tabindex="-1" aria-label="'+label+'">'+inner+'</div>';
       }
@@ -1244,6 +1811,45 @@
 
   function renderBoss(){
     var b=S.boss;
+    if(isPawn()){
+      bossEl.style.left = (b.c/N*100)+'%';
+      bossEl.style.top  = (b.r/N*100)+'%';
+      var pctP = Math.max(0,b.hp)/Math.max(1,b.max)*100;
+      $('hpfill').style.width = pctP+'%';
+      $('hpnow').textContent = b.hp;
+      $('hpmax').textContent = b.max;
+      var phP=$('bphase');
+      phP.textContent = '페이즈 '+b.phase+'/3 · '+PAWN.NAMES[b.phase];
+      phP.classList.toggle('p2', b.phase===2);
+      phP.classList.toggle('p3', b.phase===3);
+      $('bname').innerHTML = '♟️ 폰(?) <em>THE PAWN(?) · '+b.phase+'/3</em>';
+      if(bossEl.dataset.phase !== String(b.phase)){
+        bossEl.dataset.phase = String(b.phase);
+        bossEl.innerHTML = '<div class="breathe">'+pawnPhaseSVG(b.phase)+'</div>';
+      }
+      if(S.over){
+        $('nextTag').textContent = S.result==='win' ? '🗡 처치 완료' : '💀 전투 종료';
+        $('nextTiles').textContent = S.result==='win' ? '할로우 퀸이 쓰러졌습니다' : '킹이 잡혔습니다';
+      } else if(b.plan){
+        $('nextTag').textContent = planLabel(b.plan);
+        var pt = planTiles(b.plan).map(sqName);
+        var ptxt = pt.slice(0,6).join(' · ')+(pt.length>6?' 외 '+(pt.length-6)+'칸':'');
+        if(b.plan.kind==='qmove' && pt.length) ptxt += ' → 결승 '+pt[pt.length-1];
+        $('nextTiles').textContent = ptxt || '위치를 잡는 중';
+      }
+      var chips='';
+      if(b.phase===1){
+        chips = '<span class="wchip">♟ 전진 1칸 · 대각 포획</span><span class="wchip">💀 한 대 맞으면 퀸으로 진화</span>';
+      } else if(b.phase===2){
+        chips = '<span class="wchip">♛ 여왕의 활주 · 경로 포획</span><span class="wchip skill">❔ 공허의 균열 — 3페이즈 전조</span>';
+      } else {
+        chips = '<span class="wchip skill'+(b.shockCd<=0?' cdready':'')+'">💥 충격파 <b>'+(b.shockCd>0?b.shockCd+'턴':'준비')+'</b></span>'
+          + '<span class="wchip skill'+(b.slashCd<=0?' cdready':'')+'">🗡 베기 <b>'+(b.slashCd>0?b.slashCd+'턴':'준비')+'</b></span>'
+          + '<span class="sub" style="color:#93a6b8">쿨다운 중엔 일반 활주</span>';
+      }
+      $('wolfline').innerHTML = chips;
+      return;
+    }
     if(isJorm()){
       var pctJ = Math.max(0, b.hp)/Math.max(1,b.max)*100;
       $('hpfill').style.width = pctJ+'%';
@@ -1379,10 +1985,10 @@
   function renderSide(){
     $('turnBadge').textContent = '턴 '+S.turn;
     $('turnBadge').classList.toggle('boss', S.phase==='boss');
-    $('phaseTxt').textContent = S.over ? '전투 종료' : (S.phase==='boss' ? (isJorm()?'요르문간드 행동':'펜리르 행동') : '내 차례');
+    $('phaseTxt').textContent = S.over ? '전투 종료' : (S.phase==='boss' ? (isJorm()?'요르문간드 행동':(isPawn()?'폰(?) 행동':'펜리르 행동')) : '내 차례');
     $('pcCount').textContent = alivePieces().length;
     $('wolfCount').textContent = aliveWolves().length;
-    $('wolfStat').style.display = isJorm() ? 'none' : '';
+    $('wolfStat').style.display = (isJorm()||isPawn()) ? 'none' : '';
     $('lenStat').style.display = isJorm() ? '' : 'none';
     $('lenCount').textContent = isJorm() ? S.boss.segs.length : 0;
     $('wallCount').textContent = S.walls.length;
@@ -1491,18 +2097,18 @@
     fxEl.appendChild(d);
     setTimeout(function(){ d.remove(); }, 2550);
   }
-  function fxFlare(){
+  function fxFlare(cls){
     var d=document.createElement('div');
-    d.className='flare';
+    d.className='flare'+(cls?' '+cls:'');
     fxEl.appendChild(d);
     setTimeout(function(){ d.remove(); }, 1200);
   }
-  function fxShock(){
+  function fxShock(cls){
     for(var i=0;i<2;i++){
       (function(i){
         setTimeout(function(){
           var d=document.createElement('div');
-          d.className='shock';
+          d.className='shock'+(cls?' '+cls:'');
           fxEl.appendChild(d);
           setTimeout(function(){ d.remove(); }, 900);
         }, i*160);
@@ -1569,6 +2175,10 @@
   function sndRoar(){ beep(64,0.5,'sawtooth',0.1); setTimeout(function(){ beep(48,0.6,'square',0.09); },90); setTimeout(function(){ beep(96,0.4,'sawtooth',0.06); },200); }
   function sndWolf(){ beep(240,0.1,'triangle',0.045); beep(180,0.14,'triangle',0.035); }
   function sndGulp(){ beep(180,0.16,'sawtooth',0.06); setTimeout(function(){ beep(90,0.28,'square',0.05); },110); }
+  function sndEvolve(){
+    [392,523,659,880].forEach(function(f,i){ setTimeout(function(){ beep(f,0.18,'triangle',0.05); }, i*90); });
+    setTimeout(function(){ beep(64,0.5,'sawtooth',0.08); }, 120);
+  }
 
   /* ============ log ============ */
   function pushLog(txt, kind){
@@ -1587,7 +2197,12 @@
     fxText(at, '-'+n, (kind==='ep'||kind==='wall') ? 'small':'');
     if(isJorm()) snakeHit(at); else bossHit();
     if(kind==='strike') sndHit();
-    if(!isJorm() && S.boss.hp<=10 && !S.phase2Shown){
+    if(isPawn() && S.boss.hp<=0 && (S.boss.phase||1)<3){
+      advancePawnPhase();
+      render();
+      return n;
+    }
+    if(isFenrir() && S.boss.hp<=10 && !S.phase2Shown){
       S.phase2Shown = true;
       fxBanner('⚠️ 위상 2 · 광폭화', '도약 매턴 · 절규 해금');
       fxFlare();
@@ -1603,7 +2218,7 @@
     if(S.boss.hp<=0){
       S.over = true; S.result='win';
       if(isJorm()) snakeEl.classList.add('dead'); else bossEl.classList.add('dead');
-      pushLog((isJorm()?'요르문간드':'펜리르')+'의 HP가 0이 되었습니다. 승리!', 'good');
+      pushLog(bossShort()+'의 HP가 0이 되었습니다. '+(isPawn()?'최종 승리!':'승리!'), 'good');
       sndWin();
       setTimeout(showResult, 620);
     }
@@ -1693,7 +2308,9 @@
     S.sel=null; S.mode='idle'; S.qBreak=false;
     S.phase='boss';
     render();
-    hint(isJorm() ? '요르문간드가 몸을 비틀며 움직입니다…' : '펜리르와 늑대 무리가 움직입니다…');
+    hint(isJorm() ? '요르문간드가 몸을 비틀며 움직입니다…'
+      : (isPawn() ? (pawnPhase()===3 ? '할로우 퀸이 공허를 갈라 움직입니다…' : (pawnPhase()===2 ? '퀸이 활주로를 그립니다…' : '폰(?)이 다가옵니다…'))
+      : '펜리르와 늑대 무리가 움직입니다…'));
     if(pendingTurn) clearTimeout(pendingTurn);
     pendingTurn = setTimeout(bossTurn, 560);
   }
@@ -1701,11 +2318,11 @@
   function bossTurn(){
     if(S.over){ render(); return; }
     var plan = S.boss.plan || chooseBossPlan();
-    pushLog(isJorm() ? ('🐍 요르문간드: '+planLabel(plan)) : ('🐺 펜리르: '+planLabel(plan)), 'boss');
+    pushLog(bossBadge() + ': ' + planLabel(plan), 'boss');
     sndWarn();
     executePlan(plan);
     if(S.over){ render(); return; }
-    if(!isJorm()){
+    if(isFenrir()){
       moveWolves();
       if(S.over){ render(); return; }
       S.boss.pounceReady = (plan.kind!=='pounce') || (S.boss.hp<=10);
@@ -1716,6 +2333,7 @@
 
   function executePlan(plan){
     if(isJorm()){ executeJormPlan(plan); return; }
+    if(isPawn()){ execPawnPlan(plan); return; }
     var b=S.boss;
     if(plan.kind==='pursue' || plan.kind==='pounce'){
       var step = plan.step || 1;
@@ -1995,6 +2613,10 @@
     if(S.boss.howlCd>0) S.boss.howlCd--;
     if(S.boss.roarCd>0) S.boss.roarCd--;
     if(isJorm() && S.boss.poisonCd>0) S.boss.poisonCd--;
+    if(isPawn()){
+      if(S.boss.shockCd>0) S.boss.shockCd--;
+      if(S.boss.slashCd>0) S.boss.slashCd--;
+    }
   }
 
   function startPlayerTurn(){
@@ -2011,6 +2633,12 @@
       hint('<b>나이트 복귀</b> — 보라색 원(보스 옆 = <b>6 치명타</b>) 또는 주황 원(<b>늑대 포획</b>)을 고르세요');
     } else if(isJorm()){
       hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. 머리 앞 <b>초록 타일</b>·<b>보라 독 타일</b>을 피하세요.');
+    } else if(isPawn()){
+      if(pawnPhase()===3){
+        hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. <b>충격파 '+cdText(S.boss.shockCd)+' · 베기 '+cdText(S.boss.slashCd)+'</b> — 보라 예고 범위를 벗어나세요.');
+      } else {
+        hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. 보라 예고 타일을 피해 기물을 움직이세요.');
+      }
     } else {
       hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. 기물을 선택하세요.');
     }
@@ -2078,7 +2706,9 @@
     S.sel=null; S.qBreak=false; render();
     hint(isJorm()
       ? '기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.'
-      : '기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.');
+      : (isPawn()
+        ? '기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다.'
+        : '기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.'));
   }
 
   function select(p){
@@ -2110,7 +2740,7 @@
     } else {
       var headHit = (isJorm() && s===jormHeadSq());
       var dealt = damageBoss(DMG[p.type], p, 'strike', s);
-      pushLog('⚔ '+PN[p.type]+' '+sqName(p.sq)+' → '+sqName(s)+' 타격! '+(isJorm()?'요르문간드':'펜리르')+' -'+dealt+(headHit?' (머리 약점 +2)':''), 'good');
+      pushLog('⚔ '+PN[p.type]+' '+sqName(p.sq)+' → '+sqName(s)+' 타격! '+bossShort()+' -'+dealt+(headHit?' (머리 약점 +2)':''), 'good');
       if(isJorm() && !headHit && !S.over) cutJormTail('일반 공격');
       if(p.type==='q' && S.qBreak) S.cd.q = CD.q;
     }
@@ -2150,7 +2780,7 @@
           if(w){ damageWolf(w, 6, '비숍 광선'+(fired.bounced?'(반사)':'')); }
         } else {
           damageBoss(6, p, 'beam');
-          pushLog('✝ 비숍 광선 '+(fired.bounced?'(반사) ':'')+'명중! 펜리르 -6', 'good');
+          pushLog('✝ 비숍 광선 '+(fired.bounced?'(반사) ':'')+'명중! '+bossShort()+' -6', 'good');
         }
         beep(880,0.18,'triangle',0.05);
       }, delay);
@@ -2195,7 +2825,7 @@
     } else {
       var headStab = (isJorm() && en.sq===jormHeadSq());
       var dealtStab = damageBoss(3, p, 'strike', en.sq);
-      pushLog('♙ 약점 찌르기! '+sqName(p.sq)+' 폰이 요르문간드 옆구리를 찔렀다. (-'+dealtStab+(headStab?' · 머리 약점 +2':'')+')', 'good');
+      pushLog('♙ 약점 찌르기! '+sqName(p.sq)+' 폰이 '+bossShort()+' 옆구리를 찔렀다. (-'+dealtStab+(headStab?' · 머리 약점 +2':'')+')', 'good');
       if(isJorm() && !headStab && !S.over) cutJormTail('약점 찌르기');
     }
     S.sel=null; S.mode='idle';
@@ -2226,9 +2856,9 @@
       fxBanner('🗡 늑대 포획!', '암살 복귀');
       pushLog('♘ 암살 복귀! 나이트가 '+sqName(s)+'에서 늑대를 포획했다.', 'good');
     } else {
-      fxBanner('🗡 암살 치명타!', '요르문간드 -6');
+      fxBanner('🗡 암살 치명타!', bossShort()+' -6');
       damageBoss(6, p, 'strike');
-      pushLog('♘ 암살 복귀! 나이트가 '+sqName(s)+'에서 요르문간드 옆구리를 찔러 치명타! (-6)', 'good');
+      pushLog('♘ 암살 복귀! 나이트가 '+sqName(s)+'에서 '+bossShort()+' 옆구리를 찔러 치명타! (-6)', 'good');
       if(isJorm() && !S.over) cutJormTail('나이트 암살');
     }
     S.mode='idle';
@@ -2251,7 +2881,9 @@
       S.mode='stab'; render();
       hint(isJorm()
         ? '약점 찌르기 — 붉게 표시된 <b>인접한 머리·몸통</b>을 누르세요. (머리면 +5 · 몸통이면 꼬리 절단)'
-        : '약점 찌르기 — 붉게 표시된 <b>인접한 적</b>을 누르세요. (펜리르 -3 / 늑대 처치)');
+        : (isPawn()
+          ? '약점 찌르기 — 붉게 표시된 <b>인접한 보스</b>를 누르세요. (1·2페이즈는 한 방에 진화)'
+          : '약점 찌르기 — 붉게 표시된 <b>인접한 적</b>을 누르세요. (펜리르 -3 / 늑대 처치)'));
       return;
     }
     if(p.type==='n'){ startLurk(p); return; }
@@ -2289,27 +2921,38 @@
 
   /* ============ kind / result ============ */
   function applyKind(k){
-    var jorm = (k==='jorm');
+    var jorm = (k==='jorm'), pawn = (k==='pawn');
     document.body.classList.toggle('jorm', jorm);
-    $('brandIcon').textContent = jorm ? '🐍' : '🐺';
-    $('brandTitle').textContent = jorm ? '초능력 체스 · 요르문간드 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드';
-    $('brandSub').textContent = jorm ? 'JÖRMUNGANDR BOSS RAID' : 'FENRIR BOSS RAID';
-    $('bname').innerHTML = jorm ? '🐍 요르문간드 <em>JÖRMUNGANDR · 6칸</em>' : '🐺 펜리르 <em>FENRIR · 2×2</em>';
-    $('tabFenrir').classList.toggle('active', !jorm);
-    $('tabFenrir').setAttribute('aria-selected', jorm?'false':'true');
+    document.body.classList.toggle('pawnx', pawn);
+    $('brandIcon').textContent = jorm ? '🐍' : (pawn ? '♟️' : '🐺');
+    $('brandTitle').textContent = jorm ? '초능력 체스 · 요르문간드 보스 레이드'
+      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드');
+    $('brandSub').textContent = jorm ? 'JÖRMUNGANDR BOSS RAID' : (pawn ? 'THE PAWN(?) BOSS RAID' : 'FENRIR BOSS RAID');
+    $('bname').innerHTML = jorm ? '🐍 요르문간드 <em>JÖRMUNGANDR · 6칸</em>'
+      : (pawn ? '♟️ 폰(?) <em>THE PAWN(?) · 3페이즈</em>' : '🐺 펜리르 <em>FENRIR · 2×2</em>');
+    $('tabFenrir').classList.toggle('active', !jorm && !pawn);
+    $('tabFenrir').setAttribute('aria-selected', (!jorm && !pawn)?'true':'false');
     $('tabJorm').classList.toggle('active', jorm);
     $('tabJorm').setAttribute('aria-selected', jorm?'true':'false');
-    $('rulesTitle').textContent = jorm ? '🐍 요르문간드 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙';
-    $('rulesFenrir').style.display = jorm ? 'none' : '';
+    $('tabPawn').classList.toggle('active', pawn);
+    $('tabPawn').setAttribute('aria-selected', pawn?'true':'false');
+    $('rulesTitle').textContent = jorm ? '🐍 요르문간드 보스 레이드 · 규칙'
+      : (pawn ? '♟️ 폰(?) 3페이즈 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙');
+    $('rulesFenrir').style.display = (jorm||pawn) ? 'none' : '';
     $('rulesJorm').style.display = jorm ? '' : 'none';
-    $('codexWolf').style.display = jorm ? 'none' : '';
+    $('rulesPawn').style.display = pawn ? '' : 'none';
+    $('codexWolf').style.display = (jorm||pawn) ? 'none' : '';
     $('codexJorm').style.display = jorm ? '' : 'none';
-    $('turnMsg').textContent = jorm ? '초록·보라 예고 타일을 피해 기물을 움직이세요.' : '붉은 예고 타일을 피해 기물을 움직이세요.';
-    document.title = jorm ? '초능력 체스 · 요르문간드 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드';
+    $('codexPawn').style.display = pawn ? '' : 'none';
+    $('turnMsg').textContent = jorm ? '초록·보라 예고 타일을 피해 기물을 움직이세요.'
+      : (pawn ? '보라 예고 타일을 피해 기물을 움직이세요. 한 대 맞히면 진화합니다.'
+      : '붉은 예고 타일을 피해 기물을 움직이세요.');
+    document.title = jorm ? '초능력 체스 · 요르문간드 보스 레이드'
+      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드');
   }
 
   function switchKind(k){
-    if(!S || S.kind===k || (k!=='jorm' && k!=='fenrir')) return;
+    if(!S || S.kind===k || (k!=='jorm' && k!=='fenrir' && k!=='pawn')) return;
     if(!S.over && S.turn>1 && !confirm('보스를 바꾸면 진행 중인 전투가 초기화됩니다. 새 게임을 시작할까요?')) return;
     try{ localStorage.setItem('bossRaidKind', k); }catch(e){}
     newGame(k);
@@ -2319,12 +2962,14 @@
     var win = S.result==='win';
     var card=$('resultCard');
     card.className='result-card '+(win?'win':'lose');
-    $('resultEm').textContent = win ? (isJorm()?'🐍':'🐺') : '💀';
-    $('resultTitle').textContent = win ? (isJorm()?'승리! 요르문간드를 쓰러뜨렸다':'승리! 펜리르를 쓰러뜨렸다') : '패배… 킹이 잡혔다';
+    $('resultEm').textContent = win ? (isJorm()?'🐍':(isPawn()?'♟️👑':'🐺')) : '💀';
+    $('resultTitle').textContent = win ? (isJorm()?'승리! 요르문간드를 쓰러뜨렸다':(isPawn()?'승리! 할로우 퀸을 쓰러뜨렸다 👑':'승리! 펜리르를 쓰러뜨렸다')) : '패배… 킹이 잡혔다';
     $('resultMsg').textContent = win
       ? (isJorm()
           ? '세계를 두른 뱀이 끊겼습니다. ' + S.turn + '턴 만의 처치 · 최종 길이 ' + S.boss.segs.length + '칸 · 꼬리 절단 ' + S.stats.cuts + '회.'
-          : '세계를 삼킬 늑대가 무릎을 꿇었습니다. ' + S.turn + '턴 만의 처치 · 늑대 ' + S.stats.wolves + '마리 사냥.')
+          : (isPawn()
+            ? '평범한 폰에서 시작된 공허가 무너졌습니다. ' + S.turn + '턴 만의 3페이즈 완주 · 할로우 퀸 처치 · 잃은 기물 ' + S.stats.lost + '기.'
+            : '세계를 삼킬 늑대가 무릎을 꿇었습니다. ' + S.turn + '턴 만의 처치 · 늑대 ' + S.stats.wolves + '마리 사냥.'))
       : '성벽과 허수아비로 버텼지만, 이번엔 닿지 못했습니다. 다시 도전해 보세요.';
     $('rsTurn').textContent = S.turn;
     $('rsDmg').textContent = S.stats.dmg;
@@ -2398,6 +3043,7 @@
 
   $('tabFenrir').addEventListener('click', function(){ switchKind('fenrir'); });
   $('tabJorm').addEventListener('click', function(){ switchKind('jorm'); });
+  $('tabPawn').addEventListener('click', function(){ switchKind('pawn'); });
 
   /* ============ boot ============ */
   (function fillCodex(){
