@@ -154,7 +154,7 @@
   .frame{position:absolute;z-index:1;width:22px;height:26px;border:1px solid rgba(160,205,240,.35);background:linear-gradient(160deg,#2c455d,#1a2b3d);border-radius:2px}
   .frame::after{content:"";position:absolute;inset:22% 26%;background:rgba(127,216,255,.28);border-radius:1px}
   .clockf{position:absolute;z-index:1;width:16px;height:16px;border-radius:50%;background:#eaf6fd;border:1px solid rgba(160,205,240,.45)}
-  .clockf::after{content:"";position:absolute;left:50%;top:20%;width:1px;height:30%;background:#0b2130}
+  .clockf::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;border-radius:50%;background:#0b2130;transform:translate(-50%,-50%)}
   .cup{position:absolute;z-index:1;width:8px;height:8px;border-radius:50%;background:#d8ecf8;opacity:.85}
   .easel{background:linear-gradient(180deg,#f4fbff,#d9e8f3);border:1px solid rgba(160,205,240,.5);border-radius:2px;transform:rotate(-4deg)}
   .easel::before{content:"";position:absolute;left:22%;top:18%;width:30%;height:24%;border-radius:50%;background:rgba(251,113,133,.65)}
@@ -649,9 +649,9 @@
     var thin = a.thin.map(function(d){ return '<path d="'+d+'"/>'; }).join('');
     var circ = a.circles.map(function(c){ return '<circle cx="'+c.cx+'" cy="'+c.cy+'" r="'+c.r+'" fill="none"/>'; }).join('');
     var outline = '<g stroke="'+a.shade+'" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95">'
-        + '<g stroke-width="20">'+paths+'</g>'
+        + '<g stroke-width="17">'+paths+'</g>'
         + '<g stroke-width="14">'+thin+'</g>'
-        + '<g stroke-width="20">'+circ+'</g></g>';
+        + '<g stroke-width="17">'+circ+'</g></g>';
     var body = '<g stroke="url(#'+n+')" stroke-linecap="round" stroke-linejoin="round" fill="none">'
         + '<g stroke-width="13">'+paths+'</g>'
         + '<g stroke-width="11">'+thin+'</g>'
