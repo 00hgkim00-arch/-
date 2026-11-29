@@ -516,7 +516,7 @@
       <table class="tbl">
         <tr><th>페이즈</th><th>HP</th><th>모습 · 특징</th></tr>
         <tr><td>1페이즈</td><td><b>1</b></td><td><b>평범한 폰</b> — 어두운 흑색 폰. 전진 1칸 · 대각선 포획. 한 대 맞으면 극적인 연출과 함께 <b>2페이즈 퀸</b>으로 진화</td></tr>
-        <tr><td>2페이즈</td><td><b>1</b></td><td><b>퀸</b> — 보라·붉은 오라의 왕관. 퀸의 활주로 경로 위 기물을 쓸어버립니다. 한 대 맞으면 <b>3페이즈 할로우 퀸</b>으로 진화 <span style="color:#c084fc">(몸에서 공허의 균열이 새어 나오는 전조)</span></td></tr>
+        <tr><td>2페이즈</td><td><b>1</b></td><td><b>퀸</b> — 보라·붉은 오라의 왕관. 퀸의 활주로, 경로의 첫 기물을 포획합니다. 한 대 맞으면 <b>3페이즈 할로우 퀸</b>으로 진화 <span style="color:#c084fc">(몸에서 공허의 균열이 새어 나오는 전조)</span></td></tr>
         <tr><td>3페이즈</td><td><b>24</b></td><td><b>할로우 퀸</b> — 공허·균열·빛나는 눈의 최종 보스. 등장 즉시 패시브 + 전용 스킬 2종</td></tr>
       </table>
 
@@ -524,7 +524,7 @@
       <p>일반 폰처럼 <b>앞으로 1칸</b> 전진하고, <b>대각선 앞 칸</b>의 기물을 포획합니다. 바로 앞이 기물로 막히면 <b>돌진</b>해 그 기물을 밀어버리고 전진하며, 보드 끝에 닿으면 <b>방향을 돌려</b> 다시 쫓아옵니다. 다음 수는 항상 <b>보라 예고 타일</b>로 표시됩니다.</p>
 
       <h3>♛ 2페이즈 · 퀸 (HP 1)</h3>
-      <p>체스의 퀸과 동일하게 <b>상하좌우·대각선 8방향 직선</b>으로 활주합니다. 이동 경로에 있는 아군 기물을 <b>지나가며 전부 포획</b>하므로, 예고된 <b>보라 사선 타일</b>에서 기물을 빼야 합니다. 예고는 항상 1턴 전에 표시됩니다.</p>
+      <p>체스의 퀸과 동일하게 <b>상하좌우·대각선 8방향 직선</b>으로 활주하며, 경로의 <b>첫 기물을 포획하고 그 자리에 멈춥니다</b>. 예고된 <b>보라 타일</b>을 보고 기물을 빼거나, 앞을 다른 기물·성벽으로 막아 노리는 기물을 지키세요. 예고는 항상 1턴 전에 표시됩니다.</p>
       <ul>
         <li><b>룩 성벽</b>이 경로를 막으면 성벽이 부서지고 퀸은 그 앞에서 멈추며 <b>-2 피해</b>를 입습니다. (HP 1이라 이 피해로도 3페이즈로 진화합니다)</li>
         <li>예고 타일 중 <b>♛ 표시가 있는 결승 칸</b>이 퀸이 멈추는 곳입니다. 킹은 활주로를 <b>지나치는 것만으로는</b> 잡히지 않고, <b>결승 칸에 서 있을 때만</b> 직접 포획됩니다(허수아비 1회 방어). 결승 칸이 내 킹의 자리라면 킹을 옆으로 빼거나 앞을 기물·성벽으로 막으세요.</li>
@@ -1191,16 +1191,25 @@
   function queenMoveBest(){
     var b=S.boss, best=null, base=minDistToPieces(b.r,b.c);
     DIR8.forEach(function(d){
-      var ray=queenRay(d[0],d[1],7), sc=0;
+      var ray=queenRay(d[0],d[1],7), sc=0, len=0, wallIdx=-1, first=null, firstIdx=-1;
       for(var i=0;i<ray.length;i++){
-        if(ray[i].wall) break;
-        var p=pieceAt(ray[i].sq), len=i+1;
-        var nr=b.r+d[0]*len, nc=b.c+d[1]*len;
-        if(p && p.type!=='k') sc += 72 + (WORTH[p.type]||10)/4;
-        /* 킹은 결승 칸에 설 때만 노린다 — 기물을 먼저 사냥하고, 손에 잡히면 덮친다 */
-        var total = sc + (p && p.type==='k' ? 60 : 0) + (base - minDistToPieces(nr,nc))*2.4 + len*0.3;
-        if(best===null || total>best.sc) best = { kind:'qmove', dr:d[0], dc:d[1], dist:len, sc:total };
+        if(ray[i].wall){ wallIdx=i; break; }
+        var p=pieceAt(ray[i].sq);
+        if(p){ first=p; firstIdx=i; break; }
       }
+      if(first){
+        len = firstIdx+1;
+        sc = (first.type==='k') ? 74 : (72 + (WORTH[first.type]||10)/4);
+      } else if(wallIdx>=0){
+        len = wallIdx;                 /* 성벽 앞에서 멈춘다 */
+        sc = -8;
+      } else {
+        len = ray.length;
+      }
+      if(len<1) return;
+      var nr=b.r+d[0]*len, nc=b.c+d[1]*len;
+      var total = sc + (base - minDistToPieces(nr,nc))*2.4 + len*0.25;
+      if(best===null || total>best.sc) best = { kind:'qmove', dr:d[0], dc:d[1], dist:len, sc:total };
     });
     return best;
   }
@@ -1282,9 +1291,10 @@
       for(var i=1;i<=(plan.dist||1);i++){
         var r=b.r+plan.dr*i, c=b.c+plan.dc*i;
         if(!inB(r,c)) break;
-        var t=sq(r,c);
+        var t=sq(r,c), pp=pieceAt(t);
         if(isWall(t)) break;
         out.push(t);
+        if(pp) break;                  /* 첫 기물을 잡고 멈춘다 */
       }
       return out;
     }
@@ -1336,7 +1346,7 @@
       if(isWall(t)){ wallHit=t; break; }
       nr=r; nc=c; steps.push(t);
       var p=pieceAt(t);
-      if(p) swept.push({ p:p, t:t });
+      if(p){ swept.push({ p:p, t:t }); break; }   /* 체스의 퀸처럼 첫 기물에서 멈춘다 */
     }
     if(!steps.length && !wallHit){ render(); return; }
     var fromNm=sqName(sq(b.r,b.c));
@@ -1353,7 +1363,9 @@
       }
     });
     if(killed.length){
-      pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc))+' — 경로의 '+killed.join(' · ')+' 포획', 'boss');
+      pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc))+' — '+killed.join(' · ')+' 포획', 'boss');
+    } else if(steps.length<dist){
+      pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc))+' — 경로에 막힌 기물 없음', 'boss');
     } else {
       pushLog('♛ '+bossShort()+' 활주 '+fromNm+'→'+sqName(sq(nr,nc)), 'boss');
     }
