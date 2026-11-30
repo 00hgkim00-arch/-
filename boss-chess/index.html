@@ -2550,12 +2550,14 @@
     var pick=capBest||moveBest;
     return pick ? { id:pick.id, r:pick.r, c:pick.c, cap:pick.kind==='cap' } : null;
   }
-  function eldPickSoldier(){
+  function eldPickSoldier(taken){
+    taken = taken || {};
     var sols=S.units.filter(function(u){ return u.alive && u.kind==='soldier'; });
     var capBest=null;
     sols.forEach(function(u){
       var k=eldSoldierCapture(u);
       if(!k) return;
+      if(taken[sq(k.r,k.c)]) return;      /* 정예가 먼저 차지할 칸은 비워 둔다 */
       var w=(WORTH[k.p.type]||10);
       if(!capBest || w>capBest.w) capBest={ id:u.id, r:k.r, c:k.c, cap:true, w:w };
     });
@@ -2565,13 +2567,13 @@
       var fr=u.r+1, steps=[];
       if(!inB(fr,u.c)) return;
       var t=sq(fr,u.c);
-      if(isWall(t)||pieceAt(t)||unitAt(t)) return;
+      if(isWall(t)||pieceAt(t)||unitAt(t)||taken[t]) return;
       steps.push({ r:fr, c:u.c });
       if(!u.moved){
         var fr2=u.r+2;
         if(inB(fr2,u.c)){
           var t2=sq(fr2,u.c);
-          if(!isWall(t2) && !pieceAt(t2) && !unitAt(t2)) steps.push({ r:fr2, c:u.c });
+          if(!isWall(t2) && !pieceAt(t2) && !unitAt(t2) && !taken[t2]) steps.push({ r:fr2, c:u.c });
         }
       }
       var far=steps[steps.length-1];
@@ -2580,11 +2582,11 @@
     return front ? { id:front.id, r:front.r, c:front.c, cap:false } : null;
   }
   function chooseEldPlan(){
-    var acts=[];
+    var acts=[], taken={};
     var elite=eldPickElite();
-    if(elite) acts.push(elite);
-    var soldier=eldPickSoldier();
-    if(soldier) acts.push(soldier);
+    if(elite){ acts.push(elite); taken[sq(elite.r, elite.c)]=1; }
+    var soldier=eldPickSoldier(taken);
+    if(soldier){ acts.push(soldier); taken[sq(soldier.r, soldier.c)]=1; }
     var cap = acts.some(function(a){ return a.cap; });
     return { kind: cap ? 'strike' : 'march', acts:acts };
   }
