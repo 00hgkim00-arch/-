@@ -2113,9 +2113,9 @@
     return '<svg class="garm" viewBox="0 0 200 200" aria-hidden="true">'
       + '<defs>'
       + '<radialGradient id="gAura" cx="50%" cy="56%" r="54%"><stop offset="0%" stop-color="#f97316" stop-opacity=".42"/><stop offset="52%" stop-color="#b91c1c" stop-opacity=".2"/><stop offset="100%" stop-color="#450a0a" stop-opacity="0"/></radialGradient>'
-      + '<linearGradient id="gFur" x1=".2" y1="0" x2=".82" y2="1"><stop offset="0%" stop-color="#62201f"/><stop offset="34%" stop-color="#2e0f12"/><stop offset="100%" stop-color="#12060a"/></linearGradient>'
-      + '<linearGradient id="gMane" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#43121a"/><stop offset="58%" stop-color="#1d070c"/><stop offset="100%" stop-color="#07030a"/></linearGradient>'
-      + '<linearGradient id="gMuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#732527"/><stop offset="55%" stop-color="#3a1214"/><stop offset="100%" stop-color="#170708"/></linearGradient>'
+      + '<linearGradient id="gFur" x1=".2" y1="0" x2=".82" y2="1"><stop offset="0%" stop-color="#8d302b"/><stop offset="36%" stop-color="#3d1216"/><stop offset="100%" stop-color="#150709"/></linearGradient>'
+      + '<linearGradient id="gMane" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5e1a20"/><stop offset="58%" stop-color="#280b10"/><stop offset="100%" stop-color="#0b0409"/></linearGradient>'
+      + '<linearGradient id="gMuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8a2f2f"/><stop offset="55%" stop-color="#4a1718"/><stop offset="100%" stop-color="#1c0709"/></linearGradient>'
       + '<radialGradient id="gEye" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffdf0"/><stop offset="30%" stop-color="#fde047"/><stop offset="64%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient>'
       + '<linearGradient id="gLava" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>'
       + '<linearGradient id="gChain" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8b1bd"/><stop offset="60%" stop-color="#4b5563"/><stop offset="100%" stop-color="#1f2937"/></linearGradient>'
@@ -2124,6 +2124,13 @@
       + '<circle cx="100" cy="100" r="96" fill="url(#gAura)"/>'
       /* 불타는 걸기 — 검은 걸기 위에 지옥불 결 */
       + '<polygon points="'+mane+'" fill="url(#gMane)" stroke="#2a0a0d" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<circle cx="100" cy="100" r="91" fill="none" stroke="url(#gLava)" stroke-width="3" stroke-dasharray="5 9" stroke-linecap="round" opacity=".4" filter="url(#gGlow)"/>'
+      + '<polygon points="'+mane+'" fill="none" stroke="#f97316" stroke-width="1.4" stroke-linejoin="round" opacity=".42"/>'
+      + '<path d="M47 40 q-7 -14 1 -21 q4 11 6 17 Z" fill="url(#gLava)" opacity=".75"/>'
+      + '<path d="M100 1 q7 13 0 21 q-7 -8 0 -21 Z" fill="url(#gLava)" opacity=".8"/>'
+      + '<path d="M153 40 q7 -14 -1 -21 q-4 11 -6 17 Z" fill="url(#gLava)" opacity=".75"/>'
+      + '<path d="M36 118 q-9 -6 -9 -16 q9 4 12 10 Z" fill="url(#gLava)" opacity=".6"/>'
+      + '<path d="M164 118 q9 -6 9 -16 q-9 4 -12 10 Z" fill="url(#gLava)" opacity=".6"/>'
       + '<polygon points="'+inner+'" fill="#f97316" opacity=".14"/>'
       + '<polygon points="'+mane+'" fill="none" stroke="#05070c" stroke-width="3" opacity=".55" transform="translate(0,1)"/>'
       /* 귀 — 잿빛 뾰족귀에 불빛이 배어 있다 */
@@ -5176,6 +5183,10 @@
     $('tabPawn').setAttribute('aria-selected', pawn?'true':'false');
     $('tabGarm').classList.toggle('active', garm);
     $('tabGarm').setAttribute('aria-selected', garm?'true':'false');
+    var actTab = $('tabFenrir').classList.contains('active') ? $('tabFenrir')
+      : ($('tabJorm').classList.contains('active') ? $('tabJorm')
+      : ($('tabPawn').classList.contains('active') ? $('tabPawn') : $('tabGarm')));
+    if(actTab && actTab.scrollIntoView) try{ actTab.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
     $('rulesTitle').textContent = jorm ? '🐍 요르문간드 보스 레이드 · 규칙'
       : (pawn ? '♟️ 폰(?) 3페이즈 보스 레이드 · 규칙'
       : (garm ? '🔥 가름 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙'));
