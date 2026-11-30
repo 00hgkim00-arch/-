@@ -2484,6 +2484,10 @@
     void boardEl.offsetWidth;
     boardEl.classList.add('shake');
   }
+  function fxClearBanners(){
+    var bs = fxEl.querySelectorAll('.banner');
+    for(var i=0;i<bs.length;i++) bs[i].remove();
+  }
   function fxBanner(main, sub, cls){
     var d=document.createElement('div');
     d.className='banner' + (cls ? ' '+cls : '');
@@ -4917,6 +4921,7 @@
   function tutDemoStrike(){
     TUT.warn.forEach(function(t, i){ setTimeout(function(){ fxPulse(t); }, i*90); });
     shake(); sndRoar();
+    fxClearBanners();
     var hitLeft = TUT.warn.filter(function(t){ return !!pieceAt(t); });
     if(hitLeft.length){
       fxBanner('🐾 표적의 일격', '예고한 칸을 내리찍었다 — 기물이 남아 있었다', 'tut');
@@ -4933,6 +4938,7 @@
       if(!TUT || !w) return;
       var t = w.sq;
       S.walls = [];
+      fxClearBanners();
       fxBanner('🧱 성벽 충돌!', '표적 -2 · 이동 취소', 'tut');
       fxEmote(t, '🧱');
       shake(); sndWall();
