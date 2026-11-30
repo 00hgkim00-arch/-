@@ -438,6 +438,15 @@
   .ls-hearts i.on{color:#fb7185;text-shadow:0 0 12px rgba(244,63,94,1)}
   .ls-stage{font-size:9.5px;font-weight:900;letter-spacing:.16em;color:#c4b0e8;text-transform:uppercase}
   .ls-pause{pointer-events:auto;position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:5;width:34px;height:34px;border-radius:11px;border:1px solid rgba(233,213,255,.3);background:rgba(18,10,30,.72);color:#e9d5ff;font-size:13px;cursor:pointer}
+  .ls-mute{pointer-events:auto;position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:5;width:34px;height:34px;border-radius:11px;border:1px solid rgba(233,213,255,.3);background:rgba(18,10,30,.72);color:#e9d5ff;font-size:14px;cursor:pointer}
+  .ls-mute.off{color:#fca5a5;border-color:rgba(248,113,113,.5);background:rgba(40,10,16,.8)}
+  .ls-beatrow{display:flex;align-items:center;gap:9px;margin-top:6px;pointer-events:none}
+  .ls-beats{display:flex;align-items:center;gap:7px}
+  .ls-beats i{display:block;width:7px;height:7px;border-radius:50%;background:rgba(233,213,255,.18);box-shadow:inset 0 0 0 1px rgba(233,213,255,.16);transition:transform .09s ease-out,background .09s ease-out,box-shadow .09s ease-out}
+  .ls-beats i.big{width:10px;height:10px}
+  .ls-beats i.on{background:#f6edff;box-shadow:0 0 12px rgba(233,213,255,.95),0 0 22px rgba(168,85,247,.7);transform:scale(1.5)}
+  .ls-beats i.on.big{background:#ffffff;box-shadow:0 0 16px rgba(255,255,255,1),0 0 26px rgba(168,85,247,.9);transform:scale(1.7)}
+  .ls-score{font-variant-numeric:tabular-nums;font-size:10px;font-weight:900;letter-spacing:.1em;color:#b9a6d8}
   .ls-combo{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 132px);transform:translate(-50%,6px) scale(.9);z-index:3;opacity:0;transition:.18s;font-size:13px;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 0 14px rgba(168,85,247,1),0 2px 6px #000;pointer-events:none}
   .ls-combo.show{opacity:1;transform:translate(-50%,0) scale(1)}
   .ls-dirs{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:repeat(3,var(--lsb));grid-template-rows:repeat(3,var(--lsb));gap:7px}
@@ -456,6 +465,9 @@
   .ls-end.win .ls-card h2{color:#e9d5ff;text-shadow:0 0 18px rgba(233,213,255,.8)}
   .ls-end.lose .ls-card h2{color:#fca5a5}
   .ls-card p{margin:0;font-size:12.3px;color:#b3a2cf;line-height:1.55}
+  .ls-card .ls-judge{font-size:10px;color:#9b8ab8;letter-spacing:.03em;margin-top:8px;font-weight:800;font-variant-numeric:tabular-nums}
+  .ls-stat.four{grid-template-columns:repeat(4,1fr)}
+  .ls-stat.four b{font-size:14px}
   .ls-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(233,213,255,.16);border:1px solid rgba(233,213,255,.16);border-radius:12px;overflow:hidden;margin:13px 0}
   .ls-stat div{background:rgba(14,8,24,.94);padding:8px 4px}
   .ls-stat b{display:block;font-size:16px;font-weight:900;color:#f4ebff;font-variant-numeric:tabular-nums}
@@ -768,7 +780,8 @@
       <div class="rule-grid">
         <div class="rule-item" style="border-color:rgba(244,114,182,.5);background:rgba(60,16,50,.55)"><b><span class="sym">⚔</span>발동 조건</b><span>3페이즈 전투 중 보드에 <b>아군이 킹 1기만 남으면</b>(잠복 나이트도 없을 때) <b>「최후의 결전!」</b> 연출과 함께 실시간 액션 보스전으로 전환합니다. 도망다니며 버티는 대신 <b>검으로 검기를 막는</b> 싸움입니다.</span></div>
         <div class="rule-item"><b><span class="sym">🗡</span>검기 막기</b><span>할로우 퀸이 사방에서 <b>검기</b>를 날립니다. <b>화면 터치·드래그</b>로 검을 검기 쪽으로 돌리거나 <b>방향 버튼 8개</b>, PC는 <b>WASD·방향키</b>(대각선 Q E Z C)로 맞춰 베어내면 <b>패링</b> — 불만 맞으면 <b>하트 1개</b>를 잃고 잠시 무적입니다(하트 5개).</span></div>
-        <div class="rule-item"><b><span class="sym">⏱</span>10분 버티기 → 정화</b><span>상단 <b>10:00 카운트다운</b>. <b>600초</b>를 버티면 할로우 퀸의 공허가 걷히고 <b>은빛 퀸으로 정화</b>됩니다. 검기는 시간이 갈수록 <b>단발 → 연속 → 다방향</b>으로 거세집니다.</span></div>
+        <div class="rule-item"><b><span class="sym">⏱</span>3분 버티기 → 정화</b><span>상단 <b>3:00 카운트다운</b>. <b>180초</b>를 버티면 할로우 퀸의 공허가 걷히고 <b>은빛 퀸으로 정화</b>됩니다. 검기는 시간이 갈수록 <b>단발 → 연속 → 8분음표 러시</b>로 거세집니다.</span></div>
+        <div class="rule-item" style="border-color:rgba(168,85,247,.45);background:rgba(38,14,56,.5)"><b><span class="sym">🥁</span>125 BPM 리듬 결전</b><span>결전은 <b>125 BPM</b>(1박 0.48초) 리듬으로 흐릅니다. 배경 비트는 브라우저가 직접 연주하며(음원 파일 없음), 검기는 <b>모두 박자 정박에 킹에게 도착</b>합니다. 정박에 맞춰 겨냥하면 <b>PERFECT / GREAT</b> 판정과 더 화려한 패링이 터집니다. 상단 <b>🔊</b> 버튼으로 음악·효과음을 끌 수 있습니다.</span></div>
       </div>
 
       <h3>♟ 6종 초능력은 그대로</h3>
@@ -781,7 +794,7 @@
         <tr><td>♕ 퀸</td><td><b>8</b></td><td><b>돌파</b> — 아군을 넘어 보스에게 붙어 강타</td></tr>
         <tr><td>♔ 킹</td><td><b>2</b></td><td><b>허수아비</b> — 킹이 잡히는 순간 폰이 대신 사라짐 (게임당 1회)</td></tr>
       </table>
-      <p><b>승리 조건은 3페이즈 할로우 퀸의 HP 0.</b> 1·2페이즈를 빠르게 넘기고, 3페이즈에서는 넓어진 스킬 범위를 피하면서 아군을 최대한 지키세요. <b>킹 혼자 남으면 최후의 결전</b>(10분 검기 막기 → 정화)으로 이어집니다.</p>
+      <p><b>승리 조건은 3페이즈 할로우 퀸의 HP 0.</b> 1·2페이즈를 빠르게 넘기고, 3페이즈에서는 넓어진 스킬 범위를 피하면서 아군을 최대한 지키세요. <b>킹 혼자 남으면 최후의 결전</b>(3분 · 125 BPM 리듬 검기 막기 → 정화)으로 이어집니다.</p>
     </div>
 
     <div class="sheet-body" id="rulesJorm" style="display:none">
@@ -820,19 +833,24 @@
 </div>
 
 <!-- 최후의 결전 (실시간 액션 보스전) -->
-<div class="laststand" id="lastStand" aria-hidden="true" aria-label="최후의 결전 — 할로우 퀸의 검기를 10분간 막는 실시간 액션 보스전">
+<div class="laststand" id="lastStand" aria-hidden="true" aria-label="최후의 결전 — 할로우 퀸의 검기를 3분(125 BPM 리듬)간 막는 실시간 액션 보스전">
   <canvas id="lsCanvas"></canvas>
   <div class="ls-hud">
-    <div class="ls-timer" id="lsTimer">10:00</div>
+    <div class="ls-timer" id="lsTimer">3:00</div>
     <div class="ls-bar"><i id="lsBarFill"></i></div>
     <div class="ls-row">
       <div class="ls-hearts" id="lsHearts" aria-label="킹의 체력"></div>
-      <span class="ls-stage" id="lsStage">검기 · 단발</span>
+      <span class="ls-stage" id="lsStage">리듬 · 도입</span>
+    </div>
+    <div class="ls-beatrow">
+      <div class="ls-beats" id="lsBeats" aria-label="125 BPM 박자"><i class="big"></i><i></i><i></i><i></i></div>
+      <span class="ls-score" id="lsScore">0</span>
     </div>
   </div>
+  <button class="ls-mute" id="lsMuteBtn" type="button" data-ls="mute" aria-pressed="false" aria-label="음악·효과음 끄기">🔊</button>
   <button class="ls-pause" id="lsPauseBtn" type="button" data-ls="pause" aria-label="일시정지">⏸</button>
   <div class="ls-combo" id="lsCombo"></div>
-  <div class="ls-tip" id="lsTip">터치·드래그로 <b>검을 검기 쪽으로</b> — 또는 아래 방향 버튼 / <b>WASD·방향키</b> (대각선 Q E Z C)</div>
+  <div class="ls-tip" id="lsTip">박자에 맞춰 <b>검을 검기 쪽으로</b> — 터치·드래그 / 방향 버튼 / <b>WASD·방향키</b> (대각선 Q E Z C)</div>
   <div class="ls-dirs" id="lsDirs" aria-label="검 방향 버튼"></div>
   <div class="ls-pauseVeil" id="lsPauseVeil">
     <div class="ls-card">
@@ -2217,7 +2235,7 @@
         $('nextTiles').textContent = '다음 턴 1회 소모 — 이동·공격 없음';
       } else if(S.action){
         $('nextTag').textContent = '⚔️ 최후의 결전';
-        $('nextTiles').textContent = '검기를 막아 10분을 버티세요';
+        $('nextTiles').textContent = '검기를 막아 3분을 버티세요';
       } else if(b.plan){
         $('nextTag').textContent = planLabel(b.plan);
         var pt = planTiles(b.plan).map(sqName);
@@ -2227,11 +2245,11 @@
       }
       var chips='';
       if(purified){
-        chips = '<span class="wchip cdready">👑✨ 공허가 걷혔다</span><span class="wchip">🧿 은빛 퀸</span><span class="sub" style="color:#93a6b8">10분 결전 완주</span>';
+        chips = '<span class="wchip cdready">👑✨ 공허가 걷혔다</span><span class="wchip">🧿 은빛 퀸</span><span class="sub" style="color:#93a6b8">3분 결전 완주</span>';
       } else if(tr){
         chips = '<span class="wchip skill">⏳ 변신 중 — 다음 턴 1회 소모</span><span class="wchip">🛡 공격이 통하지 않음</span>';
       } else if(S.action){
-        chips = '<span class="wchip skill">⚔️ 최후의 결전 진행 중</span><span class="wchip">👑 10분을 버티면 정화</span>';
+        chips = '<span class="wchip skill">⚔️ 최후의 결전 진행 중</span><span class="wchip">👑 3분을 버티면 정화</span>';
       } else if(b.phase===1){
         chips = '<span class="wchip">♟ 전진 1칸 · 대각 포획</span><span class="wchip">💀 한 대 맞히면 변신 시작</span>';
       } else if(b.phase===2){
@@ -3340,16 +3358,242 @@
     }
   }
 
-  /* ============ 최후의 결전 — 실시간 액션 보스전 ============ */
-  var LAST_STAND_SEC = 600;            /* 10분 */
+  /* ============ 최후의 결전 — 125 BPM 리듬 액션 보스전 ============ */
+  var LAST_STAND_SEC = 180;            /* 3분(180초) */
   var LS_PARRY = Math.PI/4.5;          /* 검 방향 ±40° 안으로 들어오면 베어낸다 */
+  var LS_PERFECT = Math.PI*0.12;       /* ±21.6° — 정확히 겨냥 */
+  var LS_GREAT = Math.PI*0.17;         /* ±30.6° */
+  var LS_RHY = { bpm:125, beat:60/125, step:60/125/2 };   /* 0.48s · 8분음표 0.24s */
+  var LS_SECTIONS = [
+    { at:0,   name:'리듬 · 도입' },
+    { at:30,  name:'리듬 · 고조' },
+    { at:70,  name:'리듬 · 격돌' },
+    { at:110, name:'리듬 · 폭주' },
+    { at:150, name:'리듬 · 공허의 끝' }
+  ];
   var LS = null, LS_IMGS = null;
   var LS_KEYDIR = {
     w:-Math.PI/2, a:Math.PI, s:Math.PI/2, d:0,
     q:-Math.PI*0.75, e:-Math.PI*0.25, z:Math.PI*0.75, c:Math.PI*0.25,
     arrowup:-Math.PI/2, arrowleft:Math.PI, arrowdown:Math.PI/2, arrowright:0
   };
-  var LS_STAGE = ['검기 · 단발', '검기 · 연속', '검기 · 다방향', '검기 · 폭주', '공허의 끝'];
+  var LS_DIR8 = [-Math.PI/2, -Math.PI/4, 0, Math.PI/4, Math.PI/2, Math.PI*0.75, Math.PI, -Math.PI*0.75];
+
+  /* ============ 웹오디오로 직접 만드는 125 BPM 비트 (상업 음원 없음) ============ */
+  var AUD = null;                      /* { ctx, master, music, shaper, muted, t0audio, nextStep } */
+  function audCtx(){
+    if(AUD) return AUD;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    try{
+      var ctx = new AC();
+      var master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      var music = ctx.createGain(); music.gain.value = 0.0001; music.connect(master);
+      AUD = { ctx:ctx, master:master, music:music, muted:false, t0audio:0, nextStep:-1 };
+    }catch(e){ AUD = null; }
+    return AUD;
+  }
+  function audResume(){
+    var A = audCtx();
+    if(!A) return false;
+    try{ if(A.ctx.state === 'suspended') A.ctx.resume(); }catch(e){}
+    return A.ctx.state === 'running';
+  }
+  function audNoise(A){
+    if(A.noise) return A.noise;
+    var len = Math.floor(A.ctx.sampleRate * 1.2);
+    var buf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i] = Math.random()*2 - 1;
+    A.noise = buf;
+    return buf;
+  }
+  function audKick(A, t, g0){
+    var ctx = A.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(152, t);
+    o.frequency.exponentialRampToValueAtTime(44, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.95, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+    o.connect(g); g.connect(A.music);
+    o.start(t); o.stop(t + 0.34);
+  }
+  function audClap(A, t, g0){
+    var ctx = A.ctx;
+    var src = ctx.createBufferSource(); src.buffer = audNoise(A);
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 1.0;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.5, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    src.connect(bp); bp.connect(g); g.connect(A.music);
+    src.start(t); src.stop(t + 0.2);
+    var o = ctx.createOscillator(), g2 = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(225, t); o.frequency.exponentialRampToValueAtTime(148, t + 0.1);
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(0.16, t + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    o.connect(g2); g2.connect(A.music);
+    o.start(t); o.stop(t + 0.15);
+  }
+  function audHat(A, t, g0, open){
+    var ctx = A.ctx;
+    var src = ctx.createBufferSource(); src.buffer = audNoise(A);
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7600;
+    var g = ctx.createGain();
+    var dur = open ? 0.16 : 0.045;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.08, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(hp); hp.connect(g); g.connect(A.music);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  function audBass(A, t, freq, dur, g0){
+    var ctx = A.ctx, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq, t);
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(520, t);
+    f.frequency.exponentialRampToValueAtTime(150, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.22, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(A.music);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function audSub(A, t, g0){
+    var ctx = A.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(41.2, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.28, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.connect(g); g.connect(A.music);
+    o.start(t); o.stop(t + 0.46);
+  }
+  function audCrash(A, t, g0){
+    var ctx = A.ctx;
+    var src = ctx.createBufferSource(); src.buffer = audNoise(A);
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(g0 || 0.16, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+    src.connect(hp); hp.connect(g); g.connect(A.music);
+    src.start(t); src.stop(t + 1.0);
+  }
+  var LS_BASS_NOTES = [55.0, 55.0, 65.41, 49.0, 55.0, 55.0, 73.42, 49.0];
+
+  function audPattern(sec, bar){
+    var P = { kick:[0,4,5], clap:[2,6], hat:[], bass:[0,5], sub:[0], crash:false };
+    if(sec >= 1){ P.hat = [1,3,5,7]; P.crash = (bar % 8 === 0); }
+    if(sec >= 2){ P.kick = [0,3,4,5]; P.bass = [0,3,5]; P.hat = [0,1,2,3,4,5,6,7]; P.sub = [0,4]; P.crash = (bar % 8 === 0); }
+    if(sec >= 3){ P.kick = [0,2,3,4,5,7]; P.bass = [0,2,3,5,6]; P.hat = [0,1,2,3,4,5,6,7]; P.crash = (bar % 4 === 0); }
+    if(sec >= 4){ P.kick = [0,2,3,4,5,6,7]; P.bass = [0,2,3,4,5,6,7]; P.clap = [2,6,7]; P.crash = (bar % 2 === 0); }
+    return P;
+  }
+  function lsSectionIndex(sec){
+    var i = 0;
+    for(var k=0;k<LS_SECTIONS.length;k++){ if(sec >= LS_SECTIONS[k].at) i = k; }
+    return i;
+  }
+  /* 8분음표 한 칸 예약 — bar 는 마디, step 0..7 */
+  function audStep(n){
+    var A = AUD;
+    if(!A) return;
+    var stepDur = LS_RHY.step;
+    var bar = Math.floor(n / 8), step = n % 8;
+    var t = A.t0audio + n * stepDur;
+    var sec = bar * 4 * LS_RHY.beat;
+    var si = lsSectionIndex(sec);
+    var P = audPattern(si, bar);
+    if(P.kick.indexOf(step) >= 0) audKick(A, t, step === 0 ? 1.0 : 0.72);
+    if(P.clap.indexOf(step) >= 0) audClap(A, t, 0.5);
+    if(P.hat.indexOf(step) >= 0) audHat(A, t, si >= 3 ? 0.1 : 0.07, false);
+    if(si >= 3 && (step % 2 === 1)) audHat(A, t + stepDur*0.5, 0.05, false);
+    if(P.bass.indexOf(step) >= 0) audBass(A, t, LS_BASS_NOTES[bar % 8] * (step === 6 ? 1.5 : 1), 0.22 + (si>=3?0.1:0), 0.2 + si*0.02);
+    if(P.sub.indexOf(step) >= 0) audSub(A, t, 0.3);
+    if(P.crash && step === 0) audCrash(A, t, 0.13);
+  }
+  /* 오디오 시계에 맞춰 미리 예약 */
+  function audTick(){
+    var A = AUD;
+    if(!A || A.muted || !LS || !LS.rhythm) return;
+    if(A.ctx.state !== 'running'){ try{ A.ctx.resume(); }catch(e){} return; }
+    if(A.nextStep < 0) audAnchorGrid();
+    var stepDur = LS_RHY.step;
+    var nowStep = (A.ctx.currentTime - A.t0audio) / stepDur;
+    if(nowStep > A.nextStep + 1) A.nextStep = Math.ceil(nowStep);
+    while(A.nextStep < nowStep + 0.42){ audStep(A.nextStep); A.nextStep++; }
+  }
+  /* 비주얼 박자 그리드에 오디오를 정렬 (늦게 켜지거나 일시정지 후에도 같은 박자) */
+  function audAnchorGrid(){
+    var A = AUD;
+    if(!A || !LS || !LS.rhythm) return;
+    var elapsed = (lsNow() - LS.rhythm.t0) / 1000;
+    A.t0audio = A.ctx.currentTime - elapsed;
+    A.nextStep = Math.ceil(elapsed / LS_RHY.step) + 1;
+    if(A.music.gain.value < 0.01 && !A.muted){
+      A.music.gain.setValueAtTime(0.0001, A.ctx.currentTime);
+      A.music.gain.exponentialRampToValueAtTime(0.62, A.ctx.currentTime + 0.6);
+    }
+  }
+  function audStop(fade){
+    var A = AUD;
+    if(!A) return;
+    A.nextStep = -1;
+    try{
+      if(fade){ A.music.gain.cancelScheduledValues(A.ctx.currentTime); A.music.gain.setValueAtTime(A.music.gain.value, A.ctx.currentTime); A.music.gain.exponentialRampToValueAtTime(0.0001, A.ctx.currentTime + 0.25); }
+      else { A.music.gain.value = 0.0001; }
+    }catch(e){}
+  }
+  function lsAudioBegin(){
+    var A = audCtx();
+    var muted = false;
+    try{ muted = localStorage.getItem('bossRaidMusic') === '0'; }catch(e){}
+    if(A){
+      A.muted = muted;
+      audResume();
+      var mb = $('lsMuteBtn');
+      if(mb){
+        mb.textContent = muted ? '🔇' : '🔊';
+        mb.classList.toggle('off', muted);
+        mb.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      }
+    }
+    var wrap = $('lastStand');
+    if(wrap && !wrap.dataset.audioHook){
+      wrap.dataset.audioHook = '1';
+      wrap.addEventListener('pointerdown', lsAudioKick, { passive:true });
+      window.addEventListener('keydown', lsAudioKick);
+    }
+  }
+  function lsAudioKick(){
+    var A = audCtx();
+    if(!A) return;
+    audResume();
+    if(A.ctx.state !== 'running') return;
+    if(LS && LS.rhythm && A.nextStep < 0 && !A.muted) audAnchorGrid();
+    var wrap = $('lastStand');
+    if(wrap) wrap.removeEventListener('pointerdown', lsAudioKick);
+    window.removeEventListener('keydown', lsAudioKick);
+  }
+  function lsMuteState(){ return !!(AUD && AUD.muted); }
+  function lsSetMute(on){
+    var A = audCtx();
+    if(!A) return;
+    A.muted = !!on;
+    try{
+      if(on){ A.music.gain.cancelScheduledValues(A.ctx.currentTime); A.music.gain.setValueAtTime(A.music.gain.value, A.ctx.currentTime); A.music.gain.exponentialRampToValueAtTime(0.0001, A.ctx.currentTime + 0.18); }
+      else { audResume(); A.music.gain.cancelScheduledValues(A.ctx.currentTime); A.music.gain.setValueAtTime(0.0001, A.ctx.currentTime); A.music.gain.exponentialRampToValueAtTime(0.62, A.ctx.currentTime + 0.5); A.nextStep = -1; }
+    }catch(e){}
+    soundOn = !on;
+    var mb = $('lsMuteBtn');
+    if(mb){ mb.textContent = on ? '🔇' : '🔊'; mb.setAttribute('aria-pressed', on ? 'true':'false'); mb.classList.toggle('off', !!on); }
+    var sb = $('soundBtn');
+    if(sb){ sb.textContent = on ? '🔇' : '🔊'; sb.setAttribute('aria-pressed', on ? 'false':'true'); }
+  }
 
   function lsNow(){ return Date.now(); }
   function lsRand(a,b){ return a + Math.random()*(b-a); }
@@ -3400,10 +3644,11 @@
     if(pendingTurn){ clearTimeout(pendingTurn); pendingTurn = null; }
     S.phase = 'boss';
     render();
-    fxBanner('⚔️ 최후의 결전!', '킹 혼자 남았다 — 검기를 막고 10분을 버텨라', 'hollow');
+    fxBanner('⚔️ 최후의 결전!', '킹 혼자 남았다 — 125 BPM 박자에 맞춰 3분을 버텨라', 'hollow');
     fxFlare('violet'); shake(); sndRoar();
     pushLog('⚔️ 아군이 킹 한 기만 남았습니다 — 실시간 액션 「최후의 결전」으로 전환!', 'boss');
-    pushLog('👑 할로우 퀸의 검기를 10분(600초)간 막아내면 퀸이 은빛 퀸으로 정화됩니다.', 'boss');
+    pushLog('👑 할로우 퀸의 검기를 3분(180초)간 막아내면 퀸이 은빛 퀸으로 정화됩니다.', 'boss');
+    pushLog('🥁 125 BPM — 검기는 박자 정박에 도착합니다. 정박에 겨냥하면 PERFECT!', 'boss');
     setTimeout(function(){
       if(S && S.action && S.boss && !S.boss.purified) lsOpen();
     }, 1100);
@@ -3421,8 +3666,9 @@
       t:0, introT:0, startedWall: lsNow(), pausedTotal:0, pausedAt:0,
       timeLeft: LAST_STAND_SEC, elapsed:0, hudSec:-1, stage:-1,
       hearts:5, maxHearts:5, invuln:0,
-      aim:-Math.PI/2, drawAim:-Math.PI/2, combo:0, bestCombo:0, parries:0, hits:0,
-      waves:[], queue:[], sparks:[], texts:[], rifts:[], motes:[], rings:[], flares:[],
+      aim:-Math.PI/2, drawAim:-Math.PI/2, aimSetAt:0, combo:0, bestCombo:0, parries:0, hits:0,
+      perfect:0, great:0, good:0, miss:0, score:0, judge:'', judgeT:0, beatKey:'', rhythm:null, tutNextBeat:0,
+      waves:[], sparks:[], texts:[], rifts:[], motes:[], rings:[], flares:[],
       spawnCd:1.15, castT:0, castT0:0.55, shake:0, flash:0, parryGlow:0, slashFx:0, hitstop:0,
       cinema:0, cinemaLen:0, queenAlpha:1, pureAlpha:0, kingAlpha:1, purified:false, pureBurst:false,
       lastTs:0, raf:0, dpr:1, w:0, h:0, S:0, ax:0, ay:0, cx:0, cy:0, R:0,
@@ -3440,6 +3686,7 @@
     LS = lsFightState();
     LS.ctx = $('lsCanvas').getContext('2d');
     LS.imgs = lsImgs();
+    lsAudioBegin();
     lsMotesInit();
     lsResize();
     var end = $('lsEnd');
@@ -3481,6 +3728,7 @@
     if(end){ end.className = 'ls-end'; end.innerHTML = ''; }
     lsShowPause(false);
     document.body.classList.remove('ls-on');
+    audStop(true);
     var veil = $('lsPauseVeil');
     if(veil && LS_VEIL_HTML) veil.innerHTML = LS_VEIL_HTML;
     if(S) S.action = false;
@@ -3534,8 +3782,8 @@
   function lsSetAim(a){
     if(!LS) return;
     var t = Math.atan2(Math.sin(a), Math.cos(a));
+    if(Math.abs(lsAngDiff(t, LS.aim)) > 0.02) LS.aimSetAt = lsNow();   /* 검을 새로 돌린 시각(정박 판정용) */
     LS.aim = t;
-    LS.aimSetAt = LS.t;
   }
   function lsPulseDir(a){
     var btns = document.querySelectorAll('#lsDirs .ls-dir');
@@ -3569,6 +3817,20 @@
   }
 
   /* ---- HUD ---- */
+  function lsBeatDots(){
+    if(!LS || !LS.rhythm) return;
+    var bf = lsBeatFloat();
+    var bi = ((Math.floor(bf) % 4) + 4) % 4;
+    if(bi !== LS.beatKey){
+      LS.beatKey = bi;
+      var bs = $('lsBeats');
+      if(bs){
+        var ch = bs.children;
+        for(var q=0;q<ch.length;q++) ch[q].classList.toggle('on', q === bi);
+      }
+    }
+  }
+
   function lsHUD(){
     if(!LS) return;
     if(LS.tut){ lsTutHUD(); return; }
@@ -3582,12 +3844,18 @@
       }
       var bf = $('lsBarFill');
       if(bf) bf.style.width = (100 - (sec/LAST_STAND_SEC)*100).toFixed(2) + '%';
-      var idx = LS.mode==='intro' ? 0 : (LS.elapsed < 90 ? 0 : (LS.elapsed < 210 ? 1 : (LS.elapsed < 360 ? 2 : (LS.elapsed < 480 ? 3 : 4))));
+      var idx = LS.mode==='intro' ? 0 : lsSectionIndex(LS.elapsed);
       if(idx !== LS.stage){
         LS.stage = idx;
         var st = $('lsStage');
-        if(st) st.textContent = LS_STAGE[idx];
+        if(st) st.textContent = LS_SECTIONS[idx].name;
       }
+    }
+    lsBeatDots();
+    if(LS.hudScore !== LS.score){
+      LS.hudScore = LS.score;
+      var sc = $('lsScore');
+      if(sc) sc.textContent = String(LS.score);
     }
     var hh = '';
     for(var i=0;i<LS.maxHearts;i++) hh += '<i class="'+(i<LS.hearts?'on':'')+'">♥</i>';
@@ -3604,47 +3872,124 @@
     }
   }
 
-  /* ---- 진행 ---- */
-  function lsStageCfg(el){
-    var f = Math.max(0, Math.min(1, el/LAST_STAND_SEC));
-    return {
-      gap:    [1.62 - 0.90*f, 1.22 - 0.54*f],
-      travel: [1.22 - 0.46*f, 1.04 - 0.34*f],
-      chain:  f < 0.12 ? 0 : (f < 0.32 ? 0.22 : (f < 0.56 ? 0.42 : 0.60)),
-      spread: f < 0.10 ? 1 : (f < 0.28 ? 2 : 3),
-      maxChain: f < 0.42 ? 2 : 3
-    };
+  /* ---- 진행 — 125 BPM 박자 그리드 (검기는 모두 정박에 도착) ---- */
+  function lsRhythmStart(){
+    if(!LS) return;
+    LS.rhythm = { t0: lsNow() + 90, planBar: 0, events: [], lastDir: 1 };
+    LS.tutNextBeat = 0;
+    var A = audCtx();
+    if(A){ audResume(); A.t0audio = 0; A.nextStep = -1; }
   }
-
-  function lsPlanAttack(st){
-    var base = lsRand(-Math.PI, Math.PI);
-    var n = st.spread === 1 ? 1 : (Math.random() < 0.4 ? st.spread-1 : st.spread);
-    var travel = lsRand(st.travel[0], st.travel[1]);
-    var t0 = LS.t;
-    for(var i=0;i<n;i++){
-      var off = (i - (n-1)/2) * lsRand(0.10, 0.19);
-      LS.queue.push({ at:t0, b:base+off, travel:travel });
+  function lsBeatFloat(){
+    if(!LS || !LS.rhythm) return 0;
+    return (lsNow() - LS.rhythm.t0) / 1000 / LS_RHY.beat;
+  }
+  /* 마디별 검기 패턴 — [도착 박, 비행 박]. 도착은 8분음표 그리드 */
+  function lsWavePlan(sec, bar){
+    var list = [];
+    if(sec < 1){
+      list.push([0,3]);
+      if(bar % 4 === 3) list.push([2,3]);
+    } else if(sec < 2){
+      list.push([0,3]); list.push([2,3]);
+      if(bar % 4 === 2) list.push([3,3]);
+    } else if(sec < 3){
+      list.push([0,3]); list.push([1.5,2]); list.push([2,2]);
+      if(bar % 2 === 0) list.push([3,2]);
+    } else if(sec < 4){
+      list.push([0,2]); list.push([1,2]); list.push([1.5,2]); list.push([2,2]); list.push([2.5,2]);
+      if(bar % 2 === 0) list.push([3,2]);
+    } else {
+      list.push([0,2]); list.push([1,2]); list.push([1.5,2]); list.push([2.5,2]); list.push([3,2]); list.push([3.5,2]);
     }
-    LS.castT = 0.55;
-    if(Math.random() < st.chain){
-      var m = st.maxChain;
-      var alt = base + (Math.random() < 0.5 ? 1 : -1) * lsRand(0.95, 2.1);
-      for(var k=1;k<=m;k++){
-        LS.queue.push({
-          at: t0 + 0.36*k + lsRand(0, 0.05),
-          b: (k % 2 === 1) ? alt : base,
-          travel: lsRand(st.travel[0], st.travel[1])
+    var out = [], idx = LS.rhythm.lastDir;
+    var jumps = [1,-1,2,-2,1,-1,0,3];
+    for(var i=0;i<list.length;i++){
+      idx = (idx + jumps[Math.floor(Math.random()*jumps.length)] + 8) % 8;
+      out.push({ beat:list[i][0], travel:list[i][1], ang:LS_DIR8[idx] });
+    }
+    LS.rhythm.lastDir = idx;
+    if(sec >= 2 && list.length >= 3 && Math.random() < 0.45){
+      out[Math.floor(out.length/2)].spread = 2;    /* 같은 박에 살짝 벌어진 겹베기 */
+    }
+    return out;
+  }
+  function lsPlanBar(bar){
+    var R = LS.rhythm, beatMs = LS_RHY.beat*1000;
+    var sec = bar * 4 * LS_RHY.beat;
+    var plan = lsWavePlan(lsSectionIndex(sec), bar), i, k;
+    for(i=0;i<plan.length;i++){
+      var e = plan[i], arriveAt = R.t0 + (bar*4 + e.beat) * beatMs;
+      if(arriveAt < lsNow() - 500) continue;
+      var n = e.spread ? 3 : 1;
+      for(k=0;k<n;k++){
+        LS.rhythm.events.push({
+          arriveAt: arriveAt,
+          spawnAt: arriveAt - e.travel*beatMs,
+          ang: e.ang + (n>1 ? (k-(n-1)/2)*0.13 : 0),
+          spawned:false
         });
       }
-      LS.castT = 0.55 + 0.36*m;
     }
-    LS.castT0 = LS.castT;
+  }
+  function lsSpawnWave(ev){
+    var d0 = LS.R + LS.S*0.02;
+    LS.castT = 0.5; LS.castT0 = 0.55;      /* 퀸이 검기를 뿌리는 연출 */
+    LS.waves.push({ b:ev.ang, d:d0, d0:d0, d1:LS.kingR*0.8, t0:ev.spawnAt, arriveAt:ev.arriveAt, life:0, dead:false });
+    LS.rifts.push({ b:ev.ang, t:0, life:0.5 });
+    sndSlash();
+  }
+  /* 토리얼 연습 — 4박마다 한 발, 정해진 방향 순서 */
+  function lsTutPlan(){
+    var R = LS.rhythm;
+    if(!R || !LS.tut || LS.tut.done) return;
+    var nowBeat = lsBeatFloat();
+    if(!LS.tutNextBeat) LS.tutNextBeat = 4;
+    while(LS.tutNextBeat < nowBeat + 6){
+      if(LS.tut.got + (LS.waves.length ? 1 : 0) < LS.tut.need){
+        var ang = LS.tut.angs[LS.tut.tries % LS.tut.angs.length];
+        LS.tut.tries++;
+        var arriveAt = R.t0 + LS.tutNextBeat * LS_RHY.beat * 1000;
+        R.events.push({ arriveAt:arriveAt, spawnAt:arriveAt - 3*LS_RHY.beat*1000, ang:ang, spawned:false });
+      }
+      LS.tutNextBeat += 4;
+    }
+  }
+  function lsRhythmTick(dt){
+    if(!LS || !LS.rhythm) return;
+    var now = lsNow(), i, ev;
+    var barMs = 4 * LS_RHY.beat * 1000;
+    if(LS.tut) lsTutPlan();
+    while(LS.rhythm.t0 + LS.rhythm.planBar * barMs < now + 4000){
+      lsPlanBar(LS.rhythm.planBar);
+      LS.rhythm.planBar++;
+      if(LS.rhythm.planBar > 400) break;
+    }
+    for(i=0;i<LS.rhythm.events.length;i++){
+      ev = LS.rhythm.events[i];
+      if(!ev.spawned && now >= ev.spawnAt){ ev.spawned = true; lsSpawnWave(ev); }
+    }
+    if(LS.rhythm.events.length > 48){
+      LS.rhythm.events = LS.rhythm.events.filter(function(e){ return e.arriveAt > now - 2500; });
+    }
   }
 
-  function lsAddWave(q){
-    LS.waves.push({ b:q.b, d:LS.R + LS.S*0.02, speed:(LS.R + LS.S*0.02)/Math.max(0.34, q.travel), life:0, dead:false });
-    LS.rifts.push({ b:q.b, t:0, life:0.5 });
-    sndSlash();
+  function lsWaves(dt){
+    var now = lsNow(), i;
+    for(i=LS.waves.length-1;i>=0;i--){
+      var wv = LS.waves[i];
+      if(wv.dead){ LS.waves.splice(i,1); continue; }
+      var dur = Math.max(1, wv.arriveAt - wv.t0);
+      var pr = (now - wv.t0) / dur;
+      if(pr >= 1){ wv.d = wv.d1; lsResolveWave(wv); if(wv.dead) LS.waves.splice(i,1); continue; }
+      wv.d = wv.d0 + (wv.d1 - wv.d0) * pr;
+      wv.life += dt;
+      if(wv.life > 8) LS.waves.splice(i,1);
+    }
+    for(var j=LS.rifts.length-1;j>=0;j--){
+      LS.rifts[j].t += dt;
+      if(LS.rifts[j].t > LS.rifts[j].life) LS.rifts.splice(j,1);
+    }
   }
 
   function lsUpdate(dt){
@@ -3658,7 +4003,7 @@
         LS.t = 0;
         LS.startedWall = lsNow();
         LS.pausedTotal = 0;
-        LS.spawnCd = 0.9;
+        lsRhythmStart();
         lsHUD();
       }
       return;
@@ -3676,15 +4021,16 @@
         lsUpdateFx(dt*0.35);
         return;
       }
-      if(LS.tut) lsTutTick(dt); else lsQueueTick(dt);
+      lsRhythmTick(dt);
       lsWaves(dt);
+      audTick();
       if(LS.castT > 0) LS.castT = Math.max(0, LS.castT - dt);
       if(LS.invuln > 0) LS.invuln = Math.max(0, LS.invuln - dt);
       if(LS.shake > 0) LS.shake = Math.max(0, LS.shake - dt*2.4);
       if(LS.flash > 0) LS.flash = Math.max(0, LS.flash - dt*1.5);
       if(LS.parryGlow > 0) LS.parryGlow = Math.max(0, LS.parryGlow - dt*3.0);
       if(LS.slashFx > 0) LS.slashFx = Math.max(0, LS.slashFx - dt*4.6);
-      if(!LS.tut && LS.elapsed > 7.5 && LS.tipOn !== false){
+      if(!LS.tut && LS.elapsed > 12 && LS.tipOn !== false){
         LS.tipOn = false;
         var tp = $('lsTip');
         if(tp) tp.classList.add('hide');
@@ -3713,36 +4059,6 @@
     if(LS.cinema >= LS.cinemaLen) lsShowPanel();
   }
 
-  function lsQueueTick(dt){
-    for(var i=LS.queue.length-1;i>=0;i--){
-      if(LS.queue[i].at <= LS.t){
-        lsAddWave(LS.queue[i]);
-        LS.queue.splice(i,1);
-      }
-    }
-    LS.spawnCd -= dt;
-    if(LS.spawnCd > 0) return;
-    var st = lsStageCfg(LS.elapsed > 1 ? LS.elapsed : LS.t);
-    lsPlanAttack(st);
-    LS.spawnCd = lsRand(st.gap[0], st.gap[1]);
-  }
-
-  function lsWaves(dt){
-    var impact = LS.kingR*0.8;
-    for(var i=LS.waves.length-1;i>=0;i--){
-      var wv = LS.waves[i];
-      if(wv.dead){ LS.waves.splice(i,1); continue; }
-      wv.life += dt;
-      wv.d -= wv.speed*dt;
-      if(wv.d <= impact){ lsResolveWave(wv); if(wv.dead) LS.waves.splice(i,1); continue; }
-      if(wv.life > 6){ LS.waves.splice(i,1); }
-    }
-    for(var j=LS.rifts.length-1;j>=0;j--){
-      LS.rifts[j].t += dt;
-      if(LS.rifts[j].t > LS.rifts[j].life) LS.rifts.splice(j,1);
-    }
-  }
-
   function lsResolveWave(wv){
     if(wv.blocked || wv.dead) return;
     var diff = lsAngDiff(LS.aim, wv.b);
@@ -3753,19 +4069,31 @@
       LS.parries++;
       LS.combo++;
       if(LS.combo > LS.bestCombo) LS.bestCombo = LS.combo;
+      /* 판정 — 정확히 겨냥 + 정박에 맞춘 손이면 PERFECT */
+      var onBeat = LS.aimSetAt ? (wv.arriveAt - LS.aimSetAt) : 9999;
+      var jd = 'GOOD', sc = 50;
+      if(diff <= LS_PERFECT && onBeat >= -40 && onBeat <= 240){ jd = 'PERFECT'; sc = 120; }
+      else if(diff <= LS_GREAT){ jd = 'GREAT'; sc = 85; }
+      if(jd === 'PERFECT') LS.perfect++; else if(jd === 'GREAT') LS.great++; else LS.good++;
+      LS.score += sc + Math.min(20, LS.combo);
+      LS.judge = jdtxt(jd);
       LS.parryGlow = 1;
       LS.slashFx = 1;
-      LS.hitstop = 0.055;
-      LS.shake = Math.max(LS.shake, 0.26);
+      LS.hitstop = jd === 'PERFECT' ? 0.07 : 0.055;
+      LS.shake = Math.max(LS.shake, jd === 'PERFECT' ? 0.34 : 0.26);
       /* 밝은 섬광 + 황금·하늘색 파편 */
-      lsRing(px, py, LS.kingR*0.26, LS.kingR*2.15, 0.26, LS.kingR*0.20, 'rgba(255,255,255,.95)');
+      lsRing(px, py, LS.kingR*0.26, LS.kingR*(jd==='PERFECT'?2.7:2.15), 0.26, LS.kingR*0.20, 'rgba(255,255,255,.95)');
       lsRing(px, py, LS.kingR*0.18, LS.kingR*1.55, 0.34, LS.kingR*0.10, 'rgba(251,191,36,.95)', 0.03);
       lsRing(px, py, LS.kingR*0.55, LS.kingR*3.0, 0.46, 1.6, 'rgba(127,216,255,.55)', 0.07);
+      if(jd === 'PERFECT'){
+        lsRing(px, py, LS.kingR*0.4, LS.kingR*3.9, 0.5, 2.2, 'rgba(255,247,201,.9)', 0.05);
+        lsFlare(LS.cx, LS.kingY, LS.kingR*2.1, 0.22, 'rgba(255,250,220,.85)');
+      }
       lsFlare(px, py, LS.kingR*1.25, 0.19, 'rgba(255,255,255,.95)');
-      lsBurst(px, py, wv.b, 9, '#fbbf24', 1.5, 620);
+      lsBurst(px, py, wv.b, jd==='PERFECT'?13:9, '#fbbf24', 1.5, 620);
       lsBurst(px, py, wv.b, 8, '#7fd8ff', 1.5, 560);
       lsBurst(px, py, wv.b, 6, '#ffffff', 1.4, 460);
-      lsFloat(LS.cx, LS.kingY + LS.kingR*2.5, LS.combo >= 5 ? ('패링 ×'+LS.combo) : '패링!', '#f6ecff', 0.95, 'parry');
+      lsFloat(LS.cx, LS.kingY + LS.kingR*2.5, jd === 'PERFECT' ? 'PERFECT!' : (jd === 'GREAT' ? 'GREAT!' : 'GOOD'), jd === 'PERFECT' ? '#fff7c9' : (jd === 'GREAT' ? '#bfe9ff' : '#e6d9ff'), jd === 'PERFECT' ? 1.25 : 1.02, 'parry');
       sndParry(LS.combo);
       if(LS.tut) lsTutParried();
       lsHUD();
@@ -3784,7 +4112,9 @@
       lsBurst(LS.cx, LS.kingY, wv.b, 12, '#fca5a5', 1.7, 620);
       lsBurst(LS.cx, LS.kingY, wv.b, 8, '#ef4444', 1.6, 520);
       lsBurst(LS.cx, LS.kingY, wv.b, 5, '#ffd9a8', 1.4, 420);
-      lsFloat(LS.cx, LS.kingY + LS.kingR*2.2, '피격!', '#ffb4b4', 1.1, 'hit');
+      LS.miss++;
+      LS.judge = 'MISS';
+      lsFloat(LS.cx, LS.kingY + LS.kingR*2.2, 'MISS', '#ffb4b4', 1.1, 'hit');
       sndHurt();
       if(!LS.tut) LS.hearts--;
       lsHUD();
@@ -3796,6 +4126,7 @@
     }
   }
 
+  function jdtxt(jd){ return jd; }
   /* ---- 피격·패링 임팩트 ---- */
   function lsBurst(x, y, ang, n, col, spread, spMax){
     if(!LS) return;
@@ -3898,6 +4229,24 @@
     c.strokeStyle = 'rgba(233,213,255,.08)';
     c.beginPath(); c.arc(LS.cx, LS.cy, LS.R, 0, 6.2832); c.stroke();
     c.restore();
+
+    /* 125 BPM 박자 펄스 — 링이 두근거린다 */
+    if(LS.rhythm && LS.mode==='fight'){
+      var bf0 = lsBeatFloat(), ph0 = bf0 - Math.floor(bf0);
+      var e0 = Math.max(0, 1 - ph0*2.6);
+      var down0 = (((Math.floor(bf0) % 4) + 4) % 4) === 0;
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = 'rgba(216,180,254,' + (0.05 + (down0 ? 0.26 : 0.12)*e0).toFixed(3) + ')';
+      c.lineWidth = 1.2 + (down0 ? 4.6 : 2.4)*e0;
+      c.beginPath(); c.arc(LS.cx, LS.cy, LS.R*(1 + 0.05*e0), 0, 6.2832); c.stroke();
+      if(down0){
+        c.strokeStyle = 'rgba(255,255,255,' + (0.10*e0).toFixed(3) + ')';
+        c.lineWidth = 1.4;
+        c.beginPath(); c.arc(LS.cx, LS.cy, LS.R*(1 + 0.11*e0), 0, 6.2832); c.stroke();
+      }
+      c.restore();
+    }
 
     /* 공허의 먼지 */
     for(var i=0;i<LS.motes.length;i++){
@@ -4272,30 +4621,30 @@
   /* ---- 시작 / 종료 ---- */
   function lsPurify(){
     if(!LS || LS.mode !== 'fight') return;
+    audStop(true);
     LS.mode = 'purify';
     LS.result = 'purify';
     LS.cinema = 0;
     LS.cinemaLen = 3.7;
     LS.waves.length = 0;
-    LS.queue.length = 0;
     LS.timeLeft = 0;
     LS.combo = 0;
     LS.pureAlpha = 0;
     LS.pureBurst = false;
     lsBurst(LS.cx, LS.queenY, -Math.PI/2, 30, '#ffffff');
     sndWin();
-    pushLog('👑✨ 10분을 버텼습니다 — 할로우 퀸의 공허가 걷히기 시작합니다…', 'good');
+    pushLog('👑✨ 3분을 버텼습니다 — 할로우 퀸의 공허가 걷히기 시작합니다…', 'good');
     lsHUD();
   }
 
   function lsDefeat(){
     if(!LS || LS.mode !== 'fight') return;
+    audStop(true);
     LS.mode = 'defeat';
     LS.result = 'defeat';
     LS.cinema = 0;
     LS.cinemaLen = 2.0;
     LS.waves.length = 0;
-    LS.queue.length = 0;
     LS.flash = 1;
     LS.shake = 1;
     LS.kingAlpha = 1;
@@ -4309,6 +4658,7 @@
     var win = (LS.result === 'purify');
     var survived = LAST_STAND_SEC - LS.timeLeft;
     var parries = LS.parries, best = LS.bestCombo;
+    var judgeLine = 'PERFECT ' + LS.perfect + ' · GREAT ' + LS.great + ' · GOOD ' + LS.good + ' · MISS ' + LS.miss + ' · SCORE ' + LS.score;
     LS.mode = 'done';
     var el = $('lsEnd');
     if(win){
@@ -4318,19 +4668,21 @@
         S.boss.purified = true;
         S.boss.transforming = false;
         S.boss.hp = S.boss.max;
-        pushLog('👑✨ 10분의 결전 끝 — 할로우 퀸이 은빛 퀸으로 정화되었습니다! (패링 '+parries+'회 · 최고 콤보 '+best+')', 'good');
+        pushLog('👑✨ 3분의 리듬 결전 끝 — 할로우 퀸이 은빛 퀸으로 정화되었습니다! (패링 '+parries+'회 · 최고 콤보 '+best+' · SCORE '+LS.score+')', 'good');
       }
       if(el){
         el.className = 'ls-end show win';
         el.innerHTML = '<div class="ls-card">'
           + '<div class="em">👑✨</div>'
           + '<h2>할로우 퀸 정화 완료!</h2>'
-          + '<p>10분의 검기 결전 끝에 공허가 걷히고, 할로우 퀸이 은빛 퀸으로 돌아왔습니다.</p>'
-          + '<div class="ls-stat">'
+          + '<p>3분의 리듬 결전 끝에 공허가 걷히고, 할로우 퀸이 은빛 퀸으로 돌아왔습니다.</p>'
+          + '<div class="ls-stat four">'
           + '<div><b>' + lsFmt(survived) + '</b><span>버틴 시간</span></div>'
           + '<div><b>' + parries + '</b><span>패링</span></div>'
           + '<div><b>' + best + '</b><span>최고 콤보</span></div>'
+          + '<div><b>' + LS.perfect + '</b><span>PERFECT</span></div>'
           + '</div>'
+          + '<p class="ls-judge">' + judgeLine + '</p>'
           + '<div class="ls-btns"><button class="btn primary" type="button" data-ls="again">새 게임</button>'
           + '<button class="btn" type="button" data-ls="board">보드 보기</button></div>'
           + '</div>';
@@ -4343,11 +4695,13 @@
           + '<div class="em">💀</div>'
           + '<h2>최후의 결전 — 패배</h2>'
           + '<p>킹이 쓰러졌습니다. 할로우 퀸의 공허가 보드를 덮칩니다.</p>'
-          + '<div class="ls-stat">'
+          + '<div class="ls-stat four">'
           + '<div><b>' + lsFmt(survived) + '</b><span>버틴 시간</span></div>'
           + '<div><b>' + parries + '</b><span>패링</span></div>'
           + '<div><b>' + best + '</b><span>최고 콤보</span></div>'
+          + '<div><b>' + LS.perfect + '</b><span>PERFECT</span></div>'
           + '</div>'
+          + '<p class="ls-judge">' + judgeLine + '</p>'
           + '<div class="ls-btns"><button class="btn primary" type="button" data-ls="again">다시 도전</button>'
           + '<button class="btn" type="button" data-ls="surrender">항복</button></div>'
           + '</div>';
@@ -4366,13 +4720,20 @@
     if(LS.mode !== 'fight' && LS.mode !== 'intro') return;
     LS.paused = true;
     LS.pausedAt = lsNow();
+    if(AUD && AUD.ctx.state === 'running'){ try{ AUD.ctx.suspend(); }catch(e){} }
     lsShowPause(true);
   }
   function lsResume(){
     if(!LS || !LS.paused) return;
-    LS.pausedTotal += (lsNow() - LS.pausedAt);
+    var gap = lsNow() - LS.pausedAt;
+    LS.pausedTotal += gap;
+    if(LS.rhythm) LS.rhythm.t0 += gap;          /* 박자 그리드도 같이 밀린다 */
     LS.paused = false;
     LS.lastTs = 0;
+    if(AUD){
+      try{ AUD.ctx.resume(); }catch(e){}
+      AUD.nextStep = -1;
+    }
     lsShowPause(false);
   }
 
@@ -4410,6 +4771,12 @@
         var act = b.getAttribute('data-ls');
         if(act === 'pause'){ lsPause(); return; }
         if(act === 'resume'){ lsResume(); return; }
+        if(act === 'mute'){
+          var wasMuted = lsMuteState();
+          lsSetMute(!wasMuted);
+          try{ localStorage.setItem('bossRaidMusic', wasMuted ? '1' : '0'); }catch(e2){}
+          return;
+        }
         if(act === 'again'){ lsRestart(); return; }
         if(act === 'board'){ lsClose(); return; }
         if(act === 'tutdone'){ lsTutEnd(); return; }
@@ -4594,9 +4961,9 @@
       speech:'세 마리 짐승이 네 앞에 있다. 각자의 버릇을 알아야 한다. 외우지 마라, 알아보아라.',
       goal:'세 보스의 핵심 기믹을 확인하고 「전투 준비」로 넘어가세요.' },
     { key:'parry', title:'최후의 결전 · 검기 막기',
-      speech:'마지막에는 너 혼자 남는다. 도망칠 곳도, 숨을 곳도 없다. 날아오는 것을 베어라.',
-      goal:'날아오는 검기 3발을 모두 막아 보세요.',
-      hint:'화면을 검기 쪽으로 끌거나 방향 버튼·WASD·방향키로 검을 돌립니다. 검기 방향 ±40° 안이면 패링.' },
+      speech:'마지막에는 너 혼자 남는다. 도망칠 곳도, 숨을 곳도 없다. …북이 울린다. 그 소리에 맞춰 날아오는 것을 베어라.',
+      goal:'125 BPM 박자에 맞춰 날아오는 검기 3발을 모두 막아 보세요.',
+      hint:'검기는 박자 정박에 도착합니다. 화면을 검기 쪽으로 끌거나 방향 버튼·WASD·방향키로 검을 돌려 정박에 맞추면 PERFECT.' },
     { key:'done', title:'수료 — 어둠 속의 눈',
       speech:'여기까지다. 이제 어둠 속에서도 네가 먼저 본다. …가서, 짐승들을 베어라.',
       goal:'수료했습니다. 원하는 보스를 골라 전투를 시작하세요.' }
@@ -4617,7 +4984,8 @@
     { cls:'pwn', name:'♟️ 폰(?)', tag:'3페이즈 변신', points:[
       '평범한 폰(HP 1) → 퀸(HP 1) → 할로우 퀸(HP 24). 한 대 맞히면 변신이 시작된다.',
       '변신에는 보스 턴 1회를 쓴다 — 그 턴은 이동도 공격도 없고, 공격이 통하지 않는다.',
-      '3페이즈 등장 순간 킹과 잠복 나이트를 뺀 아군 절반이 사라진다.'
+      '3페이즈 등장 순간 킹과 잠복 나이트를 뺀 아군 절반이 사라진다.',
+      '킹 혼자 남으면 125 BPM 리듬 결전(3분) — 검기를 박자에 맞춰 베어낸다.'
     ]}
   ];
 
@@ -4788,7 +5156,7 @@
       + '<li>공격은 제자리 타격 — 붙어서 때리고, 기물은 제 칸에 남는다.</li>'
       + '<li>비숍은 벽에 튕기고, 룩의 성벽은 짐승을 막고, 나이트는 판 밖에서 돌아와 옆구리를 찌른다. 킹에는 대역을 세운다.</li>'
       + '<li>보스마다 버릇이 다르다 — 펜리르의 몸, 요르문간드의 머리, 폰(?)의 세 얼굴.</li>'
-      + '<li>마지막에 혼자 남으면, 검을 검기 쪽으로.</li>'
+      + '<li>마지막에 혼자 남으면 3분 리듬 결전 — 북소리(125 BPM) 정박에 맞춰 검을 검기 쪽으로.</li>'
       + '</ul></div>';
   }
   function tutRender(){
@@ -4976,6 +5344,8 @@
     LS.mode = 'fight';
     LS.t = 0; LS.startedWall = lsNow(); LS.pausedTotal = 0;
     LS.aim = -Math.PI/2; LS.drawAim = -Math.PI/2;
+    lsAudioBegin();
+    lsRhythmStart();
     var veil = $('lsPauseVeil');
     if(veil){
       if(!LS_VEIL_HTML) LS_VEIL_HTML = veil.innerHTML;
@@ -4990,20 +5360,10 @@
     if(tl){ tl.textContent = '막기 0 / 3'; tl.classList.remove('low'); }
     var bf = $('lsBarFill'); if(bf) bf.style.width = '0%';
     var st = $('lsStage'); if(st) st.textContent = '연습 · 검기 막기';
+    lsBeatDots();
     lsTutHUD();
     LS.lastTs = 0;
     LS.raf = requestAnimationFrame(lsFrame);
-  }
-  function lsTutTick(dt){
-    if(!LS || !LS.tut || LS.tut.done) return;
-    if(LS.waves.length) return;
-    LS.tut.cd = (LS.tut.cd || 0) - dt;
-    if(LS.tut.cd > 0) return;
-    var a = LS.tut.angs[LS.tut.tries % LS.tut.angs.length];
-    LS.tut.tries++;
-    lsAddWave({ b:a, travel:2.05 });
-    LS.castT = 0.55; LS.castT0 = 0.55;
-    LS.tut.cd = 0.85;
   }
   function lsTutHUD(){
     if(!LS || !LS.tut) return;
@@ -5038,7 +5398,7 @@
   function lsTutFinishPanel(){
     LS.tut.done = true;
     LS.mode = 'done';
-    LS.waves.length = 0; LS.queue.length = 0;
+    LS.waves.length = 0;
     var el = $('lsEnd');
     if(el){
       el.className = 'ls-end show win';
