@@ -7,34 +7,27 @@
 <style>
   html,body{margin:0;background:#05070c;display:flex;justify-content:center;align-items:flex-start;min-height:100%}
   iframe{width:390px;height:844px;border:0;background:#070c14;display:block}
-  #err{position:fixed;left:0;bottom:0;right:0;max-height:110px;overflow:auto;background:#400;color:#fff;font:11px monospace;padding:4px;display:none;white-space:pre-wrap;z-index:99}
+  #err{position:fixed;left:0;bottom:0;right:0;max-height:120px;overflow:auto;background:#500;color:#fff;font:11px monospace;padding:4px;display:none;white-space:pre-wrap;z-index:99}
 </style>
 </head>
 <body>
-<iframe id="m" title="boss-chess 390px"></iframe>
 <div id="err"></div>
 <script>
-  window.__errs = [];
-  var box = document.getElementById('err');
-  function logErr(tag, msg, extra){
-    window.__errs.push(tag + ': ' + msg + (extra ? (' @' + extra) : ''));
-    box.style.display = 'block';
-    box.textContent = window.__errs.join('\n');
-  }
-  var f = document.getElementById('m');
-  f.addEventListener('load', function(){
-    var w = f.contentWindow;
-    window.__win = w;
-    w.addEventListener('error', function(ev){
-      logErr('error', ev.message || 'unknown', (ev.filename || '').split('/').pop() + ':' + ev.lineno + ':' + ev.colno);
-    });
-    w.addEventListener('unhandledrejection', function(ev){ logErr('reject', String(ev.reason)); });
-    ['error','warn'].forEach(function(k){
-      var orig = w.console[k];
-      w.console[k] = function(){ logErr('console.' + k, Array.prototype.join.call(arguments, ' ')); orig.apply(w.console, arguments); };
-    });
+  /* 게임 스크립트보다 먼저 오류 수집기를 심은 뒤, 390px iframe에 srcdoc로 넣는다 */
+  var PRE = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",function(e){var s=(e.error&&e.error.stack)?e.error.stack.split("\\n").slice(0,3).join(" | "):"";window.__errs.push((e.message||"?")+" @line "+(e.lineno||0)+":"+(e.colno||0)+(s?" ["+s+"]":""));});</scr' + 'ipt>';
+  var f = document.createElement('iframe');
+  f.id = 'm';
+  f.title = 'boss-chess 390px';
+  f.style.cssText = 'width:390px;height:844px;border:0;background:#070c14;display:block';
+  document.body.appendChild(f);
+  window.__frame = f;
+  fetch('./boss-chess/index.html?v=' + Date.now()).then(function(r){ return r.text(); }).then(function(html){
+    f.srcdoc = html.replace('<head>', '<head>' + PRE + '<base href="./boss-chess/">');
+  }).catch(function(e){
+    var b = document.getElementById('err');
+    b.style.display = 'block';
+    b.textContent = 'fetch failed: ' + e;
   });
-  f.src = './boss-chess/?v=' + Date.now();
 </script>
 </body>
 </html>
