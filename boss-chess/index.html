@@ -4643,7 +4643,7 @@
 
   /* 지금 눌러야 할 칸을 점선으로 표시 */
   function tutCoachNow(){
-    if(!TUT) return [];
+    if(!TUT || TUT.solved) return [];
     var k = TUT.key, sel = S && S.sel ? pieceById(S.sel) : null, out = [];
     if(k==='warn' || k==='intro'){
       if(!sel) out = tutPieceSqs('q');
