@@ -5389,6 +5389,11 @@
       var ce = $('lsCombo');
       if(ce){ ce.textContent = ck; ce.classList.toggle('show', !!ck); }
     }
+    if(LS.hudScore !== LS.score){
+      LS.hudScore = LS.score;
+      var sc2 = $('lsScore');
+      if(sc2) sc2.textContent = String(LS.score);
+    }
   }
   function lsTutParried(){
     if(!LS || !LS.tut) return;
