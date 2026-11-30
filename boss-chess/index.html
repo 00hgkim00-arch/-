@@ -198,7 +198,7 @@
   @keyframes evolvePulse{0%,100%{filter:drop-shadow(0 0 12px rgba(233,213,255,.85)) brightness(1.2) saturate(1.1)}50%{filter:drop-shadow(0 0 30px rgba(168,85,247,1)) brightness(1.75) saturate(.7)}}
   .bossEl.transforming::before{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px dashed rgba(233,213,255,.55);animation:evolveRing 1.6s linear infinite;pointer-events:none}
   @keyframes evolveRing{0%{transform:rotate(0) scale(.92);opacity:.2}50%{opacity:.85}100%{transform:rotate(360deg) scale(1.02);opacity:.2}}
-  .bossEl.transforming::after{content:"⏳ 변신 중";position:absolute;left:50%;top:-10%;transform:translate(-50%,-100%);white-space:nowrap;font-size:min(2.6vw,10.5px);font-weight:900;letter-spacing:.02em;color:#f6ecff;background:rgba(24,8,38,.92);border:1px solid rgba(233,213,255,.7);border-radius:999px;padding:1px 6px;pointer-events:none}
+  .bossEl.transforming::after{content:"⏳ 변신 중";position:absolute;left:50%;top:99%;transform:translate(-50%,2px);white-space:nowrap;font-size:min(2.6vw,10.5px);font-weight:900;letter-spacing:.02em;color:#f6ecff;background:rgba(24,8,38,.92);border:1px solid rgba(233,213,255,.7);border-radius:999px;padding:1px 6px;pointer-events:none}
   .bossEl.purified .queensv{width:100%;height:100%;display:grid;place-items:center;filter:drop-shadow(0 0 20px rgba(233,213,255,.95)) drop-shadow(0 6px 10px rgba(0,0,0,.7))}
   .bossEl.purified .queensv svg{width:94%;height:94%;display:block}
   .bosspanel.purified .hpbar i{background:linear-gradient(90deg,#475569,#cbd5e1 55%,#ffffff);box-shadow:0 0 16px -2px rgba(226,232,240,.95)}
@@ -4233,7 +4233,7 @@
     $('codexJorm').style.display = jorm ? '' : 'none';
     $('codexPawn').style.display = pawn ? '' : 'none';
     $('turnMsg').textContent = jorm ? '초록·보라 예고 타일을 피해 기물을 움직이세요.'
-      : (pawn ? '보라 예고 타일을 피해 기물을 움직이세요. 한 대 맞히면 진화합니다.'
+      : (pawn ? '보라 예고 타일을 피하세요. 한 대 맞히면 변신이 시작됩니다(다음 턴 1회 소모).'
       : '붉은 예고 타일을 피해 기물을 움직이세요.');
     document.title = jorm ? '초능력 체스 · 요르문간드 보스 레이드'
       : (pawn ? '초능력 체스 · 폰(?) 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드');
