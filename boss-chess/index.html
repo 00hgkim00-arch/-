@@ -214,7 +214,7 @@
   .btab.jorm.active{background:linear-gradient(150deg,#a7f3d0,#22c55e);color:#032414;box-shadow:0 8px 18px -12px rgba(34,197,94,.9)}
   .btab.pwn.active{background:linear-gradient(150deg,#f3e8ff,#a855f7);color:#1b0733;box-shadow:0 8px 18px -12px rgba(168,85,247,.95)}
   .btab.grm.active{background:linear-gradient(150deg,#fde68a,#ea580c);color:#26100a;box-shadow:0 8px 18px -12px rgba(249,115,22,.95)}
-  @media (max-width:400px){ .btab{font-size:10px;padding:5px 6px;gap:3px;min-width:74px} }
+  @media (max-width:400px){ .btab{font-size:10px;padding:5px 6px;gap:3px;min-width:70px} .bosstabs{gap:5px} }
   @media (max-width:360px){ .btab{font-size:9.5px;letter-spacing:-.02em;min-width:68px} }
 
   /* ===== 🌑 호드르의 튜토리얼 ===== */
@@ -5186,7 +5186,11 @@
     var actTab = $('tabFenrir').classList.contains('active') ? $('tabFenrir')
       : ($('tabJorm').classList.contains('active') ? $('tabJorm')
       : ($('tabPawn').classList.contains('active') ? $('tabPawn') : $('tabGarm')));
-    if(actTab && actTab.scrollIntoView) try{ actTab.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+    var strip = document.querySelector('.bosstabs');
+    if(strip && actTab){
+      var target = actTab.offsetLeft - (strip.clientWidth - actTab.offsetWidth)/2;
+      strip.scrollLeft = Math.max(0, Math.min(target, strip.scrollWidth - strip.clientWidth));
+    }
     $('rulesTitle').textContent = jorm ? '🐍 요르문간드 보스 레이드 · 규칙'
       : (pawn ? '♟️ 폰(?) 3페이즈 보스 레이드 · 규칙'
       : (garm ? '🔥 가름 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙'));
