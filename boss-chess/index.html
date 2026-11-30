@@ -3978,6 +3978,7 @@
     var now = lsNow(), i;
     for(i=LS.waves.length-1;i>=0;i--){
       var wv = LS.waves[i];
+      if(!wv) continue;                     /* 판정 중 배열이 비워질 수 있다 */
       if(wv.dead){ LS.waves.splice(i,1); continue; }
       var dur = Math.max(1, wv.arriveAt - wv.t0);
       var pr = (now - wv.t0) / dur;
