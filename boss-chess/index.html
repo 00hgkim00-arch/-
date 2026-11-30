@@ -3434,7 +3434,6 @@
   function onCellClick(s){
     if(S.over || S.phase!=='player') return;
     S.cursor = s;
-    if(isEmber(s)){ toast('🔥 지옥불 장판 — 아군 기물은 오를 수 없습니다'); return; }
 
     if(S.mode==='return'){
       var cell = returnCells().filter(function(x){ return x.sq===s; })[0];
@@ -3473,6 +3472,7 @@
         return;
       }
     }
+    if(isEmber(s)){ toast('🔥 지옥불 장판 — 아군 기물은 오를 수 없습니다'); return; }
     var q = pieceAt(s);
     if(q && q.alive){ select(q); return; }
     S.sel=null; S.qBreak=false; render();
