@@ -609,7 +609,7 @@
       <div class="rule-grid">
         <div class="rule-item" style="border-color:rgba(244,114,182,.5);background:rgba(60,16,50,.55)"><b><span class="sym">⚔</span>발동 조건</b><span>3페이즈 전투 중 보드에 <b>아군이 킹 1기만 남으면</b>(잠복 나이트도 없을 때) <b>「최후의 결전!」</b> 연출과 함께 실시간 액션 보스전으로 전환합니다. 도망다니며 버티는 대신 <b>검으로 검기를 막는</b> 싸움입니다.</span></div>
         <div class="rule-item"><b><span class="sym">🗡</span>검기 막기</b><span>할로우 퀸이 사방에서 <b>검기</b>를 날립니다. <b>화면 터치·드래그</b>로 검을 검기 쪽으로 돌리거나 <b>방향 버튼 8개</b>, PC는 <b>WASD·방향키</b>(대각선 Q E Z C)로 맞춰 베어내면 <b>패링</b> — 불만 맞으면 <b>하트 1개</b>를 잃고 잠시 무적입니다(하트 5개).</span></div>
-        <div class="rule-item"><b><span class="sym">⏱</span>10분 버티기 → 정화</b><span>상단 <b>10:00 카운트다운</b>. <b>600초</b>를 버티면 할로우 퀸의 공허가 걷히고 <b>은벚 퀸으로 정화</b>됩니다. 검기는 시간이 갈수록 <b>단발 → 연속 → 다방향</b>으로 거세집니다.</span></div>
+        <div class="rule-item"><b><span class="sym">⏱</span>10분 버티기 → 정화</b><span>상단 <b>10:00 카운트다운</b>. <b>600초</b>를 버티면 할로우 퀸의 공허가 걷히고 <b>은빛 퀸으로 정화</b>됩니다. 검기는 시간이 갈수록 <b>단발 → 연속 → 다방향</b>으로 거세집니다.</span></div>
       </div>
 
       <h3>♟ 6종 초능력은 그대로</h3>
@@ -2005,7 +2005,7 @@
       }
       var chips='';
       if(purified){
-        chips = '<span class="wchip cdready">👑✨ 공허가 걷혔다</span><span class="wchip">🧿 은벚 퀸</span><span class="sub" style="color:#93a6b8">10분 결전 완주</span>';
+        chips = '<span class="wchip cdready">👑✨ 공허가 걷혔다</span><span class="wchip">🧿 은빛 퀸</span><span class="sub" style="color:#93a6b8">10분 결전 완주</span>';
       } else if(tr){
         chips = '<span class="wchip skill">⏳ 변신 중 — 다음 턴 1회 소모</span><span class="wchip">🛡 공격이 통하지 않음</span>';
       } else if(S.action){
@@ -3524,7 +3524,7 @@
       lsBurst(px, py, wv.b, 9, '#fbbf24', 1.5, 620);
       lsBurst(px, py, wv.b, 8, '#7fd8ff', 1.5, 560);
       lsBurst(px, py, wv.b, 6, '#ffffff', 1.4, 460);
-      lsFloat(LS.cx, LS.kingY - LS.kingR*2.3, LS.combo >= 5 ? ('패링 ×'+LS.combo) : '패링!', '#f6ecff', 1.0, 'parry');
+      lsFloat(LS.cx, LS.kingY + LS.kingR*2.5, LS.combo >= 5 ? ('패링 ×'+LS.combo) : '패링!', '#f6ecff', 0.95, 'parry');
       sndParry(LS.combo);
       lsHUD();
     } else if(LS.invuln <= 0){
@@ -3543,7 +3543,7 @@
       lsBurst(LS.cx, LS.kingY, wv.b, 12, '#fca5a5', 1.7, 620);
       lsBurst(LS.cx, LS.kingY, wv.b, 8, '#ef4444', 1.6, 520);
       lsBurst(LS.cx, LS.kingY, wv.b, 5, '#ffd9a8', 1.4, 420);
-      lsFloat(LS.cx, LS.kingY - LS.kingR*1.6, '피격!', '#ffb4b4', 1.2, 'hit');
+      lsFloat(LS.cx, LS.kingY + LS.kingR*2.2, '피격!', '#ffb4b4', 1.1, 'hit');
       sndHurt();
       lsHUD();
       if(LS.hearts <= 0) lsDefeat();
@@ -3840,10 +3840,10 @@
     c.shadowColor = 'rgba(216,180,254,.95)';
     c.shadowBlur = 18;
     lsCrescentPath(c, r, r*0.44, 1.05, false);
-    var bg = c.createLinearGradient(0, r, 0, r*0.45);
-    bg.addColorStop(0, 'rgba(244,63,94,.98)');
-    bg.addColorStop(0.42, 'rgba(190,24,93,.92)');
-    bg.addColorStop(1, 'rgba(126,34,206,.92)');
+    var bg = c.createLinearGradient(0, r*1.02, 0, r*0.62);
+    bg.addColorStop(0, 'rgba(255,92,122,1)');
+    bg.addColorStop(0.45, 'rgba(214,29,92,.98)');
+    bg.addColorStop(1, 'rgba(139,40,214,.95)');
     c.fillStyle = bg;
     c.fill();
     c.restore();
@@ -4093,6 +4093,7 @@
           + '<button class="btn" type="button" data-ls="board">보드 보기</button></div>'
           + '</div>';
       }
+      hint('👑✨ 할로우 퀸이 은빛 퀸으로 정화되었습니다. <b>새 게임</b>으로 다시 도전할 수 있습니다.');
     } else {
       if(el){
         el.className = 'ls-end show lose';
