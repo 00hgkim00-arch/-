@@ -55,7 +55,7 @@
 
   /* layout */
   main{max-width:1120px;margin:0 auto;padding:14px 16px 46px;display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:16px;align-items:start}
-  @media (max-width:940px){ main{grid-template-columns:1fr;gap:12px;padding:10px 12px 40px} }
+  @media (max-width:940px){ main{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 12px 40px} .game{min-width:0} }
 
   /* boss panel */
   .bosspanel{position:relative;overflow:hidden;border:1px solid rgba(239,68,68,.26);border-radius:var(--radius);padding:11px 13px 10px;background:linear-gradient(150deg,rgba(52,18,24,.86),rgba(12,18,28,.94));box-shadow:0 22px 44px -36px rgba(239,68,68,.9)}
@@ -170,15 +170,91 @@
   .coord.f{right:3px;bottom:1px}
   .coord.r{left:3px;top:1px}
 
-  /* boss picker */
-  .bosstabs{display:flex;gap:6px;margin:0 0 8px;padding:3px;border-radius:12px;border:1px solid var(--line);background:rgba(6,12,20,.55)}
-  .btab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:800;padding:6px 8px;border-radius:9px;border:1px solid transparent;background:none;color:#9db6ca;cursor:pointer;transition:.16s;white-space:nowrap}
+  /* ===== picker — 튜토리얼 스트립 + 확장형 칩 바 (보스가 늘어나도 한 줄 스크롤로 무너지지 않게) ===== */
+  .tuttab{width:100%;display:flex;align-items:center;gap:7px;margin:0 0 7px;padding:7px 10px;border-radius:12px;border:1px solid rgba(148,163,184,.28);background:linear-gradient(110deg,rgba(30,41,59,.9),rgba(9,14,24,.95));color:#dbe7f5;cursor:pointer;transition:.16s;text-align:left;font-family:inherit}
+  .tuttab:hover{border-color:rgba(203,213,225,.55);background:linear-gradient(110deg,rgba(40,53,73,.95),rgba(11,17,28,.96))}
+  .tuttab:focus-visible{outline:2px solid rgba(226,232,240,.7);outline-offset:2px}
+  .tuttab .moon{font-size:15px;line-height:1;flex:none;filter:drop-shadow(0 0 8px rgba(203,213,225,.85))}
+  .tuttab .tt-tx{min-width:0;display:flex;align-items:baseline;gap:6px;flex:1 1 auto;overflow:hidden}
+  .tuttab b{font-size:12px;font-weight:900;white-space:nowrap;letter-spacing:-.01em}
+  .tuttab .tt-sub{font-size:10px;color:#93a9c0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tuttab .tt-badge{flex:none;margin-left:auto;font-size:9px;font-weight:900;color:#cbd8e6;border:1px solid rgba(148,163,184,.38);background:rgba(148,163,184,.14);border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .tuttab .tt-badge.ok{color:#c9f7d8;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.14)}
+  .tuttab.active{border-color:rgba(226,232,240,.8);background:linear-gradient(110deg,rgba(71,85,105,.96),rgba(15,23,42,.97));box-shadow:0 14px 28px -20px rgba(226,232,240,.95)}
+  .tuttab.active .tt-badge{color:#0b1523;background:linear-gradient(150deg,#f1f5f9,#94a3b8);border-color:transparent}
+  @media (max-width:420px){ .tuttab{padding:6px 9px;gap:6px} .tuttab b{font-size:11px} .tuttab .tt-sub{font-size:9.5px} .tuttab .tt-badge{font-size:8.5px;padding:2px 6px} }
+  @media (max-width:360px){ .tuttab .tt-badge{display:none} }
+
+  /* 보스 칩 바 — 3종일 땐 꽉 차고, 4종 이상 늘면 가로 스크롤(칩 폭 고정) */
+  .bosstabs{display:flex;gap:6px;margin:0 0 8px;padding:3px;border-radius:12px;border:1px solid var(--line);background:rgba(6,12,20,.55);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding:3px;touch-action:pan-x}
+  .bosstabs::-webkit-scrollbar{display:none;height:0}
+  .bosstabs.more{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%)}
+  .btab{flex:1 0 auto;min-width:82px;scroll-snap-align:start;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:800;padding:6px 8px;border-radius:9px;border:1px solid transparent;background:none;color:#9db6ca;cursor:pointer;transition:.16s;white-space:nowrap}
   .btab:hover{color:#e3f4ff;background:rgba(127,216,255,.08)}
   .btab.active{background:linear-gradient(150deg,rgba(169,234,255,.95),rgba(56,182,247,.9));color:#04202e;box-shadow:0 8px 18px -12px rgba(56,182,247,.9)}
   .btab.jorm.active{background:linear-gradient(150deg,#a7f3d0,#22c55e);color:#032414;box-shadow:0 8px 18px -12px rgba(34,197,94,.9)}
   .btab.pwn.active{background:linear-gradient(150deg,#f3e8ff,#a855f7);color:#1b0733;box-shadow:0 8px 18px -12px rgba(168,85,247,.95)}
-  @media (max-width:400px){ .btab{font-size:10px;padding:5px 4px;gap:3px} }
-  @media (max-width:360px){ .btab{font-size:9.5px;letter-spacing:-.02em} }
+  @media (max-width:400px){ .btab{font-size:10px;padding:5px 6px;gap:3px;min-width:74px} }
+  @media (max-width:360px){ .btab{font-size:9.5px;letter-spacing:-.02em;min-width:68px} }
+
+  /* ===== 🌑 호드르의 튜토리얼 ===== */
+  body.tut .bosspanel{border-color:rgba(148,163,184,.36);background:linear-gradient(150deg,rgba(27,36,49,.92),rgba(8,12,20,.95));box-shadow:0 22px 44px -36px rgba(203,213,225,.75)}
+  body.tut .bosspanel::after{background:radial-gradient(circle,rgba(203,213,225,.2),transparent 70%)}
+  body.tut .hpbar{border-color:rgba(148,163,184,.3)}
+  body.tut .hpbar i{background:linear-gradient(90deg,#334155,#94a3b8 55%,#e2e8f0);box-shadow:0 0 14px -2px rgba(203,213,225,.9)}
+  body.tut .hpnum{color:#e8eef6}
+  body.tut .bphase{border-color:rgba(203,213,225,.45);background:rgba(203,213,225,.14);color:#eef4fb;animation:none}
+
+  .tutpanel{display:none;margin-top:10px;border-radius:16px;padding:10px 11px;border:1px solid rgba(148,163,184,.34);background:linear-gradient(155deg,rgba(24,33,47,.97),rgba(8,13,22,.97));box-shadow:0 22px 44px -34px rgba(203,213,225,.7);position:relative;overflow:hidden}
+  .tutpanel::after{content:"";position:absolute;right:-46px;top:-64px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(203,213,225,.16),transparent 70%);pointer-events:none}
+  body.tut .tutpanel.show{display:flex;gap:10px;align-items:flex-start;animation:tpIn .28s ease-out}
+  @keyframes tpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .tutpanel .hodr{flex:none;width:54px;height:66px;border-radius:12px;background:radial-gradient(circle at 50% 34%,rgba(148,163,184,.2),rgba(6,10,18,.9));border:1px solid rgba(148,163,184,.26);padding:2px;position:relative;z-index:1}
+  .tutpanel .hodr svg{width:100%;height:100%;display:block;overflow:visible}
+  .tutpanel .tpbody{flex:1;min-width:0;position:relative;z-index:1}
+  .tphead{display:flex;align-items:center;gap:7px}
+  .tphead b{font-size:12.5px;font-weight:900;color:#eaf2fb;letter-spacing:-.01em}
+  .tphead .tpstep{margin-left:auto;font-size:9.5px;font-weight:900;color:#9fb2c6;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tutpanel p{margin:4px 0 0;font-size:11.5px;line-height:1.55;color:#c6d4e3;word-break:keep-all}
+  .tpgoal{margin-top:6px;display:flex;gap:6px;align-items:flex-start;border-radius:9px;padding:5px 8px;font-size:11px;font-weight:800;line-height:1.45;color:#ffe7c2;border:1px solid rgba(251,191,36,.34);background:rgba(251,191,36,.09);word-break:keep-all}
+  .tpgoal.ok{color:#c9f7d8;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.12)}
+  .tutcards{display:grid;gap:7px;margin-top:8px}
+  .tutcard{border:1px solid var(--line);border-radius:11px;padding:7px 9px;background:rgba(12,20,32,.72)}
+  .tutcard b{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#eaf4ff;font-weight:900}
+  .tutcard b em{font-style:normal;margin-left:auto;font-size:9.5px;font-weight:800;color:#8fa6bd;letter-spacing:.02em}
+  .tutcard ul{margin:3px 0 0;padding-left:15px;font-size:10.8px;color:#a9c1d4;line-height:1.5;word-break:keep-all}
+  .tutcard li{margin:1px 0}
+  .tutcard.fen{border-color:rgba(239,68,68,.34);background:rgba(46,16,22,.45)}
+  .tutcard.jor{border-color:rgba(34,197,94,.32);background:rgba(9,40,28,.42)}
+  .tutcard.pwn{border-color:rgba(168,85,247,.34);background:rgba(38,14,56,.46)}
+  .tpbtns{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dots{display:flex;gap:3px;flex-wrap:wrap;margin-right:auto;align-content:center}
+  .dots i{display:block;width:11px;height:3px;border-radius:99px;background:rgba(148,163,184,.25)}
+  .dots i.on{background:linear-gradient(90deg,#e2e8f0,#94a3b8);box-shadow:0 0 8px rgba(226,232,240,.85)}
+  .dots i.done{background:rgba(148,163,184,.7)}
+  .tpactions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tpbtn{font-family:inherit;font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:8px;border:1px solid rgba(148,163,184,.34);background:rgba(148,163,184,.1);color:#dbe7f5;cursor:pointer;white-space:nowrap;transition:.14s}
+  .tpbtn:hover{background:rgba(203,213,225,.2);border-color:rgba(203,213,225,.6)}
+  .tpbtn.primary{background:linear-gradient(150deg,#f1f5f9,#94a3b8);color:#0b1523;border-color:transparent;font-weight:900}
+  .tpbtn.primary:hover{filter:brightness(1.06)}
+  @media (max-width:420px){
+    .tutpanel{padding:9px 9px}
+    .tutpanel .hodr{width:44px;height:56px}
+    .tphead b{font-size:11.5px}
+    .tutpanel p{font-size:11px}
+    .tpgoal{font-size:10.5px}
+    .tpbtn{font-size:10px;padding:5px 8px}
+    .dots i{width:8px}
+  }
+  body.tutwide .boardwrap, body.tutwide .hint, body.tutwide .ctrls{display:none}
+  body.tutwide .brow, body.tutwide .hprow, body.tutwide .bnext, body.tutwide .wolfline{display:none}
+  body.tutwide .side{display:none}
+  body.tutwide main{grid-template-columns:minmax(0,1fr);max-width:760px}
+  .coach{position:absolute;z-index:7;inset:6%;border-radius:8px;border:2px dashed rgba(232,240,250,.95);box-shadow:0 0 16px rgba(203,213,225,.75),inset 0 0 18px rgba(203,213,225,.22);pointer-events:none;animation:coachPulse 1.35s ease-in-out infinite}
+  @keyframes coachPulse{0%,100%{opacity:.42;transform:scale(.95)}50%{opacity:1;transform:scale(1.02)}}
+  .banner.tut{background:linear-gradient(150deg,#1b2431,#070c14);border-color:rgba(203,213,225,.7);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(203,213,225,.6)}
+  .banner.tut b{color:#f2f6fb}
+  .banner.tut span{color:#aebdcd;white-space:normal;line-height:1.35;max-width:262px;margin-left:auto;margin-right:auto}
 
   /* boss token */
   .bossEl{position:absolute;z-index:6;left:37.5%;top:0;width:25%;height:25%;pointer-events:none;transition:left .34s cubic-bezier(.3,.8,.3,1),top .34s cubic-bezier(.3,.8,.3,1);will-change:left,top}
@@ -435,6 +511,11 @@
   <section class="game" aria-label="보스 레이드">
 
     <div class="bosspanel" id="bosspanel">
+      <button class="tuttab" id="tabTut" type="button" aria-pressed="false">
+        <span class="moon" aria-hidden="true">🌑</span>
+        <span class="tt-tx"><b>호드르의 튜토리얼</b><span class="tt-sub">보스전 기믹 안내</span></span>
+        <span class="tt-badge" id="tutBadge">처음이라면</span>
+      </button>
       <div class="bosstabs" role="tablist" aria-label="보스 선택">
         <button class="btab active" type="button" role="tab" data-kind="fenrir" id="tabFenrir" aria-selected="true">🐺 펜리르</button>
         <button class="btab jorm" type="button" role="tab" data-kind="jorm" id="tabJorm" aria-selected="false">🐍 요르문간드</button>
@@ -454,6 +535,76 @@
         <span class="tiles" id="nextTiles">e7 · f7</span>
       </div>
       <div class="wolfline" id="wolfline"></div>
+    </div>
+
+    <!-- 🌑 호드르의 튜토리얼 안내판 -->
+    <div class="tutpanel" id="tutPanel" aria-live="polite">
+      <div class="hodr" aria-hidden="true">
+        <svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hgMoon" cx="50%" cy="36%" r="54%">
+              <stop offset="0%" stop-color="#e8eef6" stop-opacity=".34"/>
+              <stop offset="52%" stop-color="#9fb0c4" stop-opacity=".14"/>
+              <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hgCloak" x1=".18" y1="0" x2=".86" y2="1">
+              <stop offset="0%" stop-color="#3d4d61"/>
+              <stop offset="46%" stop-color="#1b2533"/>
+              <stop offset="100%" stop-color="#060a11"/>
+            </linearGradient>
+            <linearGradient id="hgHood" x1=".5" y1="0" x2=".5" y2="1">
+              <stop offset="0%" stop-color="#2c3a4a"/>
+              <stop offset="100%" stop-color="#0d141d"/>
+            </linearGradient>
+            <linearGradient id="hgFace" x1=".25" y1="0" x2=".8" y2="1">
+              <stop offset="0%" stop-color="#e7edf5"/>
+              <stop offset="72%" stop-color="#a9b8c9"/>
+              <stop offset="100%" stop-color="#7d8ca0"/>
+            </linearGradient>
+            <linearGradient id="hgBlind" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#93a3b6"/>
+              <stop offset="34%" stop-color="#f4f8fd"/>
+              <stop offset="70%" stop-color="#dbe3ee"/>
+              <stop offset="100%" stop-color="#8fa0b4"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="27" r="27" fill="url(#hgMoon)"/>
+          <!-- 겨우살이 화살 (어깨 뒤, 화살촉이 위로) -->
+          <g>
+            <path d="M33 64 L58 27" stroke="#10161f" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>
+            <path d="M33 64 L58 27" stroke="#dbe3ee" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M58 27 l-5.2 1.4 M58 27 l-1.8 -5" stroke="#f4f8fd" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            <path d="M36.6 58.4 l-2.6 -3.2 M36.6 58.4 l-3.8 1.4 M39.6 54 l-2.4 -3 M39.6 54 l-3.6 1.4" stroke="#9fb0c4" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".85"/>
+          </g>
+          <!-- 망토 -->
+          <path d="M32 42c-9.6 0-16.4 6.4-18.4 14.4L10 76c6.6 2.6 14.2 3.6 22 3.6s15.4-1 22-3.6l-3.6-19.6C48.4 48.4 41.6 42 32 42z" fill="url(#hgCloak)" stroke="#05090f" stroke-width="1.1"/>
+          <path d="M32 42c-3.4 0-6.6 .8-9.4 2.2 2.6 6 5.4 12 9.4 13.4 4-1.4 6.8-7.4 9.4-13.4C38.6 42.8 35.4 42 32 42z" fill="#0b121b" opacity=".75"/>
+          <!-- 두건 -->
+          <path d="M32 4.5c-9.8 0-16.6 8.6-16.6 18.4 0 5.6 2.6 10 6.2 12.4 1.8-6.6 5.4-10.4 10.4-10.4s8.6 3.8 10.4 10.4c3.6-2.4 6.2-6.8 6.2-12.4C49.6 13.1 42.8 4.5 32 4.5z" fill="url(#hgHood)" stroke="#05090f" stroke-width="1.1"/>
+          <path d="M32 12c-6.2 0-10.4 5-10.4 11.6 0 3.4 1.2 6.2 3 8 1.6-5 3.8-7.8 7.4-7.8s5.8 2.8 7.4 7.8c1.8-1.8 3-4.6 3-8C42.4 17 38.2 12 32 12z" fill="#0a1017" opacity=".9"/>
+          <!-- 얼굴 -->
+          <path d="M32 15.4c5 0 8.2 4.2 8.2 9.8 0 6.8-3.6 12.6-8.2 12.6s-8.2-5.8-8.2-12.6c0-5.6 3.2-9.8 8.2-9.8z" fill="url(#hgFace)"/>
+          <!-- 안대 -->
+          <path d="M23.2 24.6c5.6-2.6 12-2.6 17.6 0 .5 1.6 .8 3.2 .9 4.8-6-2.4-13.4-2.4-19.4 0 .1-1.6 .4-3.2 .9-4.8z" fill="url(#hgBlind)"/>
+          <path d="M24.2 26.2c5.2-2 10.4-2 15.6 0" stroke="#6e7e91" stroke-width=".65" fill="none" opacity=".6"/>
+          <path d="M29.4 33.9c1.7 1 3.5 1 5.2 0" stroke="#5c6b7d" stroke-width="1.05" fill="none" stroke-linecap="round"/>
+          <!-- 겨우살이 가지 (오른 어깨) -->
+          <g transform="translate(44 45) rotate(-34)">
+            <path d="M0 8 C4 5 9 3.4 14 3.6" stroke="#37543f" stroke-width="1.2" fill="none"/>
+            <ellipse cx="5.4" cy="4.2" rx="4" ry="2" fill="#4e7c5d" transform="rotate(-26 5.4 4.2)"/>
+            <ellipse cx="11.6" cy="2.2" rx="3.8" ry="1.9" fill="#62936f" transform="rotate(10 11.6 2.2)"/>
+            <circle cx="8.2" cy="6.6" r="1.35" fill="#f2f6fb"/>
+            <circle cx="12.6" cy="3.6" r="1.05" fill="#e3eaf3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="tpbody">
+        <div class="tphead"><b id="tutTitle">눈먼 신의 교관</b><span class="tpstep" id="tutStep">1 / 10</span></div>
+        <p id="tutSpeech"></p>
+        <div class="tpgoal" id="tutGoal"></div>
+        <div class="tutcards" id="tutCards"></div>
+        <div class="tpbtns"><div class="dots" id="tutDots"></div><div class="tpactions" id="tutBtns"></div></div>
+      </div>
     </div>
 
     <div class="boardwrap">
@@ -779,7 +930,8 @@
     try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn') ? v : null; }catch(e){ return null; }
   }
 
-  function newGame(kind){
+  function newGame(kind, keepTut){
+    if(TUT && !keepTut) tutExit();
     if(pendingTurn){ clearTimeout(pendingTurn); pendingTurn = null; }
     if(LS) lsClose();
     var k = (kind==='jorm'||kind==='fenrir'||kind==='pawn') ? kind : ((S && S.kind) || savedKind() || 'fenrir');
@@ -1879,6 +2031,7 @@
     renderMobs();
     renderSide();
     renderAbility();
+    if(TUT) tutDecorate();
   }
 
   /* 기물 레이어 — 각 기물은 자기 노드를 계속 들고 있다가 transform만 갱신한다.
@@ -1970,6 +2123,8 @@
     var warnKind = S.over ? null : (S.boss.plan ? S.boss.plan.kind : null);
     var warnMeta = warnKind ? ((isJorm() ? JORM.PLAN : (isPawn() ? PAWN.PLAN : PLAN))[warnKind] || null) : null;
     var warn = new Set(warnKind ? planTiles(S.boss.plan) : []);
+    if(TUT){ warn = new Set(S.over ? [] : (TUT.warn || [])); warnMeta = { cls:'', i:'🐾' }; }
+    var coach = TUT ? tutCoachNow() : [];
     var landSq = null;
     if(warnKind==='qmove' && S.boss.plan){
       var wpt = planTiles(S.boss.plan);
@@ -1998,6 +2153,7 @@
         if(beam.has(s)) inner += '<span class="bp'+(beam1.has(s)?' first':'')+'"></span>';
         if(wt.has(s)) inner += '<span class="wt"></span>';
         if(dt.has(s)) inner += '<span class="dt"></span>';
+        if(coach.indexOf(s) >= 0) inner += '<span class="coach"></span>';
         if(warn.has(s)){
           var wk = warnMeta ? warnMeta.cls : '';
           var wi = warnMeta ? (warnMeta.mi!=null ? warnMeta.mi : warnMeta.i) : '!';
@@ -2557,12 +2713,14 @@
       : (isPawn() ? (S.boss.transforming ? '폰(?)의 몸이 공허로 갈라집니다 — 다음 턴은 변신에 소모됩니다…'
         : (pawnPhase()===3 ? '할로우 퀸이 공허를 갈라 움직입니다…' : (pawnPhase()===2 ? '퀸이 활주로를 그립니다…' : '폰(?)이 다가옵니다…')))
       : '펜리르와 늑대 무리가 움직입니다…'));
+    if(TUT) hint('🌑 (연습) 표적이 다음 수를 겨우는 중입니다…');
     if(pendingTurn) clearTimeout(pendingTurn);
     pendingTurn = setTimeout(bossTurn, 560);
   }
 
   function bossTurn(){
     if(S.over){ render(); return; }
+    if(TUT){ tutBossTurn(); return; }
     var plan;
     if(isPawn() && S.boss.transforming) plan = { kind:'transform' };
     else plan = S.boss.plan || chooseBossPlan();
@@ -2878,6 +3036,7 @@
       else forceKnightReturn();
     }
     render();
+    if(TUT){ tutTurnHint(); return; }
     if(S.mode==='return'){
       hint('<b>나이트 복귀</b> — 보라색 원(보스 옆 = <b>6 치명타</b>) 또는 주황 원(<b>늑대 포획</b>)을 고르세요');
     } else if(isJorm()){
@@ -2977,6 +3136,7 @@
     if(p.type==='q' && S.qBreak) S.cd.q = CD.q;
     pushLog(PN[p.type]+' '+sqName(from)+'→'+sqName(s), '');
     sndMove();
+    tutEvent('move', { from:from, to:s, type:p.type });
     S.sel=null; S.qBreak=false;
     render();
     endTurn();
@@ -2995,6 +3155,7 @@
       if(isJorm() && !headHit && !S.over) cutJormTail('일반 공격');
       if(p.type==='q' && S.qBreak) S.cd.q = CD.q;
     }
+    tutEvent('attack', { who:who, dealt:(dealt||0), sq:s });
     S.sel=null; S.qBreak=false;
     if(S.over){ render(); return; }
     render();
@@ -3011,6 +3172,7 @@
     }
     if(!dir){ toast('노란 첫 칸을 눌러 광선 방향을 정하세요'); return; }
     var fired = beamPath(p, dir);
+    tutEvent('beam', { bounced:!!fired.bounced, hit:(fired.hit!=null || (fired.hits&&fired.hits.length>0)), who:fired.who, path:fired.path });
     S.cd.b = CD.b;
     fired.path.forEach(function(t,i){ setTimeout(function(){ fxPulse(t); }, i*35); });
     var delay = Math.min(fired.path.length,12)*35;
@@ -3051,6 +3213,7 @@
     S.cd.r = CD.r;
     fxEmote(s,'🧱'); sndWall();
     pushLog('🧱 룩이 '+sqName(s)+'에 성벽을 세웠다. (2턴)', 'good');
+    tutEvent('wall', { sq:s });
     S.mode='idle'; S.sel=null;
     render(); endTurn();
   }
@@ -3061,6 +3224,7 @@
     S.cd.k = 0;
     fxEmote(tp.sq,'🌾'); beep(740,0.12,'triangle',0.04);
     pushLog('🌾 '+sqName(tp.sq)+' 폰을 비밀 대역으로 지정했다. (킹 보호 1회)', 'good');
+    tutEvent('decoy', { sq:tp.sq });
     toast('허수아비 대역 지정 완료','good');
     S.mode='idle'; S.sel=null;
     render(); endTurn();
@@ -3090,6 +3254,7 @@
     S.cd.n = CD.n;
     fxEmote(p.sq,'💨');
     pushLog('♘ 나이트가 판 밖으로 사라졌다. 다음 턴 복귀해 암살한다.', 'good');
+    tutEvent('lurk', {});
     S.sel=null;
     render(); endTurn();
   }
@@ -3112,6 +3277,7 @@
       pushLog('♘ 암살 복귀! 나이트가 '+sqName(s)+'에서 '+bossShort()+' 옆구리를 찔러 치명타! (-6)', 'good');
       if(isJorm() && !S.over) cutJormTail('나이트 암살');
     }
+    tutEvent('ambush', { who:who, sq:s });
     S.mode='idle';
     if(S.over){ render(); return; }
     render(); endTurn();
@@ -3311,6 +3477,8 @@
     if(end){ end.className = 'ls-end'; end.innerHTML = ''; }
     lsShowPause(false);
     document.body.classList.remove('ls-on');
+    var veil = $('lsPauseVeil');
+    if(veil && LS_VEIL_HTML) veil.innerHTML = LS_VEIL_HTML;
     if(S) S.action = false;
     render();
   }
@@ -3399,6 +3567,7 @@
   /* ---- HUD ---- */
   function lsHUD(){
     if(!LS) return;
+    if(LS.tut){ lsTutHUD(); return; }
     var sec = Math.max(0, Math.ceil(LS.timeLeft));
     if(sec !== LS.hudSec){
       LS.hudSec = sec;
@@ -3492,16 +3661,18 @@
     }
     if(LS.mode==='fight'){
       LS.t += dt;
-      LS.elapsed = Math.max(0, (lsNow() - LS.startedWall - LS.pausedTotal)/1000);
-      LS.timeLeft = Math.max(0, LAST_STAND_SEC - LS.elapsed);
-      if(LAST_STAND_SEC - LS.elapsed <= 0){ lsPurify(); return; }
+      if(!LS.tut){
+        LS.elapsed = Math.max(0, (lsNow() - LS.startedWall - LS.pausedTotal)/1000);
+        LS.timeLeft = Math.max(0, LAST_STAND_SEC - LS.elapsed);
+        if(LAST_STAND_SEC - LS.elapsed <= 0){ lsPurify(); return; }
+      }
       lsHUD();
       if(LS.hitstop > 0){                       /* 한 방 맛의 히트스톱 */
         LS.hitstop = Math.max(0, LS.hitstop - dt);
         lsUpdateFx(dt*0.35);
         return;
       }
-      lsQueueTick(dt);
+      if(LS.tut) lsTutTick(dt); else lsQueueTick(dt);
       lsWaves(dt);
       if(LS.castT > 0) LS.castT = Math.max(0, LS.castT - dt);
       if(LS.invuln > 0) LS.invuln = Math.max(0, LS.invuln - dt);
@@ -3509,7 +3680,7 @@
       if(LS.flash > 0) LS.flash = Math.max(0, LS.flash - dt*1.5);
       if(LS.parryGlow > 0) LS.parryGlow = Math.max(0, LS.parryGlow - dt*3.0);
       if(LS.slashFx > 0) LS.slashFx = Math.max(0, LS.slashFx - dt*4.6);
-      if(LS.elapsed > 7.5 && LS.tipOn !== false){
+      if(!LS.tut && LS.elapsed > 7.5 && LS.tipOn !== false){
         LS.tipOn = false;
         var tp = $('lsTip');
         if(tp) tp.classList.add('hide');
@@ -3592,10 +3763,10 @@
       lsBurst(px, py, wv.b, 6, '#ffffff', 1.4, 460);
       lsFloat(LS.cx, LS.kingY + LS.kingR*2.5, LS.combo >= 5 ? ('패링 ×'+LS.combo) : '패링!', '#f6ecff', 0.95, 'parry');
       sndParry(LS.combo);
+      if(LS.tut) lsTutParried();
       lsHUD();
     } else if(LS.invuln <= 0){
       wv.dead = true;
-      LS.hearts--;
       LS.hits++;
       LS.combo = 0;
       LS.invuln = 1.35;
@@ -3611,8 +3782,9 @@
       lsBurst(LS.cx, LS.kingY, wv.b, 5, '#ffd9a8', 1.4, 420);
       lsFloat(LS.cx, LS.kingY + LS.kingR*2.2, '피격!', '#ffb4b4', 1.1, 'hit');
       sndHurt();
+      if(!LS.tut) LS.hearts--;
       lsHUD();
-      if(LS.hearts <= 0) lsDefeat();
+      if(!LS.tut && LS.hearts <= 0) lsDefeat();
     } else {
       wv.dead = true;
       lsBurst(px, py, wv.b, 7, '#fecaca', 1.2, 380);
@@ -4236,6 +4408,7 @@
         if(act === 'resume'){ lsResume(); return; }
         if(act === 'again'){ lsRestart(); return; }
         if(act === 'board'){ lsClose(); return; }
+        if(act === 'tutdone'){ lsTutEnd(); return; }
         if(act === 'surrender'){
           lsClose();
           if(S && !S.over){
@@ -4306,8 +4479,13 @@
   }
 
   function switchKind(k){
-    if(!S || S.kind===k || (k!=='jorm' && k!=='fenrir' && k!=='pawn')) return;
-    if(!S.over && S.turn>1 && !confirm('보스를 바꾸면 진행 중인 전투가 초기화됩니다. 새 게임을 시작할까요?')) return;
+    if(k!=='jorm' && k!=='fenrir' && k!=='pawn') return;
+    var wasTut = !!TUT;
+    if(!wasTut){
+      if(!S || S.kind===k) return;
+      if(!S.over && S.turn>1 && !confirm('보스를 바꾸면 진행 중인 전투가 초기화됩니다. 새 게임을 시작할까요?')) return;
+    }
+    if(wasTut) tutExit();
     try{ localStorage.setItem('bossRaidKind', k); }catch(e){}
     newGame(k);
   }
@@ -4361,6 +4539,525 @@
     }
   }
 
+  /* ============ 🌑 호드르의 튜토리얼 (보스전 기믹 안내) ============ */
+  /* 안내자 호드르 — 눈먼 신. 단계마다 실제 보드에서 직접 해보고 넘어간다.
+     새 보스를 추가할 때: BOSS_BRIEF 에 카드 1개, 탭 칩 1개, 필요하면 TUT_SCEN 에 연습 무대 1개만 더한다. */
+  var TUT = null, tutAdvTimer = null;
+  var LS_VEIL_HTML = $('lsPauseVeil') ? $('lsPauseVeil').innerHTML : '';
+
+  /* 연습 무대 — [기물, 행, 열]. 행 0 = 8랭크(맨 위) */
+  var TUT_SCEN = {
+    intro:  { pieces:[['q',4,3],['b',4,1],['r',6,0],['n',6,6],['p',6,4],['k',7,4]], warn:[[4,3],[4,4],[5,3],[5,4]] },
+    warn:   { pieces:[['q',4,3],['b',4,1],['r',6,0],['n',6,6],['p',6,4],['k',7,4]], warn:[[4,3],[4,4],[5,3],[5,4]] },
+    strike: { pieces:[['q',4,3],['b',4,1],['r',6,0],['n',6,6],['p',6,4],['k',7,4]] },
+    beam:   { pieces:[['b',4,1],['r',6,0],['n',6,6],['p',6,4],['k',7,4]], walls:[[3,2]] },
+    wall:   { pieces:[['r',2,6],['q',4,3],['n',6,6],['p',6,4],['k',7,4]] },
+    ambush: { pieces:[['n',6,6],['q',4,3],['r',6,0],['p',6,4],['k',7,4]] },
+    decoy:  { pieces:[['k',7,4],['p',6,4],['q',4,3],['r',6,0],['b',4,1]] },
+    parry:  { pieces:[['k',7,4]] }
+  };
+
+  var TUT_STEPS = [
+    { key:'intro', title:'눈먼 신의 교관',
+      speech:'나는 호드르다. 빛을 보지 못하는 자 — 그러나 어둠 속에서는 내가 너보다 멀리 본다. 검을 들기 전에, 무엇이 너를 죽이는지부터 배워라.',
+      goal:'호드르의 안내를 읽고 첫 수업을 시작하세요.', cta:'첫 수업 →',
+      hint:'🌑 호드르의 튜토리얼 — 단계마다 직접 해보면 다음으로 넘어갑니다.' },
+    { key:'warn', title:'붉은 예고 타일',
+      speech:'붉은 칸은 예고다. 신은 거짓말하지 않는다 — 다음 수에 그 칸에 서 있는 것은 사라진다. 발을 옮겨라.',
+      goal:'붉게 깜빡이는 예고 칸에서 퀸을 빼내세요.',
+      hint:'퀸(d4)이 예고 칸 위에 있습니다. 다른 칸을 눌러 옮기면 표적의 일격을 피합니다.' },
+    { key:'strike', title:'제자리 타격',
+      speech:'피하기만 해서는 끝나지 않는다. 네 기물은 제자리에서 때린다. 붙어서 찌르고, 물러나지 마라.',
+      goal:'퀸으로 표적을 공격해 데미지를 주세요.',
+      hint:'퀸(d4)을 고르면 d7의 표적까지 길이 열려 있습니다. 표적을 누르면 8의 피해 — 기물은 제 칸에 남습니다.' },
+    { key:'beam', title:'비숍 · 반사 광선',
+      speech:'빛이 정면으로 닿지 않는다면 벽을 이용해라. 한 번 튕긴 빛도 충분히 날카롭다.',
+      goal:'비숍 광선을 벽에 한 번 튕겨 표적에 맞히세요.',
+      hint:'비숍(b4) 선택 → 능력 → ↖ 노란 첫 칸(a5). 왼쪽 벽에 튕겨 d8에 꽂힙니다. 정면 ↗은 성벽에 막힙니다.' },
+    { key:'wall', title:'룩 · 성벽',
+      speech:'늑대는 벽을 뚫지 못한다. 벽에 부딪힌 짐승은 상처를 입고 물러난다.',
+      goal:'룩으로 성벽을 세워 표적의 진로를 막으세요.',
+      hint:'룩(g6) 선택 → 능력 → 점선 칸(g7)을 누르면 성벽이 섭니다. 부딪히면 성벽이 부서지고 표적 -2.' },
+    { key:'ambush', title:'나이트 · 암살',
+      speech:'정면만 보는 자는 죽는다. 판 밖으로 사라져, 다음 숨에 옆구리를 찔러라.',
+      goal:'나이트를 판 밖에 잠복시킨 뒤, 다음 턴 표적 옆 칸으로 복귀시키세요.',
+      hint:'나이트(g2) 선택 → 능력(암살)으로 잠복. 다음 내 턴에 보라 원을 누르면 6 치명타.' },
+    { key:'decoy', title:'킹 · 허수아비',
+      speech:'왕이 쓰러지면 전장은 끝난다. 대신 쓰러질 그림자를 미리 세워 두어라.',
+      goal:'킹의 허수아비로 폰 한 기를 대역으로 세우세요.',
+      hint:'킹(e1) 선택 → 능력 → 폰(e2)을 누르면 대역 완료. 킹이 잡히는 순간 그 폰이 대신 사라집니다.' },
+    { key:'brief', title:'보스 3종 핵심 기믹',
+      speech:'세 마리 짐승이 네 앞에 있다. 각자의 버릇을 알아야 한다. 외우지 마라, 알아보아라.',
+      goal:'세 보스의 핵심 기믹을 확인하고 「전투 준비」로 넘어가세요.' },
+    { key:'parry', title:'최후의 결전 · 검기 막기',
+      speech:'마지막에는 너 혼자 남는다. 도망칠 곳도, 숨을 곳도 없다. 날아오는 것을 베어라.',
+      goal:'날아오는 검기 3발을 모두 막아 보세요.',
+      hint:'화면을 검기 쪽으로 끌거나 방향 버튼·WASD·방향키로 검을 돌립니다. 검기 방향 ±40° 안이면 패링.' },
+    { key:'done', title:'수료 — 어둠 속의 눈',
+      speech:'여기까지다. 이제 어둠 속에서도 네가 먼저 본다. …가서, 짐승들을 베어라.',
+      goal:'수료했습니다. 원하는 보스를 골라 전투를 시작하세요.' }
+  ];
+
+  /* 보스 기믹 브리핑 — 새 보스는 여기에 한 칸 추가 (name/tag/points) */
+  var BOSS_BRIEF = [
+    { cls:'fen', name:'🐺 펜리르', tag:'2×2 · 늑대 4마리', points:[
+      '2×2 네 칸을 차지한다 — 붉은 예고 칸을 짓밟고, 늑대 4마리가 같은 턴에 함께 움직인다.',
+      'HP 10(절반) 이하에서 2페이즈 광폭화 — 2칸 도약이 매 턴, 절규 해금, 포효 넉백.',
+      '휩쓸기·절규 같은 광역은 킹을 죽이지 못한다. 킹은 몸에 밟히거나 늑대에게 물릴 때만.'
+    ]},
+    { cls:'jor', name:'🐍 요르문간드', tag:'길이 6 · HP 40', points:[
+      '머리가 나가면 몸통이 따라오는 뱀 이동 — 삼키면 길이 +1, HP +10.',
+      '머리를 직접 때리면 +2. 비숍 광선은 몸통을 꿰뚫어 칸당 +2(최대 14).',
+      '길이가 늘었을 때 몸통·꼬리를 때리면 꼬리 절단(길이 -1).'
+    ]},
+    { cls:'pwn', name:'♟️ 폰(?)', tag:'3페이즈 변신', points:[
+      '평범한 폰(HP 1) → 퀸(HP 1) → 할로우 퀸(HP 24). 한 대 맞히면 변신이 시작된다.',
+      '변신에는 보스 턴 1회를 쓴다 — 그 턴은 이동도 공격도 없고, 공격이 통하지 않는다.',
+      '3페이즈 등장 순간 킹과 잠복 나이트를 뺀 아군 절반이 사라진다.'
+    ]}
+  ];
+
+  /* ---- 작은 도우미 ---- */
+  function tabsOverflow(){
+    var el = document.querySelector('.bosstabs');
+    if(!el) return;
+    el.classList.toggle('more', el.scrollWidth > el.clientWidth + 1);
+  }
+  function tutBadgeSync(){
+    var b = $('tutBadge');
+    if(!b) return;
+    var done = false;
+    try{ done = localStorage.getItem('bossRaidTutDone') === '1'; }catch(e){}
+    b.textContent = done ? '수료 ✓' : '처음이라면';
+    b.classList.toggle('ok', done);
+  }
+  function tutPieceSqs(type){
+    var out = [];
+    S.pieces.forEach(function(p){ if(p.alive && p.type===type) out.push(p.sq); });
+    return out;
+  }
+
+  /* 지금 눌러야 할 칸을 점선으로 표시 */
+  function tutCoachNow(){
+    if(!TUT) return [];
+    var k = TUT.key, sel = S && S.sel ? pieceById(S.sel) : null, out = [];
+    if(k==='warn' || k==='intro'){
+      if(!sel) out = tutPieceSqs('q');
+    } else if(k==='strike'){
+      if(!sel) out = tutPieceSqs('q');
+      else out = [sq(1,3)];
+    } else if(k==='beam'){
+      if(S.mode==='beam') out = [sq(3,0)];
+      else if(!sel || sel.type!=='b') out = tutPieceSqs('b');
+    } else if(k==='wall'){
+      if(S.mode==='wall') out = [sq(1,6)];
+      else if(!sel || sel.type!=='r') out = tutPieceSqs('r');
+      else out = [sq(1,6)];
+    } else if(k==='ambush'){
+      if(S.mode==='return') out = returnCells().filter(function(x){ return x.who==='boss'; }).map(function(x){ return x.sq; });
+      else if(!sel || sel.type!=='n') out = tutPieceSqs('n');
+    } else if(k==='decoy'){
+      if(S.mode==='decoy') out = decoyTargets().map(function(p){ return p.sq; });
+      else if(!sel || sel.type!=='k') out = tutPieceSqs('k');
+      else out = decoyTargets().map(function(p){ return p.sq; });
+    }
+    return out;
+  }
+
+  /* ---- 화면(브랜드·탭·안내판) ---- */
+  function tutApplyChrome(){
+    document.body.classList.add('tut');
+    document.body.classList.remove('jorm','pawnx');
+    ['tabFenrir','tabJorm','tabPawn'].forEach(function(id){
+      var el = $(id); if(!el) return;
+      el.classList.remove('active'); el.setAttribute('aria-selected','false');
+    });
+    var tt = $('tabTut');
+    if(tt){ tt.classList.add('active'); tt.setAttribute('aria-pressed','true'); }
+    $('tutPanel').classList.add('show');
+    $('brandIcon').textContent = '🌑';
+    $('brandTitle').textContent = '초능력 체스 · 호드르의 튜토리얼';
+    $('brandSub').textContent = 'HÖÐR · TUTORIAL';
+    document.title = '초능력 체스 · 호드르의 튜토리얼';
+    $('newBtn').textContent = '다시';
+  }
+  function tutExit(){
+    TUT = null;
+    if(tutAdvTimer){ clearTimeout(tutAdvTimer); tutAdvTimer = null; }
+    document.body.classList.remove('tut','tutwide');
+    var p = $('tutPanel'); if(p) p.classList.remove('show');
+    var tt = $('tabTut'); if(tt){ tt.classList.remove('active'); tt.setAttribute('aria-pressed','false'); }
+    $('newBtn').textContent = '새 게임';
+  }
+  function tutDecorate(){
+    if(!TUT) return;
+    var d = TUT_STEPS[TUT.step];
+    $('bname').innerHTML = '🌑 연습용 표적 <em>PRACTICE · FENRIR</em>';
+    var ph = $('bphase');
+    ph.className = 'bphase';
+    ph.textContent = '연습';
+    $('turnMsg').textContent = '호드르의 튜토리얼 — ' + (TUT.solved ? '✅ ' : '') + d.title;
+    $('nextTag').textContent = '🌑 호드르의 지도';
+    var nx = TUT.solved ? '수업 완료 — 다음 단계로'
+      : (TUT.key==='warn' ? TUT.warn.map(sqName).join(' · ')
+      : (TUT.key==='ambush' && S.mode==='return' ? '보라 원 = 복귀 칸' : '연습 무대 · 반격 없음'));
+    $('nextTiles').textContent = nx;
+    var chips = '<span class="wchip">🌑 단계 ' + (TUT.step+1) + '/' + TUT_STEPS.length + '</span>'
+      + '<span class="wchip' + (TUT.solved?' cdready':'') + '">' + (TUT.solved?'✅ 수업 완료':'🎯 ' + d.title) + '</span>';
+    if(TUT.key==='beam') chips += '<span class="wchip">🧱 정면은 성벽에 막힘</span>';
+    if(TUT.key==='wall') chips += '<span class="wchip">성벽 충돌 -2</span>';
+    $('wolfline').innerHTML = chips;
+  }
+
+  /* ---- 단계 이동 ---- */
+  function tutOpen(){
+    if(TUT){ tutRender(); return; }
+    if(S && !S.over && S.turn > 1 && !confirm('튜토리얼을 열면 진행 중인 전투가 초기화됩니다. 계속할까요?')) return;
+    tutGoto(0);
+  }
+  function tutGoto(i){
+    if(tutAdvTimer){ clearTimeout(tutAdvTimer); tutAdvTimer = null; }
+    if(pendingTurn){ clearTimeout(pendingTurn); pendingTurn = null; }
+    if(LS) lsClose();
+    i = Math.max(0, Math.min(TUT_STEPS.length - 1, i));
+    var d = TUT_STEPS[i];
+    TUT = { step:i, key:d.key, solved:false, doneMsg:'', goalOverride:'', warn:[] };
+    if(TUT_SCEN[d.key]){
+      tutSetup(d.key);
+    } else {
+      document.body.classList.add('tut');
+      if(S){ S.phase = 'player'; S.sel = null; S.mode = 'idle'; S.qBreak = false; }
+      render();
+    }
+    tutApplyChrome();
+    tutRender();
+    var wide = (d.key==='brief' || d.key==='done');
+    document.body.classList.toggle('tutwide', wide);
+    if(!wide) hint(d.hint || d.goal);
+    tutLogStep();
+    tabsOverflow();
+    if(wide) setTimeout(function(){ var p = $('tutPanel'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
+  }
+  function tutLogStep(){
+    if(!TUT) return;
+    var d = TUT_STEPS[TUT.step];
+    pushLog('🌑 호드르의 튜토리얼 ' + (TUT.step+1) + '/' + TUT_STEPS.length + ' — ' + d.title, 'sys');
+    renderSide();
+  }
+  function tutSetup(key){
+    var sc = TUT_SCEN[key] || { pieces:[['k',7,4]] };
+    newGame('fenrir', true);
+    S.turn = 1; S.phase = 'player'; S.over = false; S.result = null;
+    S.sel = null; S.mode = 'idle'; S.qBreak = false; S.action = false;
+    S.cd = { p:0, n:0, b:0, r:0, q:0, k:0 };
+    S.phase2Shown = true;
+    S.wolves = []; mobsEl.innerHTML = ''; mobNodes = {};
+    S.walls = [];
+    (sc.walls || []).forEach(function(w){ S.walls.push({ sq:sq(w[0], w[1]), life:2 }); });
+    S.knight = { lurk:false, home:null, pid:null };
+    S.decoyPid = null; S.decoyUsed = false;
+    S.stats = { dmg:0, lost:0, wolves:0, swallowed:0, cuts:0 };
+    S.boss.hp = 40; S.boss.max = 40; S.boss.plan = null;
+    S.boss.pounceReady = false; S.boss.howlCd = 0; S.boss.roarCd = 0;
+    S.pieces = []; pieceLayer.innerHTML = ''; pieceNodes = {}; pidSeq = 0;
+    sc.pieces.forEach(function(x){ addPiece(x[0], sq(x[1], x[2])); });
+    S.log = [];
+    if(TUT) TUT.warn = (sc.warn || []).map(function(x){ return sq(x[0], x[1]); });
+    buildStrip();
+    render();
+  }
+
+  /* ---- 안내판 그리기 ---- */
+  function tutCardsHtml(){
+    var h = '';
+    BOSS_BRIEF.forEach(function(b){
+      h += '<div class="tutcard ' + (b.cls||'') + '"><b>' + b.name + '<em>' + (b.tag||'') + '</em></b><ul>';
+      b.points.forEach(function(p){ h += '<li>' + p + '</li>'; });
+      h += '</ul></div>';
+    });
+    return h;
+  }
+  function tutRecapHtml(){
+    return '<div class="tutcard">'
+      + '<b>🌑 호드르의 수료 노트<em>다시 볼 것</em></b><ul>'
+      + '<li>붉은 예고 칸은 다음 수의 죽음이다 — 때리기 전에 먼저 피한다.</li>'
+      + '<li>공격은 제자리 타격 — 붙어서 때리고, 기물은 제 칸에 남는다.</li>'
+      + '<li>비숍은 벽에 튕기고, 룩의 성벽은 짐승을 막고, 나이트는 판 밖에서 돌아와 옆구리를 찌른다. 킹에는 대역을 세운다.</li>'
+      + '<li>보스마다 버릇이 다르다 — 펜리르의 몸, 요르문간드의 머리, 폰(?)의 세 얼굴.</li>'
+      + '<li>마지막에 혼자 남으면, 검을 검기 쪽으로.</li>'
+      + '</ul></div>';
+  }
+  function tutRender(){
+    if(!TUT) return;
+    var d = TUT_STEPS[TUT.step];
+    $('tutTitle').textContent = d.title;
+    $('tutStep').textContent = (TUT.step+1) + ' / ' + TUT_STEPS.length;
+    $('tutSpeech').textContent = d.speech || '';
+    var g = $('tutGoal');
+    g.textContent = TUT.solved ? ('✅ ' + (TUT.doneMsg || d.goal)) : ('🎯 ' + (TUT.goalOverride || d.goal));
+    g.classList.toggle('ok', !!TUT.solved);
+    var dots = '';
+    for(var i=0;i<TUT_STEPS.length;i++) dots += '<i class="' + (i===TUT.step?'on':(i<TUT.step?'done':'')) + '"></i>';
+    $('tutDots').innerHTML = dots;
+    $('tutCards').innerHTML = (d.key==='brief') ? tutCardsHtml() : (d.key==='done' ? tutRecapHtml() : '');
+    var btns = '';
+    if(d.key==='intro'){
+      btns = '<button class="tpbtn primary" type="button" data-tut="next">' + d.cta + '</button>';
+    } else if(d.key==='brief'){
+      btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
+        + '<button class="tpbtn primary" type="button" data-tut="next">전투 준비 →</button>';
+    } else if(d.key==='parry'){
+      btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
+        + '<button class="tpbtn primary" type="button" data-tut="parry">⚔ 검기 막기 연습</button>';
+    } else if(d.key==='done'){
+      btns = '<button class="tpbtn" type="button" data-tut="again">↺ 처음부터</button>'
+        + '<button class="tpbtn primary" type="button" data-tut="boss" data-kind="fenrir">🐺 펜리르</button>'
+        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="jorm">🐍 요르문간드</button>'
+        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="pawn">♟️ 폰(?)</button>';
+    } else {
+      btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
+        + (TUT.solved
+          ? '<button class="tpbtn primary" type="button" data-tut="next">다음 →</button>'
+          : '<button class="tpbtn" type="button" data-tut="skip">건너뛰기 →</button>');
+    }
+    $('tutBtns').innerHTML = btns;
+  }
+  function onTutPanelClick(e){
+    var b = e.target.closest ? e.target.closest('[data-tut]') : null;
+    if(!b || !TUT) return;
+    var act = b.getAttribute('data-tut');
+    if(act==='prev'){ if(TUT.step>0) tutGoto(TUT.step-1); return; }
+    if(act==='next' || act==='skip'){ tutGoto(TUT.step+1); return; }
+    if(act==='again'){ tutGoto(0); return; }
+    if(act==='parry'){ tutStartParry(); return; }
+    if(act==='boss'){
+      var k = b.getAttribute('data-kind');
+      tutExit();
+      try{ localStorage.setItem('bossRaidKind', k); }catch(err){}
+      newGame(k);
+    }
+  }
+
+  /* ---- 수업 판정 ---- */
+  function tutEvent(name, d){
+    if(!TUT || TUT.solved) return;
+    var k = TUT.key;
+    if(k==='warn' && name==='move'){
+      if(TUT.warn.indexOf(d.from)>=0 && TUT.warn.indexOf(d.to)<0){
+        tutSolve('예고 칸에서 벗어났습니다 — 표적의 일격이 빗나갑니다.');
+      }
+      return;
+    }
+    if(k==='strike' && name==='attack' && d.who!=='wolf'){
+      tutSolve('표적에 ' + (d.dealt||0) + ' 피해 — 기물은 제자리에 남았습니다.');
+      return;
+    }
+    if(k==='strike' && name==='beam'){
+      if(d.hit) tutSolve('광선이 표적을 맞혔습니다 (-6).');
+      return;
+    }
+    if(k==='beam' && name==='beam'){
+      if(d.bounced && d.hit) tutSolve('벽에 한 번 튕긴 광선이 표적을 꿰뚫었습니다 (-6).');
+      else if(d.hit) toast('맞혔지만 튕기지 않았습니다 — ↖ 첫 칸(a5)으로 벽에 튕겨 보세요', false);
+      else toast('빗나갔습니다 — ↖ 첫 칸(a5)을 눌러 보세요', false);
+      return;
+    }
+    if(k==='wall' && name==='wall'){
+      tutSolve('성벽이 섰습니다 — 표적이 부딪히는지 보세요.');
+      return;
+    }
+    if(k==='ambush' && name==='lurk'){
+      TUT.goalOverride = '표적 옆에 나타나세요 — 다음 내 턴, 점선으로 표시된 보라 원을 누르면 6 치명타.';
+      tutRender();
+      return;
+    }
+    if(k==='ambush' && name==='ambush'){
+      if(d.who!=='wolf') tutSolve('암살 치명타 — 표적 -6.');
+      return;
+    }
+    if(k==='decoy' && name==='decoy'){
+      tutSolve('허수아비 대역 완료 — 킹이 쓰러질 순간 이 폰이 대신합니다.');
+      return;
+    }
+  }
+  function tutSolve(msg){
+    if(!TUT || TUT.solved) return;
+    TUT.solved = true;
+    TUT.doneMsg = msg || '';
+    var st = TUT.step;
+    fxBanner('✅ 수업 완료', msg || '다음 단계로', 'tut');
+    beep(760, 0.1, 'sine', 0.045);
+    setTimeout(function(){ beep(1010, 0.12, 'sine', 0.04); }, 110);
+    pushLog('✅ ' + (msg || '수업 완료'), 'good');
+    tutRender();
+    var wait = (TUT.key==='wall') ? 3400 : (TUT.key==='warn' ? 3000 : (TUT.key==='ambush' ? 2300 : 1800));
+    if(tutAdvTimer) clearTimeout(tutAdvTimer);
+    tutAdvTimer = setTimeout(function(){
+      if(TUT && TUT.step===st && TUT.solved) tutGoto(st+1);
+    }, wait);
+  }
+
+  /* ---- 연습 무대의 '보스 턴' — 반격 대신 시연 ---- */
+  function tutBossTurn(){
+    if(!TUT){ render(); return; }
+    if(S.over){ render(); return; }
+    S.phase = 'boss';
+    render();
+    var k = TUT.key;
+    pushLog('🌑 (연습) 표적이 몸을 낮춥니다 — 이번 수업에서는 반격하지 않습니다.', 'boss');
+    setTimeout(function(){
+      if(!TUT || TUT.key!==k) return;
+      if(k==='warn') tutDemoStrike();
+      if(k==='wall') tutDemoWallCrash();
+      if(S.over){ render(); return; }
+      startPlayerTurn();
+      if(TUT) tutRender();
+    }, 760);
+  }
+  function tutDemoStrike(){
+    TUT.warn.forEach(function(t, i){ setTimeout(function(){ fxPulse(t); }, i*90); });
+    shake(); sndRoar();
+    var hitLeft = TUT.warn.filter(function(t){ return !!pieceAt(t); });
+    if(hitLeft.length){
+      fxBanner('🐾 표적의 일격', '예고한 칸을 내리찍었다 — 기물이 남아 있었다', 'tut');
+      pushLog('🐾 표적이 예고한 칸을 내리찍었습니다. ' + (hitLeft.map(sqName).join('·')) + '에 기물이 남아 있었습니다 — 실제 전투라면 사라졌을 것입니다.', 'bad');
+    } else {
+      fxBanner('🐾 표적의 일격', '예고한 칸을 내리찍었다 — 비켜서서 무사', 'tut');
+      pushLog('🐾 표적이 예고한 칸을 내리찍었습니다. 기물이 없어 빗나갔습니다.', 'boss');
+    }
+  }
+  function tutDemoWallCrash(){
+    var w = S.walls[0];
+    if(!w) return;
+    setTimeout(function(){
+      if(!TUT || !w) return;
+      var t = w.sq;
+      S.walls = [];
+      fxBanner('🧱 성벽 충돌!', '표적 -2 · 이동 취소', 'tut');
+      fxEmote(t, '🧱');
+      shake(); sndWall();
+      damageBoss(2, null, 'wall', t);
+      pushLog('🧱 표적이 성벽에 부딪혀 2의 피해를 입고 물러났습니다.', 'good');
+      render();
+    }, 320);
+  }
+  function tutTurnHint(){
+    if(!TUT) return;
+    var d = TUT_STEPS[TUT.step];
+    if(S.mode==='return'){
+      hint('<b>나이트 복귀</b> — 점선으로 표시된 보라 원(표적 옆 칸)을 누르면 <b>6 치명타</b>');
+      return;
+    }
+    hint(d.hint || d.goal);
+  }
+
+  /* ---- 최후의 결전 패링 연습 (기존 액션 모드 재사용) ---- */
+  function tutStartParry(){
+    if(!TUT) return;
+    if(S){ S.phase = 'boss'; S.sel = null; S.mode = 'idle'; }
+    lsTutOpen();
+  }
+  function lsTutOpen(){
+    var wrap = $('lastStand');
+    if(!wrap || LS) return;
+    wrap.classList.add('show');
+    wrap.setAttribute('aria-hidden','false');
+    document.body.classList.add('ls-on');
+    LS = lsFightState();
+    LS.ctx = $('lsCanvas').getContext('2d');
+    LS.imgs = lsImgs();
+    LS.tut = { need:3, got:0, tries:0, done:false, cd:1.05, angs:[-Math.PI, -Math.PI/4, Math.PI/2], hudKey:'' };
+    LS.mode = 'fight';
+    LS.t = 0; LS.startedWall = lsNow(); LS.pausedTotal = 0;
+    LS.aim = -Math.PI/2; LS.drawAim = -Math.PI/2;
+    var veil = $('lsPauseVeil');
+    if(veil){
+      if(!LS_VEIL_HTML) LS_VEIL_HTML = veil.innerHTML;
+      veil.innerHTML = LS_VEIL_HTML + '<div style="margin-top:10px"><button class="btn" type="button" data-ls="tutdone">연습 그만두기</button></div>';
+    }
+    lsMotesInit(); lsResize();
+    var end = $('lsEnd'); if(end){ end.className = 'ls-end'; end.innerHTML = ''; }
+    lsShowPause(false);
+    var tip = $('lsTip');
+    if(tip){ tip.classList.remove('hide'); tip.innerHTML = '화면을 <b>검기 쪽으로 끌거나</b> 방향 버튼 · <b>WASD·방향키</b> — 검기 <b>3발</b>을 막으면 수료'; }
+    var tl = $('lsTimer');
+    if(tl){ tl.textContent = '막기 0 / 3'; tl.classList.remove('low'); }
+    var bf = $('lsBarFill'); if(bf) bf.style.width = '0%';
+    var st = $('lsStage'); if(st) st.textContent = '연습 · 검기 막기';
+    lsTutHUD();
+    LS.lastTs = 0;
+    LS.raf = requestAnimationFrame(lsFrame);
+  }
+  function lsTutTick(dt){
+    if(!LS || !LS.tut || LS.tut.done) return;
+    if(LS.waves.length) return;
+    LS.tut.cd = (LS.tut.cd || 0) - dt;
+    if(LS.tut.cd > 0) return;
+    var a = LS.tut.angs[LS.tut.tries % LS.tut.angs.length];
+    LS.tut.tries++;
+    lsAddWave({ b:a, travel:2.05 });
+    LS.castT = 0.55; LS.castT0 = 0.55;
+    LS.tut.cd = 0.85;
+  }
+  function lsTutHUD(){
+    if(!LS || !LS.tut) return;
+    var key = LS.tut.got + '/' + LS.tut.need + '/' + LS.hearts + '/' + LS.combo;
+    if(LS.tut.hudKey === key) return;
+    LS.tut.hudKey = key;
+    var tl = $('lsTimer');
+    if(tl){ tl.textContent = '막기 ' + LS.tut.got + ' / ' + LS.tut.need; tl.classList.remove('low'); }
+    var bf = $('lsBarFill');
+    if(bf) bf.style.width = Math.round(LS.tut.got / LS.tut.need * 100) + '%';
+    var st = $('lsStage'); if(st) st.textContent = '연습 · 검기 막기';
+    var hh = '';
+    for(var i=0;i<LS.maxHearts;i++) hh += '<i class="' + (i<LS.hearts?'on':'') + '">♥</i>';
+    if(hh !== LS.heartsKey){
+      LS.heartsKey = hh;
+      var he = $('lsHearts');
+      if(he){ he.innerHTML = hh; he.setAttribute('aria-label', '킹의 체력 ' + LS.hearts + '/' + LS.maxHearts); }
+    }
+    var ck = LS.combo >= 2 ? ('콤보 ' + LS.combo) : '';
+    if(ck !== LS.comboKey){
+      LS.comboKey = ck;
+      var ce = $('lsCombo');
+      if(ce){ ce.textContent = ck; ce.classList.toggle('show', !!ck); }
+    }
+  }
+  function lsTutParried(){
+    if(!LS || !LS.tut) return;
+    LS.tut.got++;
+    lsTutHUD();
+    if(LS.tut.got >= LS.tut.need && !LS.tut.done) lsTutFinishPanel();
+  }
+  function lsTutFinishPanel(){
+    LS.tut.done = true;
+    LS.mode = 'done';
+    LS.waves.length = 0; LS.queue.length = 0;
+    var el = $('lsEnd');
+    if(el){
+      el.className = 'ls-end show win';
+      el.innerHTML = '<div class="ls-card">'
+        + '<div class="em">🌑</div>'
+        + '<h2>검기 막기 성공</h2>'
+        + '<p>세 발 모두 베어냈습니다. 킹 혼자 남아도, 검을 들고 있으면 버틸 수 있습니다.</p>'
+        + '<div class="ls-stat">'
+        + '<div><b>' + LS.tut.got + '</b><span>패링</span></div>'
+        + '<div><b>' + (LS.bestCombo || 1) + '</b><span>최고 콤보</span></div>'
+        + '<div><b>' + LS.tut.tries + '</b><span>날아온 검기</span></div>'
+        + '</div>'
+        + '<div class="ls-btns"><button class="btn primary" type="button" data-ls="tutdone">튜토리얼 마치기</button></div>'
+        + '</div>';
+    }
+    sndWin();
+    pushLog('🌑 연습 — 검기 ' + LS.tut.got + '발을 막았습니다.', 'good');
+  }
+  function lsTutEnd(){
+    if(LS) lsClose();
+    try{ localStorage.setItem('bossRaidTutDone','1'); }catch(e){}
+    tutBadgeSync();
+    if(TUT) tutGoto(TUT_STEPS.length - 1);
+  }
+
   /* ============ wiring ============ */
   cellsEl.addEventListener('click', function(e){
     var cell = e.target.closest ? e.target.closest('[data-sq]') : null;
@@ -4376,6 +5073,7 @@
   });
 
   $('newBtn').addEventListener('click', function(){
+    if(TUT){ tutGoto(TUT.step); return; }
     if(!S.over && S.turn>1 && !confirm('진행 중인 전투를 새로 시작할까요?')) return;
     newGame(S.kind);
   });
@@ -4399,6 +5097,9 @@
   $('tabFenrir').addEventListener('click', function(){ switchKind('fenrir'); });
   $('tabJorm').addEventListener('click', function(){ switchKind('jorm'); });
   $('tabPawn').addEventListener('click', function(){ switchKind('pawn'); });
+  $('tabTut').addEventListener('click', tutOpen);
+  $('tutPanel').addEventListener('click', onTutPanelClick);
+  window.addEventListener('resize', tabsOverflow);
 
   /* ============ boot ============ */
   lsInitOnce();
@@ -4407,6 +5108,8 @@
     for(var i=0;i<nodes.length;i++){ nodes[i].innerHTML = pieceSvg(nodes[i].getAttribute('data-pc'), true); }
   })();
   newGame(savedKind() || 'fenrir');
+  tutBadgeSync();
+  tabsOverflow();
   window.addEventListener('resize', function(){ /* layout is CSS-driven */ });
 })();
 </script>
