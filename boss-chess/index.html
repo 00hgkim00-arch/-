@@ -998,7 +998,7 @@
       <table class="tbl">
         <tr><th>유닛</th><th>HP</th><th>규칙</th></tr>
         <tr><td>엘드요툰 병사<br><span style="font-size:10px;color:#93a6b8">앞줄 7행 · 8기</span></td><td><b>2</b></td><td><b>체스 폰과 똑같은 규칙</b> — 앞으로 1칸(첫 이동 2칸 선택 가능), 대각선 앞의 아군을 포획. 보드 끝에 닿으면 방향을 돌려 다시 내려옵니다.</td></tr>
-        <tr><td>엘드요툰 정예<br><span style="font-size:10px;color:#93a6b8">뒷줄 8행 · 8기</span></td><td><b>5</b></td><td><b>8방향 2칸 이동</b>. <b>이동할 때마다 떠나온 칸에 「속박 장판」</b>을 남깁니다(3턴). 닿는 칸의 아군 기물을 포획합니다.</td></tr>
+        <tr><td>엘드요툰 정예<br><span style="font-size:10px;color:#93a6b8">뒷줄 8행 · 8기</span></td><td><b>5</b></td><td><b>8방향 2칸 이동</b>(같은 군단 병사는 거인 걸음으로 넘어간다). <b>이동할 때마다 떠나온 칸에 「속박 장판」</b>을 남깁니다(3턴). 닿는 칸의 아군 기물을 포획합니다.</td></tr>
       </table>
       <p>상단 HUD에 <b>남은 적 수(예: 16 / 16)</b>와 <b>총 남은 HP</b>가 함께 표시됩니다. 병사·정예 모두 <b>토큰마다 남은 HP 점</b>이 붙어 있습니다.</p>
 
@@ -2317,12 +2317,24 @@
     if(!bm) return 0;
     return bm.cells.filter(function(t){ return !!pieceAt(t); }).length;
   }
+  /* 빔 계획 — 예고한 순간의 방향을 고정한다 (플레이어가 움직여도 예고가 거짓말이 되지 않게) */
+  function lokiBeamPlan(){
+    var b=S.boss, out=[{ main:true, id:'main', r:b.r, c:b.c }];
+    lokiClones().forEach(function(cl){ out.push({ main:false, id:cl.id, r:cl.r, c:cl.c }); });
+    out.forEach(function(tk){
+      var bm=lokiBeamFor(tk.r, tk.c);
+      tk.dr = bm ? bm.dr : 0;
+      tk.dc = bm ? bm.dc : 0;
+      tk.cells = bm ? bm.cells.slice() : [];
+    });
+    return out;
+  }
   /* 매 보스 턴: 분신술 → 빔 → 위치 바꾸기 → 추격 (각 쿨 3턴) */
   function chooseLokiPlan(){
     var b=S.boss;
     /* 쿨다운은 플레이어 턴 시작에 감소하므로, 다음 보스 턴 기준으로 1을 미리 빼고 본다 */
     if(b.cloneCd<=1) return { kind:'summon' };
-    if(b.beamCd<=1 && lokiBeamHits(b.r,b.c)>0) return { kind:'beam' };
+    if(b.beamCd<=1 && lokiBeamHits(b.r,b.c)>0) return { kind:'beam', beams:lokiBeamPlan() };
     if(b.swapCd<=1 && lokiClones().length>0) return { kind:'swap' };
     var best=null, base=minDistToPieces(b.r,b.c);
     DIR8.forEach(function(d){
@@ -2350,6 +2362,12 @@
     if(!plan) return [];
     var b=S.boss, out=[];
     if(plan.kind==='beam'){
+      if(plan.beams){
+        plan.beams.forEach(function(bm){
+          if(bm.cells) bm.cells.forEach(function(t){ if(out.indexOf(t)<0) out.push(t); });
+        });
+        return out;
+      }
       var toks=[{r:b.r,c:b.c}].concat(lokiClones().map(function(cl){ return {r:cl.r,c:cl.c}; }));
       toks.forEach(function(tk){
         var bm=lokiBeamFor(tk.r,tk.c);
@@ -2393,27 +2411,29 @@
       var cls = lokiClones();
       if(!cls.length){ b.swapCd = 1; render(); return; }
       var cl = cls[Math.floor(Math.random()*cls.length)];
-      var pr=b.r, pc=b.c;
+      var pr=b.r, pc=b.c, cr=cl.r, cc=cl.c;
       b.r=cl.r; b.c=cl.c; cl.r=pr; cl.c=pc;
       b.swapCd = LOKI.SKILL_CD;
       b.swapUsed = (b.swapUsed||0)+1;
       beep(300,0.09,'sine',0.04); setTimeout(function(){ beep(520,0.1,'sine',0.04); }, 80);
       fxBanner('🔄 위치 바꾸기!', '분신과 자리를 맞바꿨습니다', 'loki');
       toast('위치가 바뀌었다 — 어느 쪽이 본체인지 알 수 없다', false);
-      pushLog('🔄 로키가 분신과 위치를 맞바꿨습니다 ('+sqName(sq(pr,pc))+' ⇄ '+sqName(sq(cl.r,cl.c))+').', 'boss');
+      pushLog('🔄 로키가 분신과 위치를 맞바꿨습니다 ('+sqName(sq(pr,pc))+' ⇄ '+sqName(sq(cr,cc))+').', 'boss');
       render();
       return;
     }
     if(plan.kind==='beam'){
-      var toks = [{ r:b.r, c:b.c, main:true }].concat(lokiClones().map(function(x){ return { r:x.r, c:x.c, main:false }; }));
-      var killed=[], kingHit=false, fired=0, real=null;
-      toks.forEach(function(tk){
-        var bm=lokiBeamFor(tk.r, tk.c);
-        if(!bm) return;
+      var beams = plan.beams || lokiBeamPlan();
+      var killed=[], kingHit=false, fired=0;
+      beams.forEach(function(bm){
+        if(!bm.cells || !bm.cells.length) return;
+        if(!bm.main){
+          var still = lokiClones().some(function(cl){ return cl.id===bm.id; });
+          if(!still) return;
+        }
         fired++;
         bm.cells.forEach(function(t,i){ setTimeout(function(){ fxPulse(t); }, i*40); });
-        if(tk.main){
-          real = bm;
+        if(bm.main){
           bm.cells.forEach(function(t){
             var p=pieceAt(t);
             if(!p) return;
@@ -2477,7 +2497,8 @@
     S.binds.push({ sq:t, life:ELD.BIND_TURNS });
     fxPulse(t); beep(140,0.1,'square',0.05);
   }
-  /* 정예: 8방향 2칸 — 잡을 수 있으면 포획, 아니면 가장 가까운 아군 쪽으로 */
+  /* 정예: 8방향 2칸 — 잡을 수 있으면 포획, 아니면 가장 가까운 아군 쪽으로.
+     같은 군단(병사)은 거인 걸음으로 넘어간다 (아군 뒤줄에 서 있어도 진격한다). */
   function eldEliteAction(u){
     var best=null, base=nearestPieceDist(u.r,u.c);
     for(var i=0;i<DIR8.length;i++){
@@ -2493,7 +2514,10 @@
           if(!best || sc>best.sc) best={ kind:'cap', r:rr, c:cc, sc:sc };
           break;                        /* 기물을 지나칠 수는 없다 */
         }
-        if(unitAt(t)) break;
+        if(unitAt(t)){
+          if(step===1) continue;        /* 아군 병사는 걸어 넘는다 */
+          break;
+        }
         var sc2=(base - nearestPieceDist(rr,cc))*4 - step*0.5;
         if(!best || sc2>best.sc) best={ kind:'move', r:rr, c:cc, sc:sc2 };
       }
@@ -3882,11 +3906,12 @@
   function damageUnit(u, n, src){
     if(!u || !u.alive || S.over) return 0;
     n = Math.max(0, n|0);
-    u.hp = Math.max(0, u.hp - n);
-    S.boss.hp = Math.max(0, S.boss.hp - n);
-    S.stats.dmg += n;
+    var applied = Math.min(n, u.hp);       /* 총 남은 HP는 실제로 깎인 만큼만 */
+    u.hp = Math.max(0, u.hp - applied);
+    S.boss.hp = Math.max(0, S.boss.hp - applied);
+    S.stats.dmg += applied;
     var t = sq(u.r, u.c);
-    fxText(t, '-'+n, n>=5 ? '' : 'small');
+    fxText(t, '-'+applied, applied>=5 ? '' : 'small');
     unitHit(u);
     beep(300,0.09,'square',0.05);
     if(u.hp<=0){
@@ -3905,7 +3930,7 @@
       pushLog('🔥 엘드요툰 '+eldName(u)+' 타격 — HP '+u.hp+'/'+u.max+' ('+src+')', '');
     }
     render();
-    return n;
+    return applied;
   }
 
   /* ============ king ============ */
@@ -6900,7 +6925,7 @@
     get S(){ return S; },
     newGame: newGame, endTurn: endTurn, render: render, bossTurn: bossTurn,
     damageUnit: damageUnit, damageBoss: damageBoss, unitAt: unitAt, bindAt: bindAt,
-    lokiTokenAt: lokiTokenAt, chooseBossPlan: chooseBossPlan, moveCell: onCellClick
+    lokiTokenAt: lokiTokenAt, chooseBossPlan: chooseBossPlan, moveCell: onCellClick, tutGoto: tutGoto
   };
   lsInitOnce();
   (function fillCodex(){
