@@ -119,6 +119,13 @@
   .pc svg{width:100%;height:100%;display:block;overflow:visible}
   .pc.king{filter:drop-shadow(0 0 7px rgba(251,191,36,.6)) drop-shadow(0 3px 3px rgba(0,0,0,.55))}
   .pc.decoy{filter:drop-shadow(0 0 8px rgba(251,191,36,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+  /* 기물 전용 레이어 — 기물은 셀을 떠나 transform으로 활주한다 */
+  .pieceLayer{position:absolute;inset:0;z-index:3;pointer-events:none}
+  .pw{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:grid;place-items:center;
+      transform:translate3d(0,0,0);
+      transition:transform .26s cubic-bezier(.22,.68,.24,1);
+      will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .pw.gone{opacity:0;transition:opacity .2s ease-out}
   .dcmark{position:absolute;z-index:6;right:1px;top:0;font-size:min(2.6vw,12px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
   .dot{position:absolute;z-index:5;width:26%;height:26%;border-radius:50%;background:radial-gradient(circle,rgba(127,216,255,.95),rgba(56,182,247,.35));box-shadow:0 0 12px rgba(56,182,247,.8);pointer-events:none;animation:dotIn .18s ease-out}
   @keyframes dotIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -452,6 +459,7 @@
     <div class="boardwrap">
       <div class="board" id="board" tabindex="0" role="application" aria-label="8x8 체스판. 방향키로 이동, Enter로 선택.">
         <div class="cells" id="cells"></div>
+        <div class="pieceLayer" id="pieceLayer"></div>
         <div class="snakeEl hide" id="snakeEl"></div>
         <div class="mobs" id="mobs"></div>
         <div class="bossEl" id="bossEl"></div>
@@ -752,7 +760,7 @@
 
   var S = null, pendingTurn = null;
   var $ = function(id){ return document.getElementById(id); };
-  var boardEl = $('board'), cellsEl = $('cells'), bossEl = $('bossEl'), mobsEl = $('mobs'), fxEl = $('fx'), snakeEl = $('snakeEl');
+  var boardEl = $('board'), cellsEl = $('cells'), bossEl = $('bossEl'), mobsEl = $('mobs'), fxEl = $('fx'), snakeEl = $('snakeEl'), pieceLayer = $('pieceLayer');
   var logEl = $('log'), toastEl = $('toast'), hintEl = $('hint');
   var selcardEl = $('selcard'), abtnEl = $('abtn');
 
@@ -765,7 +773,7 @@
   function cellCenter(s){ return { x:(colOf(s)+0.5)/N*100, y:(rowOf(s)+0.5)/N*100 }; }
 
   /* ============ state ============ */
-  var pidSeq = 0, mobNodes = {};
+  var pidSeq = 0, mobNodes = {}, pieceNodes = {};
 
   function savedKind(){
     try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn') ? v : null; }catch(e){ return null; }
@@ -801,6 +809,8 @@
     pidSeq = 0;
     mobNodes = {};
     mobsEl.innerHTML = '';
+    pieceNodes = {};
+    pieceLayer.innerHTML = '';
     var back = ['r','n','b','q','k','b','n','r'];
     for(var c=0;c<8;c++) addPiece(back[c], 7*8+c);
     for(var c2=0;c2<8;c2++) addPiece('p', 6*8+c2);
@@ -816,6 +826,7 @@
     bossEl.classList.remove('dead','hit','evolve','transforming','purified');
     $('bosspanel').classList.remove('purified');
     bossEl.dataset.built = '';
+    bossEl.dataset.bsq = '';
     bossEl.classList.toggle('single', k==='pawn');
     bossEl.style.display = (k==='jorm') ? 'none' : '';
     bossEl.dataset.phase = '1';
@@ -1862,11 +1873,68 @@
   /* ============ render ============ */
   function render(){
     renderCells();
+    renderPieces();
     renderBoss();
     renderSnake();
     renderMobs();
     renderSide();
     renderAbility();
+  }
+
+  /* 기물 레이어 — 각 기물은 자기 노드를 계속 들고 있다가 transform만 갱신한다.
+     노드가 살아 있으므로 CSS 트랜지션이 '지금 보이는 위치'에서 새 칸까지 이어진다. */
+  function renderPieces(){
+    S.pieces.forEach(function(p){
+      var el = pieceNodes[p.id];
+      if(!p.alive){
+        if(el) killPieceNode(p.id, el);
+        return;
+      }
+      var tr = 'translate3d(' + (colOf(p.sq)*100) + '%,' + (rowOf(p.sq)*100) + '%,0)';
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'pw';
+        el.dataset.pid = p.id;
+        el.innerHTML = '<span class="pc' + (p.type==='k' ? ' king' : '') + '">' + pieceSvg(p.type) + '</span>';
+        el.style.transition = 'none';        /* 새로 생긴 기물은 활주 없이 제자리에 */
+        el.style.transform = tr;
+        pieceLayer.appendChild(el);
+        el.getBoundingClientRect();          /* 스타일 확정 후 */
+        el.style.transition = '';            /* 트랜지션 복원 */
+        pieceNodes[p.id] = el;
+      } else {
+        /* 멀리 뛸수록 조금 더 길게 미끄러진다(한 칸 260ms ~ 최대 430ms) */
+        var dist = 1;
+        if(el.dataset.sq !== undefined && el.dataset.sq !== ''){
+          dist = Math.max(Math.abs(rowOf(+el.dataset.sq)-rowOf(p.sq)), Math.abs(colOf(+el.dataset.sq)-colOf(p.sq)));
+        }
+        el.style.transitionDuration = (dist>1 ? Math.min(260 + (dist-1)*38, 430) : 260) + 'ms';
+        el.style.transform = tr;
+      }
+      el.dataset.sq = p.sq;
+      var pcEl = el.firstChild;
+      if(pcEl) pcEl.classList.toggle('decoy', S.decoyPid===p.id);
+    });
+  }
+
+  function killPieceNode(id, el){
+    delete pieceNodes[id];
+    el.classList.add('gone');
+    setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 240);
+  }
+
+  /* 보스 토큰도 이동 거리에 맞춰 활주 시간을 늘린다 */
+  function placeBoss(br, bc){
+    var prev = bossEl.dataset.bsq, dist = 1;
+    if(prev !== undefined && prev !== ''){
+      dist = Math.max(Math.abs(rowOf(+prev)-br), Math.abs(colOf(+prev)-bc));
+    }
+    bossEl.style.left = (bc/N*100)+'%';
+    bossEl.style.top  = (br/N*100)+'%';
+    if(!S.over){
+      bossEl.style.transitionDuration = (dist>1 ? Math.min(340 + (dist-1)*45, 560) : 340) + 'ms';
+    }
+    bossEl.dataset.bsq = br*8+bc;
   }
 
   function renderCells(){
@@ -1919,7 +1987,6 @@
         var pp = pieceAt(s), inner='';
         if(pp){
           var isDec = dPiece && dPiece.id===pp.id;
-          inner += '<span class="pc '+((pp.type==='k')?'king':'')+(isDec?' decoy':'')+'">'+pieceSvg(pp.type)+'</span>';
           if(isDec) inner += '<span class="dcmark">🌾</span>';
         }
         if(isWall(s)) inner += '<span class="wall">'+WALLSVG+'</span>';
@@ -1953,8 +2020,7 @@
   function renderBoss(){
     var b=S.boss;
     if(isPawn()){
-      bossEl.style.left = (b.c/N*100)+'%';
-      bossEl.style.top  = (b.r/N*100)+'%';
+      placeBoss(b.r, b.c);
       var purified = !!b.purified, tr = !purified && !!b.transforming;
       bossEl.classList.toggle('transforming', tr);
       bossEl.classList.toggle('purified', purified);
@@ -2046,8 +2112,7 @@
         + '<span class="sub" style="color:#93a6b8">삼키면 길이+1 · 체력+10</span>';
       return;
     }
-    bossEl.style.left = (b.c/N*100)+'%';
-    bossEl.style.top  = (b.r/N*100)+'%';
+    placeBoss(b.r, b.c);
     var pct = Math.max(0, b.hp)/b.max*100;
     $('hpfill').style.width = pct+'%';
     $('hpnow').textContent = b.hp;
@@ -2099,6 +2164,7 @@
       if(!el) return;
       el.style.left = (g.c/N*100)+'%';
       el.style.top = (g.r/N*100)+'%';
+      el.style.transitionDelay = (Math.min(i,7)*0.02)+'s';   /* 머리부터 꼬리까지 차례로 따라온다 */
       el.dataset.sq = sq(g.r,g.c);
       el.dataset.part = i===0 ? 'head' : (i===segs.length-1 ? 'tail' : 'body');
       el.style.zIndex = i===0 ? 9 : 7;
