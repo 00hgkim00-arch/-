@@ -3675,13 +3675,13 @@
       var rx = LS.cx + Math.cos(rf.b)*(LS.R + S*0.045);
       var ry = LS.cy + Math.sin(rf.b)*(LS.R + S*0.045);
       c.save();
-      c.globalAlpha = Math.max(0, 1 - k)*0.95;
+      c.globalAlpha = Math.max(0, 1 - k)*0.8;
       c.translate(rx, ry);
       c.rotate(rf.b);
-      c.strokeStyle = '#e9d5ff';
-      c.lineWidth = 2.4*(1-k) + 0.7;
+      c.strokeStyle = '#d8b4fe';
+      c.lineWidth = 1.8*(1-k) + 0.6;
       c.beginPath();
-      c.ellipse(0, 0, S*0.028*(0.55 + k*0.9), S*0.080*(0.55 + k*0.65), 0, 0, 6.2832);
+      c.ellipse(0, 0, S*0.026*(0.55 + k*0.85), S*0.070*(0.55 + k*0.6), 0, 0, 6.2832);
       c.stroke();
       c.restore();
     }
