@@ -2887,8 +2887,8 @@
       + '<filter id="edGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
       + '</defs>'
       + '<ellipse cx="50" cy="92" rx="17" ry="3" fill="#000" opacity=".45"/>'
-      /* 불꽃 머리 */
-      + '<path d="M50 6 C56 18 63 20 60 32 C54 25 52 24 50 20 C48 26 44 30 40 33 C38 22 44 18 50 6 Z" fill="url(#edFlame)" filter="url(#edGlow)"/>'
+      /* 불꽃 머리 — 병사는 낮은 불꽃 */
+      + '<path d="M50 12 C55 20 60 22 58 31 C54 26 52 25 50 21 C48 26 45 28 42 31 C40 22 45 20 50 12 Z" fill="url(#edFlame)" filter="url(#edGlow)"/>'
       /* 몸통 */
       + '<path d="M34 40 C34 34 42 31 50 31 C58 31 66 34 66 40 L68 74 L32 74 Z" fill="url(#edSkin)" stroke="#120303" stroke-width="1.8" stroke-linejoin="round"/>'
       /* 용암 균열 */
@@ -2898,9 +2898,12 @@
       + '<ellipse cx="45.4" cy="28" rx="2.4" ry="2.1" fill="url(#edEye)" filter="url(#edGlow)"/>'
       + '<ellipse cx="54.6" cy="28" rx="2.4" ry="2.1" fill="url(#edEye)" filter="url(#edGlow)"/>'
       + '<path d="M42 33 C46 36 54 36 58 33" stroke="#1a0404" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
-      /* 팔 · 불타는 창 */
+      /* 팔 · 불타는 창 · 나무 방패 (병사 표식) */
       + '<path d="M34 42 L26 62 L30 66 L38 50 Z" fill="url(#edSkin)" stroke="#120303" stroke-width="1.4"/>'
       + '<path d="M66 42 L74 58 L70 62 L62 48 Z" fill="url(#edSkin)" stroke="#120303" stroke-width="1.4"/>'
+      + '<circle cx="23.5" cy="60" r="8.6" fill="#4a2410" stroke="#120303" stroke-width="1.6"/>'
+      + '<circle cx="23.5" cy="60" r="6.2" fill="none" stroke="#a16207" stroke-width="1.1"/>
+      + '<circle cx="23.5" cy="60" r="2.6" fill="#f97316" opacity=".75"/>'
       + '<path d="M72 88 L70 26" stroke="#4a2c08" stroke-width="2.6" stroke-linecap="round"/>'
       + '<path d="M70 30 C64 22 68 14 70 10 C72 16 76 22 70 30 Z" fill="url(#edFlame)" filter="url(#edGlow)"/>'
       /* 다리 */
@@ -2916,6 +2919,9 @@
       + '<filter id="elGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
       + '</defs>'
       + '<ellipse cx="50" cy="94" rx="19" ry="3.2" fill="#000" opacity=".5"/>'
+      /* 정예 고유: 불타는 오라 · 뾰족 어깨 · 금장 */
+      + '<circle cx="50" cy="54" r="35" fill="none" stroke="#f97316" stroke-width="1.6" stroke-dasharray="4 7" opacity=".3"/>'
+      + '<path d="M27 44 L20 34 L30 36 Z M73 44 L80 34 L70 36 Z" fill="url(#elArmor)" stroke="#140304" stroke-width="1.3" stroke-linejoin="round"/>'
       /* 거대한 불꽃 왕관 */
       + '<path d="M50 2 C57 14 66 16 62 30 C56 22 53 21 50 16 C47 23 42 26 38 30 C34 16 43 14 50 2 Z" fill="url(#elFlame)" filter="url(#elGlow)"/>'
       + '<path d="M30 26 C34 18 38 16 40 10 C42 18 40 24 36 30 Z" fill="url(#elFlame)" opacity=".8"/>'
@@ -2926,6 +2932,7 @@
       + '<path d="M33 44 C33 42 40 40 50 40 C60 40 67 42 67 44 L70 78 L30 78 Z" fill="url(#elArmor)" stroke="#140304" stroke-width="1.8" stroke-linejoin="round"/>'
       + '<path d="M50 44 L50 78" stroke="#f97316" stroke-width="1.1" opacity=".5"/>'
       + '<path d="M41 52 l5 7 -4 6 M59 50 l-4 8 3 6" stroke="#fbbf24" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>'
+      + '<path d="M50 56 L54.4 61.4 L50 66.8 L45.6 61.4 Z" fill="#fbbf24" stroke="#7c2d12" stroke-width="1" stroke-linejoin="round"/>'
       /* 불타는 뿔 투구 */
       + '<path d="M38 32 C38 22 43 16 50 16 C57 16 62 22 62 32 Z" fill="#2a0709" stroke="#140304" stroke-width="1.7" stroke-linejoin="round"/>'
       + '<path d="M39 28 C34 22 30 16 31 9 C36 14 40 19 42 25 Z" fill="url(#elArmor)" stroke="#140304" stroke-width="1.5" stroke-linejoin="round"/>'
@@ -6922,13 +6929,6 @@
   window.addEventListener('resize', tabsOverflow);
 
   /* ============ boot ============ */
-  /* TEMP QA HOOK — 390px 실브라우저 검증용 (검증 후 제거) */
-  window.__raid = {
-    get S(){ return S; },
-    newGame: newGame, endTurn: endTurn, render: render, bossTurn: bossTurn,
-    damageUnit: damageUnit, damageBoss: damageBoss, unitAt: unitAt, bindAt: bindAt,
-    lokiTokenAt: lokiTokenAt, chooseBossPlan: chooseBossPlan, moveCell: onCellClick, tutGoto: tutGoto
-  };
   lsInitOnce();
   (function fillCodex(){
     var nodes = document.querySelectorAll('.codex-list .cx[data-pc]');
