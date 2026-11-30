@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c14">
-<title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드 · 폰(?))</title>
-<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20), 뱀 요르문간드(6칸, HP 40), 그리고 평범한 폰에서 할로우 퀸까지 3페이즈로 변신하는 '폰(?)'에 도전하는 보스 레이드. 6종 초능력과 예고 타일을 읽고 맞서세요.">
-<meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드 · 폰(?)">
-<meta property="og:description" content="펜리르·요르문간드, 그리고 3페이즈 변신 보스 '폰(?)'에 맞서는 초능력 체스 보스 레이드.">
+<title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드 · 폰(?) · 가름)</title>
+<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20), 뱀 요르문간드(6칸, HP 40), 평범한 폰에서 할로우 퀸까지 3페이즈로 변신하는 '폰(?)', 그리고 헬헤임의 지옥견 가름(2×2, HP 20 · 지옥불 장판)에 도전하는 보스 레이드. 6종 초능력과 예고 타일을 읽고 맞서세요.">
+<meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드 · 폰(?) · 가름">
+<meta property="og:description" content="펜리르·요르문간드·폰(?), 그리고 5턴마다 지옥불 장판을 남기는 지옥견 가름에 맞서는 초능력 체스 보스 레이드.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070c14'/%3E%3Cpath d='M14 22l8 6 10-10 10 10 8-6-5 24H19z' fill='%23222e3e' stroke='%23ef4444' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='40' r='3' fill='%23fca5a5'/%3E%3Ccircle cx='39' cy='40' r='3' fill='%23fca5a5'/%3E%3C/svg%3E">
 <style>
@@ -80,6 +80,15 @@
   body.pawnx .hpnum{color:#f1ddff}
   body.pawnx .bnext .tag{border-color:rgba(168,85,247,.38);background:rgba(168,85,247,.14);color:#f0dcff}
   body.pawnx .bnext .tiles{color:#d8b4fe}
+  /* garm — 헬헤임 지옥견 테마 (잿빛 + 지옥불 주황) */
+  body.garmx .bosspanel{border-color:rgba(249,115,22,.36);background:linear-gradient(150deg,rgba(48,19,10,.9),rgba(10,8,12,.95));box-shadow:0 22px 44px -36px rgba(249,115,22,.95)}
+  body.garmx .bosspanel::after{background:radial-gradient(circle,rgba(249,115,22,.3),transparent 70%)}
+  body.garmx .hpbar{border-color:rgba(249,115,22,.32)}
+  body.garmx .hpbar i{background:linear-gradient(90deg,#7c2d12,#f97316 55%,#fde68a);box-shadow:0 0 14px -2px rgba(249,115,22,.95)}
+  body.garmx .bphase{border-color:rgba(249,115,22,.46);background:rgba(249,115,22,.15);color:#ffe2c4}
+  body.garmx .hpnum{color:#ffe6cc}
+  body.garmx .bnext .tag{border-color:rgba(249,115,22,.4);background:rgba(249,115,22,.14);color:#ffe4c7}
+  body.garmx .bnext .tiles{color:#fdba74}
   .brow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bname{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
   .bname em{font-style:normal;font-size:9.5px;letter-spacing:.14em;color:#f0a3a3;font-weight:700}
@@ -153,6 +162,16 @@
   .warn.shockw{background:radial-gradient(circle,rgba(245,243,255,.46),rgba(147,51,234,.44) 62%,rgba(76,29,149,.34));border:1px solid rgba(245,243,255,.85);box-shadow:inset 0 0 12px rgba(233,213,255,.55);color:#f6ecff;animation:warnPulse 1.05s ease-in-out infinite}
   .warn.slash{background:repeating-linear-gradient(-45deg,rgba(244,114,182,.42) 0 5px,rgba(88,28,135,.16) 5px 10px);border-color:rgba(244,114,182,.75);color:#ffe6f5}
   .warn.land{background:radial-gradient(circle,rgba(233,213,255,.5),rgba(126,34,206,.3) 68%,transparent);border:2px solid rgba(245,243,255,.92);box-shadow:inset 0 0 14px rgba(233,213,255,.55);animation:warnPulse 1.1s ease-in-out infinite;color:#fff}
+  .warn.charge{background:repeating-linear-gradient(45deg,rgba(249,115,22,.42) 0 6px,rgba(127,29,29,.2) 6px 12px);border-color:rgba(251,146,60,.85);box-shadow:inset 0 0 14px rgba(249,115,22,.45);color:#ffe9d0;animation:warnPulse 1.05s ease-in-out infinite}
+
+  /* 🔥 지옥불 장판 — 가름이 남긴 통행 불가 칸 (2턴) */
+  .ember{position:absolute;z-index:4;inset:0;pointer-events:none;border:1px solid rgba(249,115,22,.55);background:radial-gradient(ellipse at 50% 76%,rgba(253,224,71,.34),rgba(249,115,22,.34) 42%,rgba(120,53,15,.3) 72%,rgba(24,8,8,.34));box-shadow:inset 0 0 16px rgba(249,115,22,.45);animation:emberFlick 1.6s ease-in-out infinite}
+  .ember::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(251,146,60,.14) 0 2px,transparent 2px 6px)}
+  .ember .flame{position:absolute;left:50%;bottom:6%;width:54%;height:64%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 86%,#fffbe6 0%,#fde68a 26%,#f97316 58%,rgba(185,28,28,0) 78%);border-radius:50% 50% 46% 46%/64% 64% 36% 36%;filter:drop-shadow(0 0 8px rgba(249,115,22,.9));animation:flameLick 1.05s ease-in-out infinite alternate}
+  @keyframes flameLick{0%{transform:translateX(-50%) scale(.9,1) skewX(-5deg);opacity:.82}100%{transform:translateX(-50%) scale(1.05,1.16) skewX(5deg);opacity:1}}
+  @keyframes emberFlick{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.18)}}
+  .ember b{position:absolute;right:1px;top:1px;font-size:min(2.1vw,8.5px);line-height:1.3;font-weight:900;letter-spacing:-.02em;color:#fff4dc;background:rgba(58,12,6,.84);border:1px solid rgba(253,186,116,.72);border-radius:999px;padding:0 3px;text-shadow:0 1px 2px #000}
+  .flare.fire{background:radial-gradient(circle at 50% 50%,rgba(253,186,116,.62),rgba(194,65,12,.3) 45%,transparent 72%)}
 
   /* jormungandr snake */
   .snakeEl{position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity .6s ease}
@@ -194,6 +213,7 @@
   .btab.active{background:linear-gradient(150deg,rgba(169,234,255,.95),rgba(56,182,247,.9));color:#04202e;box-shadow:0 8px 18px -12px rgba(56,182,247,.9)}
   .btab.jorm.active{background:linear-gradient(150deg,#a7f3d0,#22c55e);color:#032414;box-shadow:0 8px 18px -12px rgba(34,197,94,.9)}
   .btab.pwn.active{background:linear-gradient(150deg,#f3e8ff,#a855f7);color:#1b0733;box-shadow:0 8px 18px -12px rgba(168,85,247,.95)}
+  .btab.grm.active{background:linear-gradient(150deg,#fde68a,#ea580c);color:#26100a;box-shadow:0 8px 18px -12px rgba(249,115,22,.95)}
   @media (max-width:400px){ .btab{font-size:10px;padding:5px 6px;gap:3px;min-width:74px} }
   @media (max-width:360px){ .btab{font-size:9.5px;letter-spacing:-.02em;min-width:68px} }
 
@@ -271,6 +291,13 @@
   .bossEl .breathe{animation:bossBreathe 4s ease-in-out infinite;transform-origin:50% 88%}
   @keyframes bossBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.022)}}
   .bossEl.hit .fenrir{animation:bossHit .42s ease-out}
+  .bossEl .garm{width:100%;height:100%;display:block;overflow:visible;transform:scale(1.03);transform-origin:50% 56%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 12px rgba(239,68,68,.32))}
+  .bossEl.hit .garm{animation:bossHit .42s ease-out}
+  .bossEl .garm .geye{animation:garmEye 2.4s ease-in-out infinite}
+  @keyframes garmEye{0%,100%{opacity:.82}50%{opacity:1}}
+  @keyframes garmCharge{0%,100%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 10px rgba(249,115,22,.45)) brightness(1)}50%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 24px rgba(249,115,22,.95)) brightness(1.2) saturate(1.15)}}
+  .bossEl.charging .garm{animation:garmCharge 1.15s ease-in-out infinite}
+  .bossEl.charging::after{content:"🔥 2칸 돌진 · 남는 칸에 장판";position:absolute;left:50%;top:100%;transform:translate(-50%,0);white-space:nowrap;font-size:min(2.4vw,9.5px);font-weight:900;letter-spacing:-.01em;color:#ffe4c7;background:rgba(46,16,8,.92);border:1px solid rgba(249,115,22,.7);border-radius:999px;padding:1px 6px;pointer-events:none;z-index:7}
   .bossEl.hit .pawnsv{animation:pawnHit .42s ease-out}
   @keyframes pawnHit{0%{filter:brightness(3.2) saturate(.3) drop-shadow(0 0 16px #fff)}45%{filter:brightness(1.5) saturate(.85)}100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.78))}}
   @keyframes bossHit{0%{filter:brightness(3.2) saturate(.3) drop-shadow(0 0 22px #fff)}45%{filter:brightness(1.5) saturate(.8)}100%{filter:drop-shadow(0 10px 16px rgba(0,0,0,.75))}}
@@ -313,6 +340,9 @@
   .banner span{display:block;font-size:10px;color:#f5b5b5;margin-top:3px;font-weight:800;white-space:nowrap}
   @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}18%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.98)}}
   .banner.jorm{background:linear-gradient(150deg,#06331f,#04150e);border-color:rgba(74,222,128,.75);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(34,197,94,.7)}
+  .banner.garm{background:linear-gradient(150deg,#3a1408,#150604);border-color:rgba(249,115,22,.85);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(249,115,22,.8)}
+  .banner.garm b{color:#fff1d6}
+  .banner.garm span{color:#fdba74}
   .banner.jorm b{color:#eafff2;font-size:14px}
   .banner.jorm span{color:#a7e8c2}
   .banner.pawnx{background:linear-gradient(150deg,#2c0a44,#0b0514);border-color:rgba(192,132,252,.8);box-shadow:0 24px 60px -22px #000,0 0 46px -4px rgba(168,85,247,.75)}
@@ -532,6 +562,7 @@
         <button class="btab active" type="button" role="tab" data-kind="fenrir" id="tabFenrir" aria-selected="true">🐺 펜리르</button>
         <button class="btab jorm" type="button" role="tab" data-kind="jorm" id="tabJorm" aria-selected="false">🐍 요르문간드</button>
         <button class="btab pwn" type="button" role="tab" data-kind="pawn" id="tabPawn" aria-selected="false">♟️ 폰(?)</button>
+        <button class="btab grm" type="button" role="tab" data-kind="garm" id="tabGarm" aria-selected="false">🔥 가름</button>
       </div>
       <div class="brow">
         <span class="bname" id="bname">🐺 펜리르 <em>FENRIR · 2×2</em></span>
@@ -673,6 +704,7 @@
         <li id="codexWolf"><span class="cx wf">🐺</span><b>늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
         <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · 뱀</b><em>삼키면 +1칸·+10 HP / 꼬리 절단</em></li>
         <li id="codexPawn" style="display:none"><span class="cx">♟️</span><b>폰(?) · 3페이즈</b><em>폰(1)→퀸(1)→할로우 퀸(24) · 변신 1턴 · 킹 혼자면 3분 리듬 결전</em></li>
+        <li id="codexGarm" style="display:none"><span class="cx">🔥</span><b>가름 · 지옥견</b><em>1칸 추격 · 5턴마다 2칸 돌진 + 2턴 지옥불 장판(통행 불가)</em></li>
       </ul>
       <button class="btn codex-btn" id="rulesBtn2" type="button">? 전체 규칙 보기</button>
     </div>
@@ -829,6 +861,37 @@
       </table>
       <p><b>승리 조건은 요르문간드 HP 0.</b> 삼킬 때마다 +10씩 회복하므로, 꼬리를 잘라 성장을 막고 머리를 집중 공격하세요.</p>
     </div>
+
+    <div class="sheet-body" id="rulesGarm" style="display:none">
+      <h3>🎯 목표</h3>
+      <p>하단 백 진영의 기물로 상단에서 타오르는 <b>헬헤임의 지옥견 가름(2×2칸 · HP 20)</b>을 쓰러뜨리면 승리합니다. 가름의 몸(2×2)에 내 킹이 짓밟히면 패배합니다.</p>
+
+      <h3>🐾 이동 — 아군을 쫓아 1칸씩</h3>
+      <p>가름은 <b>8방향(상하좌우·대각선)</b> 중 <b>아군을 잡을 수 있거나 더 가까워지는 쪽</b>으로 <b>1칸</b> 움직입니다. 보드 끝에 몰려도 방향을 틀어 계속 추격하고, <b>이동해 닿는 2×2칸</b>의 아군 기물을 포획합니다(킹은 짓밟히면 패배, 허수아비 대역이 1회 방어). 다음 수는 항상 <b>주황 예고 타일</b>로 1턴 전에 표시됩니다.</p>
+
+      <h3>🔥 스킬 · 지옥불 돌진 (쿨다운 5턴)</h3>
+      <div class="rule-grid">
+        <div class="rule-item" style="border-color:rgba(249,115,22,.45);background:rgba(58,20,8,.55)"><b><span class="sym">🔥</span>2칸 돌진</b><span>쿨다운이 끝나면(5턴마다) 같은 방향으로 <b>2칸</b>을 돌진해 착지한 2×2칸의 기물을 포획합니다. 도착 칸은 <b>주황 예고 타일</b>로 미리 보여 줍니다.</span></div>
+        <div class="rule-item" style="border-color:rgba(249,115,22,.45);background:rgba(58,20,8,.55)"><b><span class="sym">🕯</span>지옥불 장판</b><span>돌진하기 직전에 있던 <b>원래 2×2칸(4칸)</b>에 지옥불 장판이 섭니다. <b>2턴</b> 동안 유지되며 칸 위에 남은 턴(<b>2턴 → 1턴</b>)이 표시됩니다.</span></div>
+        <div class="rule-item"><b><span class="sym">🚫</span>통행 불가</b><span>장판 칸에는 <b>아군 기물이 올라갈 수 없습니다</b> — 이동·공격 선택이 막히고, <b>나이트 복귀</b>·<b>룩 성벽 설치</b>·킹의 대피 칸에서도 제외됩니다. 보스는 장판 위를 지나갈 수 있습니다.</span></div>
+        <div class="rule-item"><b><span class="sym">⏱</span>쿨다운 표시</b><span>HUD의 <b>🔥 지옥불 돌진</b> 칩에 남은 턴이 표시되고, 돌진이 예고된 턴에는 <b>「이번 턴」</b>으로 바뀝니다. 장판이 서 있는 동안은 <b>🧱 장판 N칸</b>으로 칸 수를 보여 줍니다.</span></div>
+      </div>
+
+      <h3>🧱 성벽</h3>
+      <p>펜리르와 같은 2×2 보스이므로, 가름이 이동하려는 2×2칸에 성벽이 있으면 <b>이동이 취소되고 성벽이 부서지며 가름이 2의 피해</b>를 입습니다. (지옥불 돌진도 같은 규칙 — 이때는 장판이 생기지 않습니다)</p>
+
+      <h3>♟ 6종 초능력은 그대로</h3>
+      <table class="tbl">
+        <tr><th>기물</th><th>공격</th><th>가름전 활용</th></tr>
+        <tr><td>♙ 폰</td><td><b>1</b></td><td><b>약점 찌르기</b> — 인접한 지옥견을 찔러 <b>+3</b></td></tr>
+        <tr><td>♘ 나이트</td><td><b>3</b></td><td><b>암살</b> — 몸 옆 칸에 복귀하면 <b>6 치명타</b> (장판 칸으로는 복귀 불가)</td></tr>
+        <tr><td>♗ 비숍</td><td><b>3</b></td><td><b>광선</b> — 1회 반사, 명중 <b>6 피해</b></td></tr>
+        <tr><td>♖ 룩</td><td><b>5</b></td><td><b>성벽</b> — 2×2 진로를 막으면 성벽이 부서지고 <b>가름 -2</b></td></tr>
+        <tr><td>♕ 퀸</td><td><b>8</b></td><td><b>돌파</b> — 아군을 넘어 지옥견에게 붙어 강타</td></tr>
+        <tr><td>♔ 킹</td><td><b>2</b></td><td><b>허수아비</b> — 짓밟히는 순간 폰이 대신 사라지고 킹은 탈출 (게임당 1회)</td></tr>
+      </table>
+      <p><b>승리 조건은 가름 HP 0.</b> 장판이 좁히는 길목을 피해 붙어서 때리고, 5턴마다 오는 <b>돌진 예고</b>를 보고 기물을 빼세요.</p>
+    </div>
   </div>
 </div>
 
@@ -927,6 +990,15 @@
     }
   };
 
+  /* 가름 — 헬헤임의 지옥견 (2×2 · HP 20 · 1칸 추격 · 5턴마다 2칸 돌진 + 지옥불 장판) */
+  var GARM = {
+    HP:20, SKILL_CD:5, EMBER_TURNS:2, FIRST_CHARGE_TURN:6,
+    PLAN:{
+      hunt:  { i:'🐾', n:'지옥견의 추격', cls:'' },
+      charge:{ i:'🔥', n:'지옥불 돌진', cls:'charge' }
+    }
+  };
+
   var S = null, pendingTurn = null;
   var $ = function(id){ return document.getElementById(id); };
   var boardEl = $('board'), cellsEl = $('cells'), bossEl = $('bossEl'), mobsEl = $('mobs'), fxEl = $('fx'), snakeEl = $('snakeEl'), pieceLayer = $('pieceLayer');
@@ -945,19 +1017,19 @@
   var pidSeq = 0, mobNodes = {}, pieceNodes = {};
 
   function savedKind(){
-    try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn') ? v : null; }catch(e){ return null; }
+    try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn'||v==='garm') ? v : null; }catch(e){ return null; }
   }
 
   function newGame(kind, keepTut){
     if(TUT && !keepTut) tutExit();
     if(pendingTurn){ clearTimeout(pendingTurn); pendingTurn = null; }
     if(LS) lsClose();
-    var k = (kind==='jorm'||kind==='fenrir'||kind==='pawn') ? kind : ((S && S.kind) || savedKind() || 'fenrir');
+    var k = (kind==='jorm'||kind==='fenrir'||kind==='pawn'||kind==='garm') ? kind : ((S && S.kind) || savedKind() || 'fenrir');
     S = {
       kind:k,
       turn:1, phase:'player', over:false, result:null,
       sel:null, mode:'idle', qBreak:false, action:false,
-      pieces:[], wolves:[], walls:[],
+      pieces:[], wolves:[], walls:[], embers:[],
       decoyPid:null, decoyUsed:false,
       boss:null,
       knight:{ lurk:false, home:null, pid:null },
@@ -973,6 +1045,8 @@
     } else if(k==='pawn'){
       S.boss = { r:1, c:3, dir:1, phase:1, hp:PAWN.PHASE_HP[1], max:PAWN.PHASE_HP[1], plan:null, shockCd:0, slashCd:0,
         transforming:false, pendingPhase:0, purified:false };
+    } else if(k==='garm'){
+      S.boss = { r:0, c:3, hp:GARM.HP, max:GARM.HP, plan:null, chargeTurn:GARM.FIRST_CHARGE_TURN, chargeUsed:0 };
     } else {
       S.boss = { r:0, c:3, hp:20, max:20, plan:null, pounceReady:true, howlCd:0, roarCd:0 };
     }
@@ -993,7 +1067,7 @@
       ];
     }
     $('result').classList.remove('show');
-    bossEl.classList.remove('dead','hit','evolve','transforming','purified');
+    bossEl.classList.remove('dead','hit','evolve','transforming','purified','charging');
     $('bosspanel').classList.remove('purified');
     bossEl.dataset.built = '';
     bossEl.dataset.bsq = '';
@@ -1001,7 +1075,8 @@
     bossEl.style.display = (k==='jorm') ? 'none' : '';
     bossEl.dataset.phase = '1';
     bossEl.innerHTML = (k==='fenrir') ? ('<div class="breathe">' + bossSVG() + '</div>')
-      : (k==='pawn' ? ('<div class="breathe">' + pawnPhaseSVG(1) + '</div>') : '');
+      : (k==='pawn' ? ('<div class="breathe">' + pawnPhaseSVG(1) + '</div>')
+      : (k==='garm' ? ('<div class="breathe">' + garmSVG() + '</div>') : ''));
     snakeEl.innerHTML = '';
     snakeNodes = [];
     snakeEl.classList.remove('dead');
@@ -1015,6 +1090,9 @@
     } else if(k==='pawn'){
       pushLog('새 게임을 시작합니다. 폰(?) 페이즈 1/3 · 평범한 폰 (HP 1).', 'sys');
       pushLog('한 대 맞히면 HP 0 → 변신 상태(다음 턴 1회 소모) → 퀸 → 할로우 퀸. 예고: ' + planLabel(S.boss.plan), 'boss');
+    } else if(k==='garm'){
+      pushLog('새 게임을 시작합니다. 가름 HP 20 · 2×2 지옥견.', 'sys');
+      pushLog('1칸 추격 + 5턴마다 「지옥불 돌진」(2칸) — 원래 칸에 2턴짜리 장판. 예고: ' + planLabel(S.boss.plan), 'boss');
     } else {
       pushLog('새 게임을 시작합니다. 펜리르 HP 20 · 늑대 4마리.', 'sys');
       pushLog('예고: ' + planLabel(S.boss.plan) + ' — 붉은 타일에서 벗어나세요.', 'boss');
@@ -1024,6 +1102,8 @@
       hint('기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.');
     } else if(k==='pawn'){
       hint('기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다. 한 대 맞히면 <b>변신</b>이 시작됩니다(보스 다음 턴 1회 소모).');
+    } else if(k==='garm'){
+      hint('기물을 선택하세요. <b>주황 예고 타일</b>이 다음 가름의 2×2 자리이고, <b>🔥 지옥불 장판</b> 칸에는 아군이 오를 수 없습니다.');
     } else {
       hint('기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.');
     }
@@ -1065,15 +1145,24 @@
   function isJorm(){ return S.kind==='jorm'; }
   function isPawn(){ return S.kind==='pawn'; }
   function isFenrir(){ return S.kind==='fenrir'; }
+  function isGarm(){ return S.kind==='garm'; }
+  function emberAt(s){
+    if(!S.embers) return null;
+    for(var i=0;i<S.embers.length;i++) if(S.embers[i].sq===s) return S.embers[i];
+    return null;
+  }
+  function isEmber(s){ return !!emberAt(s); }
   function pawnPhase(){ return isPawn() ? (S.boss.phase||1) : 0; }
   function bossShort(){
     if(isJorm()) return '요르문간드';
     if(isPawn()) return pawnPhase()===3 ? '할로우 퀸' : (pawnPhase()===2 ? '퀸' : '폰(?)');
+    if(isGarm()) return '가름';
     return '펜리르';
   }
   function bossBadge(){
     if(isJorm()) return '🐍 요르문간드';
     if(isPawn()) return pawnPhase()===3 ? '👑 할로우 퀸' : (pawnPhase()===2 ? '♛ 퀸' : '♟️ 폰(?)');
+    if(isGarm()) return '🔥 가름';
     return '🐺 펜리르';
   }
   function pieceSigil(p){
@@ -1117,6 +1206,7 @@
   function occ(s){
     if(isWall(s)) return 'wall';
     if(isBoss(s)) return 'boss';
+    if(isEmber(s)) return 'ember';
     if(wolfAt(s)) return 'wolf';
     if(pieceAt(s)) return 'own';
     return 'empty';
@@ -1129,7 +1219,7 @@
       var t = sq(rr,cc), o = occ(t);
       if(o==='boss'){ push(t,'atk','boss'); return false; }
       if(o==='wolf'){ push(t,'atk','wolf'); return false; }
-      if(o==='wall' || o==='own') return false;
+      if(o==='wall' || o==='own' || o==='ember') return false;
       push(t,'move'); return true;
     }
     if(p.type==='p'){
@@ -1163,6 +1253,7 @@
         while(inB(rr,cc)){
           var o3 = occ(sq(rr,cc));
           if(o3==='wall') break;
+          if(o3==='ember') break;          /* 지옥불 장판 = 아군 통행 불가 */
           if(o3==='boss'){ push(sq(rr,cc),'atk','boss'); break; }
           if(o3==='wolf'){ push(sq(rr,cc),'atk','wolf'); break; }
           if(o3==='own'){ if(through){ rr+=d[0]; cc+=d[1]; continue; } break; }
@@ -1221,7 +1312,7 @@
       for(var jr=b.r-1;jr<=b.r+1;jr++) for(var jc=b.c-1;jc<=b.c+1;jc++){
         if(!inB(jr,jc)) continue;
         var jt=sq(jr,jc);
-        if(isBoss(jt)||isWall(jt)||pieceAt(jt)) continue;
+        if(isBoss(jt)||isWall(jt)||pieceAt(jt)||isEmber(jt)) continue;
         out.push({ sq:jt, who:'boss' });
       }
       return out;
@@ -1229,7 +1320,7 @@
     for(var r=b.r-1;r<=b.r+2;r++) for(var c=b.c-1;c<=b.c+2;c++){
       if(!inB(r,c)) continue;
       var t=sq(r,c);
-      if(isBoss(t)||isWall(t)||pieceAt(t)) continue;
+      if(isBoss(t)||isWall(t)||pieceAt(t)||isEmber(t)) continue;
       out.push({ sq:t, who:'boss' });
     }
     S.wolves.forEach(function(w){
@@ -1245,7 +1336,7 @@
       var rr=r+d[0], cc=c+d[1];
       if(!inB(rr,cc)) return;
       var t=sq(rr,cc);
-      if(isBoss(t)||isWall(t)||pieceAt(t)||wolfAt(t)) return;
+      if(isBoss(t)||isWall(t)||pieceAt(t)||wolfAt(t)||isEmber(t)) return;
       out.push(t);
     });
     return out;
@@ -1304,6 +1395,7 @@
       return [];
     }
     if(isPawn()) return pawnPlanTiles(plan);
+    if(isGarm()) return garmPlanTiles(plan);
     if(plan.kind==='sweep') return sweepTiles();
     if(plan.kind==='howl') return howlTiles();
     if(plan.kind==='roar') return ringTiles();
@@ -1322,6 +1414,7 @@
   function chooseBossPlan(){
     if(isJorm()) return chooseJormPlan();
     if(isPawn()) return choosePawnPlan();
+    if(isGarm()) return chooseGarmPlan();
     var b=S.boss, best=null, i, step, d;
     var base = minDistToPieces(b.r,b.c);
     if(b.hp<=10) b.pounceReady = true;
@@ -1382,15 +1475,20 @@
     return best;
   }
 
+  function planMeta(plan){
+    if(!plan) return null;
+    var tbl = isJorm() ? JORM.PLAN : (isPawn() ? PAWN.PLAN : (isGarm() ? GARM.PLAN : PLAN));
+    return tbl[plan.kind] || null;
+  }
   function planLabel(plan){
     if(!plan) return '—';
-    var meta = isJorm() ? JORM.PLAN[plan.kind] : (isPawn() ? PAWN.PLAN[plan.kind] : PLAN[plan.kind]);
+    var meta = planMeta(plan);
     if(!meta) return '—';
     return meta.i + ' ' + meta.n;
   }
   function planName(plan){
     if(!plan) return '공격';
-    var meta = isJorm() ? JORM.PLAN[plan.kind] : (isPawn() ? PAWN.PLAN[plan.kind] : PLAN[plan.kind]);
+    var meta = planMeta(plan);
     return meta ? meta.n : '공격';
   }
 
@@ -1803,6 +1901,109 @@
     render();
   }
 
+  /* ============ garm — 헬헤임의 지옥견 ============ */
+  function garmFits(r,c){ return r>=0 && r<=6 && c>=0 && c<=6; }
+  function garmChargeReady(){ return S.turn + 1 >= (S.boss.chargeTurn || 0); }
+  function garmChargeLeft(){ return Math.max(0, (S.boss.chargeTurn || 0) - S.turn); }
+
+  /* 쿨다운이 끝났으면 2칸 돌진, 아니면 1칸 추격 */
+  function chooseGarmPlan(){
+    var b=S.boss, base=minDistToPieces(b.r,b.c), best=null, i, d;
+    if(garmChargeReady()){
+      for(i=0;i<DIR8.length;i++){
+        d=DIR8[i];
+        var cr=b.r+d[0]*2, cc=b.c+d[1]*2;
+        if(!garmFits(cr,cc)) continue;
+        var ccells=bodyAt(cr,cc), cwall=0, ckill=0, cking=false;
+        ccells.forEach(function(t){
+          if(isWall(t)) cwall++;
+          var p=pieceAt(t);
+          if(p){ if(p.type==='k') cking=true; else ckill++; }
+        });
+        if(cwall) continue;                       /* 장판을 남길 돌진은 성벽을 피한다 */
+        var csc = ckill*55 + (cking?1200:0) + (base - minDistToPieces(cr,cc))*6 + 12;
+        if(!best || csc>best.sc) best = { kind:'charge', dr:d[0], dc:d[1], step:2, sc:csc };
+      }
+      if(best) return best;
+    }
+    for(i=0;i<DIR8.length;i++){
+      d=DIR8[i];
+      var nr=b.r+d[0], nc=b.c+d[1];
+      if(!garmFits(nr,nc)) continue;
+      var cells=bodyAt(nr,nc), walls=0, kills=0, king=false;
+      cells.forEach(function(t){
+        if(isWall(t)) walls++;
+        var p=pieceAt(t);
+        if(p){ if(p.type==='k') king=true; else kills++; }
+      });
+      var sc = kills*45 + (king?900:0);
+      if(walls) sc -= 18;
+      else sc += (base - minDistToPieces(nr,nc))*4;
+      if(!best || sc>best.sc) best = { kind:'hunt', dr:d[0], dc:d[1], step:1, sc:sc };
+    }
+    return best || { kind:'hunt', dr:0, dc:0, step:1, sc:0 };
+  }
+
+  function garmPlanTiles(plan){
+    if(!plan) return [];
+    if(plan.kind==='charge') return bodyAt(S.boss.r + plan.dr*2, S.boss.c + plan.dc*2);
+    if(!plan.dr && !plan.dc) return [];
+    return bodyAt(S.boss.r + plan.dr, S.boss.c + plan.dc);
+  }
+
+  /* 원래 2×2칸에 지옥불 장판을 남긴다 (아군 통행 불가 · 2턴) */
+  function installEmbers(r,c){
+    var cells = bodyAt(r,c), added=0;
+    cells.forEach(function(t){
+      var e = emberAt(t);
+      if(e){ e.life = GARM.EMBER_TURNS; return; }
+      if(isWall(t)) return;
+      S.embers.push({ sq:t, life:GARM.EMBER_TURNS });
+      added++;
+      fxPulse(t);
+    });
+    return added;
+  }
+
+  function execGarmPlan(plan){
+    var b=S.boss;
+    if(!plan || (!plan.dr && !plan.dc)) return;
+    var step = (plan.kind==='charge') ? 2 : 1;
+    var nr = b.r + plan.dr*step, nc = b.c + plan.dc*step;
+    if(!garmFits(nr,nc)) return;
+    var cells = bodyAt(nr,nc);
+    var walls = cells.filter(isWall);
+    if(walls.length){
+      walls.forEach(function(t){
+        var w=wallAt(t);
+        if(w) S.walls.splice(S.walls.indexOf(w),1);
+        fxEmote(t,'🧱');
+      });
+      shake(); sndWall();
+      if(plan.kind==='charge') b.chargeTurn = S.turn + GARM.SKILL_CD;
+      toast('성벽이 가름을 막아섰다!','good');
+      pushLog('🧱 성벽 충돌! 가름의 '+(plan.kind==='charge'?'돌진':'이동')+'이 취소되고 -2 피해'+(plan.kind==='charge'?' (장판은 생기지 않았다)':''), 'good');
+      damageBoss(2, null, 'wall');
+      return;
+    }
+    var oldCells = bodyAt(b.r, b.c);
+    if(plan.kind==='charge'){
+      installEmbers(b.r, b.c);
+      b.chargeTurn = S.turn + GARM.SKILL_CD;
+      b.chargeUsed = (b.chargeUsed||0) + 1;
+    }
+    b.r = nr; b.c = nc;
+    shake();
+    if(plan.kind==='charge'){
+      fxFlare('fire'); sndRoar();
+      fxBanner('🔥 지옥불 돌진!', '2칸 돌진 · 원래 2×2 칸에 2턴 장판', 'garm');
+      pushLog('🔥 가름이 2칸 돌진! 원래 칸 '+oldCells.map(sqName).join('·')+'에 지옥불 장판(2턴)이 섰다', 'boss');
+      toast('지옥불 장판 — 아군은 오를 수 없습니다', false);
+    }
+    cells.forEach(function(t){ fxPulse(t); crushAt(t, planName(plan)); });
+    render();
+  }
+
   /* ============ art ============ */
   var PAL  = { F:'#FCFAFF', S:'#2A2340', D:'#3B3159', A:'#0EAAC6', B:'#E8A00F' };
   var PALM = { F:'#EDE8FA', S:'#3B3358', D:'#4A4068', A:'#12A9C2', B:'#CE910F' };
@@ -1889,6 +2090,87 @@
       + '<path d="M106 140 L105 149 L101.5 140 Z" fill="#eef4fa" opacity=".95"/>'
       + '<path d="M63 108 L72 116" stroke="#c8d6e6" stroke-width="2" opacity=".35" stroke-linecap="round"/>'
       + '<g fill="#0a1119" opacity=".45"><circle cx="53" cy="118" r="2.2"/><circle cx="59" cy="133" r="1.8"/><circle cx="147" cy="118" r="2.2"/><circle cx="141" cy="133" r="1.8"/></g>'
+      + '</svg>';
+  }
+
+  /* ============ garm art — 헬헤임 지옥견 ============ */
+  /* 펜리르(회색 늑대)와 확실히 갈라지는 검붉은 털 · 불타는 눈 · 사슬 목걸이 · 용암 균열 */
+  function garmSVG(){
+    var cx=100, cy=100, pts=[], n=22;
+    for(var i=0;i<n*2;i++){
+      var a=(Math.PI*i)/n - Math.PI/2;
+      var spike=(i%2===0);
+      var rr=spike ? 97 : 71 + ((i*29)%9);
+      pts.push((cx+Math.cos(a)*rr*0.99).toFixed(1)+','+(cy+Math.sin(a)*rr*0.97).toFixed(1));
+    }
+    var mane=pts.join(' ');
+    var inner=[];
+    for(var j=0;j<n*2;j++){
+      var a2=(Math.PI*j)/n - Math.PI/2;
+      var r2=(j%2===0) ? 66 : 52;
+      inner.push((cx+Math.cos(a2)*r2).toFixed(1)+','+(cy+Math.sin(a2)*r2).toFixed(1));
+    }
+    return '<svg class="garm" viewBox="0 0 200 200" aria-hidden="true">'
+      + '<defs>'
+      + '<radialGradient id="gAura" cx="50%" cy="56%" r="54%"><stop offset="0%" stop-color="#f97316" stop-opacity=".42"/><stop offset="52%" stop-color="#b91c1c" stop-opacity=".2"/><stop offset="100%" stop-color="#450a0a" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="gFur" x1=".2" y1="0" x2=".82" y2="1"><stop offset="0%" stop-color="#62201f"/><stop offset="34%" stop-color="#2e0f12"/><stop offset="100%" stop-color="#12060a"/></linearGradient>'
+      + '<linearGradient id="gMane" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#43121a"/><stop offset="58%" stop-color="#1d070c"/><stop offset="100%" stop-color="#07030a"/></linearGradient>'
+      + '<linearGradient id="gMuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#732527"/><stop offset="55%" stop-color="#3a1214"/><stop offset="100%" stop-color="#170708"/></linearGradient>'
+      + '<radialGradient id="gEye" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffdf0"/><stop offset="30%" stop-color="#fde047"/><stop offset="64%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient>'
+      + '<linearGradient id="gLava" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>'
+      + '<linearGradient id="gChain" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8b1bd"/><stop offset="60%" stop-color="#4b5563"/><stop offset="100%" stop-color="#1f2937"/></linearGradient>'
+      + '<filter id="gGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="4.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+      + '</defs>'
+      + '<circle cx="100" cy="100" r="96" fill="url(#gAura)"/>'
+      /* 불타는 걸기 — 검은 걸기 위에 지옥불 결 */
+      + '<polygon points="'+mane+'" fill="url(#gMane)" stroke="#2a0a0d" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<polygon points="'+inner+'" fill="#f97316" opacity=".14"/>'
+      + '<polygon points="'+mane+'" fill="none" stroke="#05070c" stroke-width="3" opacity=".55" transform="translate(0,1)"/>'
+      /* 귀 — 잿빛 뾰족귀에 불빛이 배어 있다 */
+      + '<path d="M62 64 L40 16 L84 44 Z" fill="#210b10" stroke="#05070c" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<path d="M138 64 L160 16 L116 44 Z" fill="#210b10" stroke="#05070c" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<path d="M64 58 L50 28 L78 44 Z" fill="#b91c1c" opacity=".55"/>'
+      + '<path d="M136 58 L150 28 L122 44 Z" fill="#b91c1c" opacity=".55"/>'
+      + '<path d="M64 58 L56 40 L72 47 Z" fill="#fde68a" opacity=".45"/>'
+      + '<path d="M136 58 L144 40 L128 47 Z" fill="#fde68a" opacity=".45"/>'
+      /* 머리 */
+      + '<path d="M100 50 C132 50 153 73 153 104 C153 130 143 148 127 157 L117 171 L100 179 L83 171 L73 157 C57 148 47 130 47 104 C47 73 68 50 100 50 Z" fill="url(#gFur)" stroke="#05070c" stroke-width="2.6"/>'
+      + '<path d="M99 52 C72 53 51 74 49 104 C48 120 52 132 59 142" stroke="rgba(253,186,116,.3)" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M100 58 C120 58 133 68 137 82 C129 75 117 71 106 72 C94 73 84 78 77 86 C80 68 89 58 100 58 Z" fill="#7f1d1d" opacity=".4"/>'
+      /* 용암 균열 */
+      + '<path d="M58 112 l10 9 -7 7 9 7 M142 112 l-10 9 7 7 -9 7" stroke="url(#gLava)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>'
+      + '<path d="M104 60 l-5 10 6 5 -5 9" stroke="url(#gLava)" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>'
+      /* 사슬 목걸이 */
+      + '<path d="M66 148 Q100 176 134 148" stroke="url(#gChain)" stroke-width="6.5" fill="none" stroke-linecap="round"/>'
+      + '<g fill="none" stroke="url(#gChain)" stroke-width="2.4">'
+      + '<ellipse cx="80" cy="159" rx="3.6" ry="5"/><ellipse cx="100" cy="164" rx="3.6" ry="5"/><ellipse cx="120" cy="159" rx="3.6" ry="5"/>'
+      + '</g>'
+      + '<circle cx="100" cy="164" r="2" fill="#fde68a" opacity=".65"/>'
+      /* 눈썹 */
+      + '<path d="M66 88 L97 96" stroke="#0a0406" stroke-width="8" stroke-linecap="round"/>'
+      + '<path d="M134 88 L103 96" stroke="#0a0406" stroke-width="8" stroke-linecap="round"/>'
+      /* 불타는 눈 */
+      + '<path class="geye" d="M64 100 q14 -13 30 -3 q-15 12 -30 3 Z" fill="url(#gEye)" filter="url(#gGlow)"/>'
+      + '<path class="geye" d="M136 100 q-14 -13 -30 -3 q15 12 30 3 Z" fill="url(#gEye)" filter="url(#gGlow)"/>'
+      + '<ellipse cx="79" cy="99" rx="2.6" ry="6" fill="#1a0304"/>'
+      + '<ellipse cx="121" cy="99" rx="2.6" ry="6" fill="#1a0304"/>'
+      + '<circle cx="76.4" cy="95.6" r="1.7" fill="#fff" opacity=".95"/>'
+      + '<circle cx="118.4" cy="95.6" r="1.7" fill="#fff" opacity=".95"/>'
+      /* 은밀 */
+      + '<path d="M100 114 C117 114 128 126 128 140 C128 156 116 168 100 168 C84 168 72 156 72 140 C72 126 83 114 100 114 Z" fill="url(#gMuz)" stroke="#05070c" stroke-width="2"/>'
+      + '<path d="M86 124 Q100 118 114 124 L104 137 Q100 139 96 137 Z" fill="#0a0507"/>'
+      + '<ellipse cx="95" cy="125" rx="3" ry="1.5" fill="rgba(255,255,255,.26)"/>'
+      /* 이빨과 입가의 불길 */
+      + '<path d="M79 142 Q100 156 121 142" stroke="#7f1d1d" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+      + '<path d="M83 140 L85.5 156 L90 141 Z" fill="#fdf8f2"/>'
+      + '<path d="M117 140 L114.5 156 L110 141 Z" fill="#fdf8f2"/>'
+      + '<path d="M94 145 L95 154 L98.5 145 Z" fill="#f4ece4" opacity=".95"/>'
+      + '<path d="M106 145 L105 154 L101.5 145 Z" fill="#f4ece4" opacity=".95"/>'
+      + '<path d="M96 160 q3 -8 6 0 q2 -7 5 -1" stroke="#f97316" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>'
+      /* 불티 */
+      + '<g filter="url(#gGlow)">'
+      + '<circle cx="52" cy="78" r="1.6" fill="#fde68a" opacity=".8"/><circle cx="148" cy="86" r="1.3" fill="#fdba74" opacity=".7"/><circle cx="64" cy="42" r="1.2" fill="#f97316" opacity=".75"/><circle cx="140" cy="48" r="1.5" fill="#fde68a" opacity=".6"/><circle cx="100" cy="186" r="1.3" fill="#fdba74" opacity=".55"/>'
+      + '</g>'
       + '</svg>';
   }
 
@@ -2139,7 +2421,7 @@
     }
 
     var warnKind = S.over ? null : (S.boss.plan ? S.boss.plan.kind : null);
-    var warnMeta = warnKind ? ((isJorm() ? JORM.PLAN : (isPawn() ? PAWN.PLAN : PLAN))[warnKind] || null) : null;
+    var warnMeta = warnKind ? (planMeta(S.boss.plan) || null) : null;
     var warn = new Set(warnKind ? planTiles(S.boss.plan) : []);
     if(TUT){ warn = new Set(S.over ? [] : (TUT.warn || [])); warnMeta = { cls:'', i:'🐾' }; }
     var coach = TUT ? tutCoachNow() : [];
@@ -2163,6 +2445,8 @@
           if(isDec) inner += '<span class="dcmark">🌾</span>';
         }
         if(isWall(s)) inner += '<span class="wall">'+WALLSVG+'</span>';
+        var em = emberAt(s);
+        if(em) inner += '<span class="ember"><span class="flame"></span><b>'+em.life+'턴</b></span>';
         if(mv.has(s)) inner += '<span class="dot"></span>';
         if(atk.has(s)) inner += '<span class="atkring"></span>';
         if(atkWolf.has(s)) inner += '<span class="atkring wolf"></span>';
@@ -2183,7 +2467,8 @@
         var label = sqName(s);
         if(pp) label += ' ' + PN[pp.type];
         var wf = wolfAt(s); if(wf) label += ' 늑대';
-        if(isBoss(s)) label += isJorm() ? (s===jormHeadSq() ? ' 요르문간드 머리' : ' 요르문간드 몸통') : (isPawn() ? ' 폰(?)' : ' 펜리르');
+        if(isBoss(s)) label += isJorm() ? (s===jormHeadSq() ? ' 요르문간드 머리' : ' 요르문간드 몸통') : (isPawn() ? ' 폰(?)' : (isGarm() ? ' 가름' : ' 펜리르'));
+        if(em) label += ' 지옥불 장판 '+em.life+'턴·통행불가';
         if(warn.has(s)) label += ' 예고';
         html += '<div class="'+cls+'" data-sq="'+s+'" role="button" tabindex="-1" aria-label="'+label+'">'+inner+'</div>';
       }
@@ -2260,6 +2545,37 @@
           + '<span class="sub" style="color:#93a6b8">쿨다운 중엔 일반 활주</span>';
       }
       $('wolfline').innerHTML = chips;
+      return;
+    }
+    if(isGarm()){
+      placeBoss(b.r, b.c);
+      var pctG = Math.max(0,b.hp)/Math.max(1,b.max)*100;
+      $('hpfill').style.width = pctG+'%';
+      $('hpnow').textContent = b.hp;
+      $('hpmax').textContent = b.max;
+      var chargeNow = !S.over && !!(b.plan && b.plan.kind==='charge');
+      var leftG = garmChargeLeft();
+      var phG = $('bphase');
+      phG.className = 'bphase' + (chargeNow ? ' p2' : '');
+      phG.textContent = S.over ? '전투 종료'
+        : (chargeNow ? '🔥 돌진 예고'
+        : (leftG>0 ? '지옥불 '+leftG+'턴' : '지옥불 준비'));
+      bossEl.classList.toggle('charging', chargeNow);
+      $('bname').innerHTML = '🔥 가름 <em>GARM · 2×2 · HP '+b.max+'</em>';
+      if(S.over){
+        $('nextTag').textContent = S.result==='win' ? '🗡 처치 완료' : '💀 전투 종료';
+        $('nextTiles').textContent = S.result==='win' ? '가름이 재가 되어 꺼졌습니다' : '킹이 잡혔습니다';
+      } else if(b.plan){
+        $('nextTag').textContent = planLabel(b.plan);
+        var gt = planTiles(b.plan).map(sqName);
+        var gshow = gt.slice(0,6).join(' · ') + (gt.length>6?' 외 '+(gt.length-6)+'칸':'');
+        if(chargeNow) gshow += ' → 장판 ' + bodyAt(b.r,b.c).map(sqName).join('·');
+        $('nextTiles').textContent = gshow || '제자리에서 노려봅니다';
+      }
+      var gchips = '<span class="wchip skill'+(chargeNow?' cdready':'')+'">🔥 지옥불 돌진 <b>'+(chargeNow?'이번 턴':(leftG>0?leftG+'턴':'준비'))+'</b></span>'
+        + '<span class="wchip'+(S.embers.length?'':' dead')+'">🧱 장판 <b>'+S.embers.length+'칸</b></span>'
+        + '<span class="sub" style="color:#93a6b8">2턴 지속 · 아군 통행 불가</span>';
+      $('wolfline').innerHTML = gchips;
       return;
     }
     if(isJorm()){
@@ -2397,10 +2713,10 @@
   function renderSide(){
     $('turnBadge').textContent = '턴 '+S.turn;
     $('turnBadge').classList.toggle('boss', S.phase==='boss');
-    $('phaseTxt').textContent = S.over ? '전투 종료' : (S.phase==='boss' ? (isJorm()?'요르문간드 행동':(isPawn()?'폰(?) 행동':'펜리르 행동')) : '내 차례');
+    $('phaseTxt').textContent = S.over ? '전투 종료' : (S.phase==='boss' ? (isJorm()?'요르문간드 행동':(isPawn()?'폰(?) 행동':(isGarm()?'가름 행동':'펜리르 행동'))) : '내 차례');
     $('pcCount').textContent = alivePieces().length;
     $('wolfCount').textContent = aliveWolves().length;
-    $('wolfStat').style.display = (isJorm()||isPawn()) ? 'none' : '';
+    $('wolfStat').style.display = (isJorm()||isPawn()||isGarm()) ? 'none' : '';
     $('lenStat').style.display = isJorm() ? '' : 'none';
     $('lenCount').textContent = isJorm() ? S.boss.segs.length : 0;
     $('wallCount').textContent = S.walls.length;
@@ -2690,7 +3006,7 @@
   }
   function cellSafeFor(s){
     if(!inB(rowOf(s),colOf(s))) return false;
-    return !isBoss(s) && !isWall(s) && !pieceAt(s) && !wolfAt(s);
+    return !isBoss(s) && !isWall(s) && !pieceAt(s) && !wolfAt(s) && !isEmber(s);
   }
   function relocateKing(){
     var k = kingPiece();
@@ -2734,7 +3050,7 @@
     hint(isJorm() ? '요르문간드가 몸을 비틀며 움직입니다…'
       : (isPawn() ? (S.boss.transforming ? '폰(?)의 몸이 공허로 갈라집니다 — 다음 턴은 변신에 소모됩니다…'
         : (pawnPhase()===3 ? '할로우 퀸이 공허를 갈라 움직입니다…' : (pawnPhase()===2 ? '퀸이 활주로를 그립니다…' : '폰(?)이 다가옵니다…')))
-      : '펜리르와 늑대 무리가 움직입니다…'));
+      : (isGarm() ? '가름이 지옥불을 두르고 다가옵니다…' : '펜리르와 늑대 무리가 움직입니다…')));
     if(TUT) hint('🌑 (연습) 표적이 다음 수를 겨우는 중입니다…');
     if(pendingTurn) clearTimeout(pendingTurn);
     pendingTurn = setTimeout(bossTurn, 560);
@@ -2743,6 +3059,14 @@
   function bossTurn(){
     if(S.over){ render(); return; }
     if(TUT){ tutBossTurn(); return; }
+    /* 지옥불 장판 — 아군이 두 번의 턴을 보내면 꺼진다 */
+    for(var ei=S.embers.length-1; ei>=0; ei--){
+      S.embers[ei].life--;
+      if(S.embers[ei].life<=0){
+        fxEmote(S.embers[ei].sq,'💨');
+        S.embers.splice(ei,1);
+      }
+    }
     var plan;
     if(isPawn() && S.boss.transforming) plan = { kind:'transform' };
     else plan = S.boss.plan || chooseBossPlan();
@@ -2763,6 +3087,7 @@
   function executePlan(plan){
     if(isJorm()){ executeJormPlan(plan); return; }
     if(isPawn()){ execPawnPlan(plan); return; }
+    if(isGarm()){ execGarmPlan(plan); return; }
     var b=S.boss;
     if(plan.kind==='pursue' || plan.kind==='pounce'){
       var step = plan.step || 1;
@@ -3071,6 +3396,10 @@
       } else {
         hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. 보라 예고 타일을 피해 기물을 움직이세요.');
       }
+    } else if(isGarm()){
+      hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan)
+        + (S.embers.length ? ' · <b>🔥 지옥불 장판 '+S.embers.length+'칸</b>에는 아군이 올라갈 수 없습니다.' : '.')
+        + (S.boss.plan && S.boss.plan.kind==='charge' ? ' <b>2칸 돌진</b>입니다 — 주황 타일에서 기물을 빼세요.' : ''));
     } else {
       hint('내 차례 — 다음 예고 ' + planLabel(S.boss.plan) + '. 기물을 선택하세요.');
     }
@@ -3095,6 +3424,7 @@
   function onCellClick(s){
     if(S.over || S.phase!=='player') return;
     S.cursor = s;
+    if(isEmber(s)){ toast('🔥 지옥불 장판 — 아군 기물은 오를 수 없습니다'); return; }
 
     if(S.mode==='return'){
       var cell = returnCells().filter(function(x){ return x.sq===s; })[0];
@@ -3140,7 +3470,9 @@
       ? '기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.'
       : (isPawn()
         ? '기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다.'
-        : '기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.'));
+        : (isGarm()
+          ? '기물을 선택하세요. <b>주황 예고 타일</b>이 다음 가름의 2×2 자리입니다.'
+          : '기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.')));
   }
 
   function select(p){
@@ -3322,7 +3654,9 @@
         ? '약점 찌르기 — 붉게 표시된 <b>인접한 머리·몸통</b>을 누르세요. (머리면 +5 · 몸통이면 꼬리 절단)'
         : (isPawn()
           ? '약점 찌르기 — 붉게 표시된 <b>인접한 보스</b>를 누르세요. (1·2페이즈는 한 방에 진화)'
-          : '약점 찌르기 — 붉게 표시된 <b>인접한 적</b>을 누르세요. (펜리르 -3 / 늑대 처치)'));
+          : (isGarm()
+            ? '약점 찌르기 — 붉게 표시된 <b>인접한 지옥견</b>을 누르세요. (-3)'
+            : '약점 찌르기 — 붉게 표시된 <b>인접한 적</b>을 누르세요. (펜리르 -3 / 늑대 처치)')));
       return;
     }
     if(p.type==='n'){ startLurk(p); return; }
@@ -4820,38 +5154,50 @@
 
   /* ============ kind / result ============ */
   function applyKind(k){
-    var jorm = (k==='jorm'), pawn = (k==='pawn');
+    var jorm = (k==='jorm'), pawn = (k==='pawn'), garm = (k==='garm');
     document.body.classList.toggle('jorm', jorm);
     document.body.classList.toggle('pawnx', pawn);
-    $('brandIcon').textContent = jorm ? '🐍' : (pawn ? '♟️' : '🐺');
+    document.body.classList.toggle('garmx', garm);
+    $('brandIcon').textContent = jorm ? '🐍' : (pawn ? '♟️' : (garm ? '🔥' : '🐺'));
     $('brandTitle').textContent = jorm ? '초능력 체스 · 요르문간드 보스 레이드'
-      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드');
-    $('brandSub').textContent = jorm ? 'JÖRMUNGANDR BOSS RAID' : (pawn ? 'THE PAWN(?) BOSS RAID' : 'FENRIR BOSS RAID');
+      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드'
+      : (garm ? '초능력 체스 · 가름 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드'));
+    $('brandSub').textContent = jorm ? 'JÖRMUNGANDR BOSS RAID'
+      : (pawn ? 'THE PAWN(?) BOSS RAID' : (garm ? 'GARM BOSS RAID' : 'FENRIR BOSS RAID'));
     $('bname').innerHTML = jorm ? '🐍 요르문간드 <em>JÖRMUNGANDR · 6칸</em>'
-      : (pawn ? '♟️ 폰(?) <em>THE PAWN(?) · 3페이즈</em>' : '🐺 펜리르 <em>FENRIR · 2×2</em>');
-    $('tabFenrir').classList.toggle('active', !jorm && !pawn);
-    $('tabFenrir').setAttribute('aria-selected', (!jorm && !pawn)?'true':'false');
+      : (pawn ? '♟️ 폰(?) <em>THE PAWN(?) · 3페이즈</em>'
+      : (garm ? '🔥 가름 <em>GARM · 2×2</em>' : '🐺 펜리르 <em>FENRIR · 2×2</em>'));
+    var fen = !jorm && !pawn && !garm;
+    $('tabFenrir').classList.toggle('active', fen);
+    $('tabFenrir').setAttribute('aria-selected', fen?'true':'false');
     $('tabJorm').classList.toggle('active', jorm);
     $('tabJorm').setAttribute('aria-selected', jorm?'true':'false');
     $('tabPawn').classList.toggle('active', pawn);
     $('tabPawn').setAttribute('aria-selected', pawn?'true':'false');
+    $('tabGarm').classList.toggle('active', garm);
+    $('tabGarm').setAttribute('aria-selected', garm?'true':'false');
     $('rulesTitle').textContent = jorm ? '🐍 요르문간드 보스 레이드 · 규칙'
-      : (pawn ? '♟️ 폰(?) 3페이즈 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙');
-    $('rulesFenrir').style.display = (jorm||pawn) ? 'none' : '';
+      : (pawn ? '♟️ 폰(?) 3페이즈 보스 레이드 · 규칙'
+      : (garm ? '🔥 가름 보스 레이드 · 규칙' : '🐺 펜리르 보스 레이드 · 규칙'));
+    $('rulesFenrir').style.display = (jorm||pawn||garm) ? 'none' : '';
     $('rulesJorm').style.display = jorm ? '' : 'none';
     $('rulesPawn').style.display = pawn ? '' : 'none';
-    $('codexWolf').style.display = (jorm||pawn) ? 'none' : '';
+    $('rulesGarm').style.display = garm ? '' : 'none';
+    $('codexWolf').style.display = (jorm||pawn||garm) ? 'none' : '';
     $('codexJorm').style.display = jorm ? '' : 'none';
     $('codexPawn').style.display = pawn ? '' : 'none';
+    $('codexGarm').style.display = garm ? '' : 'none';
     $('turnMsg').textContent = jorm ? '초록·보라 예고 타일을 피해 기물을 움직이세요.'
       : (pawn ? '보라 예고 타일을 피하세요. 한 대 맞히면 변신이 시작됩니다(다음 턴 1회 소모).'
-      : '붉은 예고 타일을 피해 기물을 움직이세요.');
+      : (garm ? '주황 예고 타일을 피하세요. 🔥 지옥불 장판 칸에는 아군이 오를 수 없습니다.'
+      : '붉은 예고 타일을 피해 기물을 움직이세요.'));
     document.title = jorm ? '초능력 체스 · 요르문간드 보스 레이드'
-      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드');
+      : (pawn ? '초능력 체스 · 폰(?) 보스 레이드'
+      : (garm ? '초능력 체스 · 가름 보스 레이드' : '초능력 체스 · 펜리르 보스 레이드'));
   }
 
   function switchKind(k){
-    if(k!=='jorm' && k!=='fenrir' && k!=='pawn') return;
+    if(k!=='jorm' && k!=='fenrir' && k!=='pawn' && k!=='garm') return;
     var wasTut = !!TUT;
     if(!wasTut){
       if(!S || S.kind===k) return;
@@ -4866,14 +5212,16 @@
     var win = S.result==='win';
     var card=$('resultCard');
     card.className='result-card '+(win?'win':'lose');
-    $('resultEm').textContent = win ? (isJorm()?'🐍':(isPawn()?'♟️👑':'🐺')) : '💀';
-    $('resultTitle').textContent = win ? (isJorm()?'승리! 요르문간드를 쓰러뜨렸다':(isPawn()?'승리! 할로우 퀸을 쓰러뜨렸다 👑':'승리! 펜리르를 쓰러뜨렸다')) : '패배… 킹이 잡혔다';
+    $('resultEm').textContent = win ? (isJorm()?'🐍':(isPawn()?'♟️👑':(isGarm()?'🔥':'🐺'))) : '💀';
+    $('resultTitle').textContent = win ? (isJorm()?'승리! 요르문간드를 쓰러뜨렸다':(isPawn()?'승리! 할로우 퀸을 쓰러뜨렸다 👑':(isGarm()?'승리! 가름을 쓰러뜨렸다 🔥':'승리! 펜리르를 쓰러뜨렸다'))) : '패배… 킹이 잡혔다';
     $('resultMsg').textContent = win
       ? (isJorm()
           ? '세계를 두른 뱀이 끊겼습니다. ' + S.turn + '턴 만의 처치 · 최종 길이 ' + S.boss.segs.length + '칸 · 꼬리 절단 ' + S.stats.cuts + '회.'
           : (isPawn()
             ? '평범한 폰에서 시작된 공허가 무너졌습니다. ' + S.turn + '턴 만의 3페이즈 완주 · 할로우 퀸 처치 · 잃은 기물 ' + S.stats.lost + '기.'
-            : '세계를 삼킬 늑대가 무릎을 꿇었습니다. ' + S.turn + '턴 만의 처치 · 늑대 ' + S.stats.wolves + '마리 사냥.'))
+            : (isGarm()
+              ? '헬헤임의 지옥불이 꺼졌습니다. ' + S.turn + '턴 만의 처치 · 지옥불 돌진 ' + (S.boss.chargeUsed||0) + '회 · 잃은 기물 ' + S.stats.lost + '기.'
+              : '세계를 삼킬 늑대가 무릎을 꿇었습니다. ' + S.turn + '턴 만의 처치 · 늑대 ' + S.stats.wolves + '마리 사냥.')))
       : '성벽과 허수아비로 버텼지만, 이번엔 닿지 못했습니다. 다시 도전해 보세요.';
     $('rsTurn').textContent = S.turn;
     $('rsDmg').textContent = S.stats.dmg;
@@ -4958,8 +5306,8 @@
       speech:'왕이 쓰러지면 전장은 끝난다. 대신 쓰러질 그림자를 미리 세워 두어라.',
       goal:'킹의 허수아비로 폰 한 기를 대역으로 세우세요.',
       hint:'킹(e1) 선택 → 능력 → 폰(e2)을 누르면 대역 완료. 킹이 잡히는 순간 그 폰이 대신 사라집니다.' },
-    { key:'brief', title:'보스 3종 핵심 기믹',
-      speech:'세 마리 짐승이 네 앞에 있다. 각자의 버릇을 알아야 한다. 외우지 마라, 알아보아라.',
+    { key:'brief', title:'보스 4종 핵심 기믹',
+      speech:'네 마리 짐승이 네 앞에 있다. 각자의 버릇을 알아야 한다. 외우지 마라, 알아보아라.',
       goal:'세 보스의 핵심 기믹을 확인하고 「전투 준비」로 넘어가세요.' },
     { key:'parry', title:'최후의 결전 · 검기 막기',
       speech:'마지막에는 너 혼자 남는다. 도망칠 곳도, 숨을 곳도 없다. …북이 울린다. 그 소리에 맞춰 날아오는 것을 베어라.',
@@ -4987,6 +5335,12 @@
       '변신에는 보스 턴 1회를 쓴다 — 그 턴은 이동도 공격도 없고, 공격이 통하지 않는다.',
       '3페이즈 등장 순간 킹과 잠복 나이트를 뺀 아군 절반이 사라진다.',
       '킹 혼자 남으면 125 BPM 리듬 결전(3분) — 검기를 박자에 맞춰 베어낸다.'
+    ]},
+    { cls:'grm', name:'🔥 가름', tag:'2×2 · HP 20 · 지옥불 장판', points:[
+      '아군을 쫓아 8방향 1칸씩 움직이는 2×2 지옥견 — 닿는 2×2칸의 기물을 덮진다.',
+      '쿨다운 5턴마다 「지옥불 돌진」 — 같은 방향으로 2칸을 돌진한다.',
+      '돌진 직전에 있던 원래 2×2칸(4칸)에 2턴짜리 지옥불 장판이 남는다.',
+      '장판 칸은 아군 통행 불가 — 이동·나이트 복귀·룩 성벽 설치 모두 막힌다.'
     ]}
   ];
 
@@ -5041,7 +5395,7 @@
   function tutApplyChrome(){
     document.body.classList.add('tut');
     document.body.classList.remove('jorm','pawnx');
-    ['tabFenrir','tabJorm','tabPawn'].forEach(function(id){
+    ['tabFenrir','tabJorm','tabPawn','tabGarm'].forEach(function(id){
       var el = $(id); if(!el) return;
       el.classList.remove('active'); el.setAttribute('aria-selected','false');
     });
@@ -5156,7 +5510,7 @@
       + '<li>붉은 예고 칸은 다음 수의 죽음이다 — 때리기 전에 먼저 피한다.</li>'
       + '<li>공격은 제자리 타격 — 붙어서 때리고, 기물은 제 칸에 남는다.</li>'
       + '<li>비숍은 벽에 튕기고, 룩의 성벽은 짐승을 막고, 나이트는 판 밖에서 돌아와 옆구리를 찌른다. 킹에는 대역을 세운다.</li>'
-      + '<li>보스마다 버릇이 다르다 — 펜리르의 몸, 요르문간드의 머리, 폰(?)의 세 얼굴.</li>'
+      + '<li>보스마다 버릇이 다르다 — 펜리르의 몸, 요르문간드의 머리, 폰(?)의 세 얼굴, 가름의 지옥불 자리.</li>'
       + '<li>마지막에 혼자 남으면 3분 리듬 결전 — 북소리(125 BPM) 정박에 맞춰 검을 검기 쪽으로.</li>'
       + '</ul></div>';
   }
@@ -5186,7 +5540,8 @@
       btns = '<button class="tpbtn" type="button" data-tut="again">↺ 처음부터</button>'
         + '<button class="tpbtn primary" type="button" data-tut="boss" data-kind="fenrir">🐺 펜리르</button>'
         + '<button class="tpbtn" type="button" data-tut="boss" data-kind="jorm">🐍 요르문간드</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="pawn">♟️ 폰(?)</button>';
+        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="pawn">♟️ 폰(?)</button>'
+        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="garm">🔥 가름</button>';
     } else {
       btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
         + (TUT.solved
@@ -5469,6 +5824,7 @@
   $('tabFenrir').addEventListener('click', function(){ switchKind('fenrir'); });
   $('tabJorm').addEventListener('click', function(){ switchKind('jorm'); });
   $('tabPawn').addEventListener('click', function(){ switchKind('pawn'); });
+  $('tabGarm').addEventListener('click', function(){ switchKind('garm'); });
   $('tabTut').addEventListener('click', tutOpen);
   $('tutPanel').addEventListener('click', onTutPanelClick);
   window.addEventListener('resize', tabsOverflow);
