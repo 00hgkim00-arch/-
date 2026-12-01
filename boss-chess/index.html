@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c14">
 <title>초능력 체스 · 보스 레이드 (펜리르 · 요르문간드 · 폰(?) · 가름 · 로키 · 엘드요툰)</title>
-<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20), 뱀 요르문간드(6칸, HP 40), 평범한 폰에서 할로우 퀸까지 3페이즈로 변신하는 '폰(?)', 헬헤임의 지옥견 가름(2×2 · 지옥불 장판), 분신과 빔으로 속이는 로키(HP 8), 그리고 불의 거인 16기 군단 엘드요툰에 도전하는 보스 레이드. 6종 초능력과 예고 타일을 읽고 맞서세요.">
+<meta name="description" content="초능력 체스 6기물로 거대 늑대 펜리르(2×2, HP 20), 뱀 요르문간드(6칸, HP 80 · 독 15칸), 평범한 폰에서 할로우 퀸까지 3페이즈로 변신하는 '폰(?)', 헬헤임의 지옥견 가름(2×2 · 지옥불 장판), 분신과 빔으로 속이는 로키(HP 8), 그리고 불의 거인 16기 군단 엘드요툰에 도전하는 보스 레이드. 6종 초능력과 예고 타일을 읽고 맞서세요.">
 <meta property="og:title" content="초능력 체스 · 보스 레이드 — 펜리르 · 요르문간드 · 폰(?) · 가름 · 로키 · 엘드요툰">
 <meta property="og:description" content="펜리르·요르문간드·폰(?), 지옥견 가름, 속임수의 신 로키, 그리고 16기 군단 엘드요툰에 맞서는 초능력 체스 보스 레이드.">
 <meta property="og:type" content="website">
@@ -575,6 +575,81 @@
     .ls-dirs{gap:6px}
   }
 
+  /* ===== 🗺️ 캠페인 월드맵 · 모드 전환 ===== */
+  .modeswitch{display:flex;gap:5px;margin:-1px 0 9px;padding:3px;border-radius:12px;border:1px solid rgba(127,216,255,.16);background:rgba(5,11,18,.66)}
+  .msbtn{flex:1;border:0;border-radius:9px;padding:6px 8px;font-size:11px;font-weight:800;color:#9fb6ca;background:none;cursor:pointer;transition:.16s;letter-spacing:.01em;white-space:nowrap}
+  .msbtn.active{color:#04202e;background:linear-gradient(150deg,#a9eaff,#38b6f7);box-shadow:0 6px 16px -10px #38b6f7}
+  .msbtn:not(.active):hover{color:#e6f7ff;background:rgba(127,216,255,.08)}
+  .campstrip{position:relative;margin:0 0 9px}
+  .cstrip-top{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:#9fb6ca;margin-bottom:7px}
+  .cstrip-top b{color:#ffe3a3;font-variant-numeric:tabular-nums}
+  .cstrip-open{margin-left:auto;border:1px solid rgba(127,216,255,.3);background:rgba(127,216,255,.08);color:#d9effd;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.16s}
+  .cstrip-open:hover{background:rgba(127,216,255,.16);border-color:rgba(127,216,255,.5)}
+  .cpath{position:relative;display:flex;justify-content:space-between;align-items:center;padding:0 1px}
+  .cpath::before{content:"";position:absolute;left:15px;right:15px;top:50%;height:2px;transform:translateY(-50%);border-radius:2px;background:repeating-linear-gradient(90deg,rgba(148,163,184,.42) 0 5px,transparent 5px 10px)}
+  .cpath::after{content:"";position:absolute;left:15px;top:50%;height:2px;transform:translateY(-50%);border-radius:2px;width:var(--cprog,0%);max-width:calc(100% - 30px);background:linear-gradient(90deg,#4ade80,#fbbf24);box-shadow:0 0 10px rgba(74,222,128,.75);transition:width .55s cubic-bezier(.2,.7,.2,1)}
+  .cnode{position:relative;z-index:1;width:33px;height:33px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-size:15px;line-height:1;border:1px solid rgba(148,163,184,.4);background:linear-gradient(160deg,#14202e,#0a121c);color:#cfe4f5;cursor:pointer;transition:.18s;-webkit-tap-highlight-color:transparent;padding:0}
+  .cnode:hover{border-color:rgba(127,216,255,.7)}
+  .cnode .cn-num{position:absolute;top:-5px;right:-4px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:#1e2c3c;border:1px solid rgba(148,163,184,.5);color:#c8dcec;font-size:8px;font-weight:900;display:grid;place-items:center;line-height:1}
+  .cnode.cleared{border-color:rgba(74,222,128,.66);background:linear-gradient(160deg,#0d3324,#07190f);box-shadow:0 0 14px -5px rgba(74,222,128,.9)}
+  .cnode.cleared .cn-num{background:#4ade80;border-color:#4ade80;color:#04120a}
+  .cnode.locked{opacity:.42;filter:grayscale(1)}
+  .cnode.now{border-color:rgba(251,191,36,.82);animation:campPulse 2.1s ease-in-out infinite}
+  @keyframes campPulse{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.18),0 0 14px -5px rgba(251,191,36,.85)}50%{box-shadow:0 0 0 4px rgba(251,191,36,.05),0 0 20px -3px rgba(251,191,36,1)}}
+  .cstrip-now{margin-top:7px;font-size:10.5px;color:#9fb6ca;font-weight:700}
+  .cstrip-now b{color:#ffe3a3}
+  .cstrip-now .done{color:#4ade80;font-weight:900}
+
+  /* 월드맵 오버레이 */
+  body.wm-on{overflow:hidden}
+  .worldmap{position:fixed;inset:0;z-index:86;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(760px 420px at 50% -6%,rgba(56,182,247,.22),transparent 62%),radial-gradient(700px 460px at 92% 106%,rgba(239,68,68,.15),transparent 60%),#04070c}
+  .worldmap.show{display:block}
+  .worldmap::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 20px 30px,rgba(255,255,255,.85),transparent),radial-gradient(1px 1px at 128px 92px,rgba(191,234,255,.7),transparent),radial-gradient(1.4px 1.4px at 64px 164px,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 176px 46px,rgba(255,255,255,.5),transparent);background-size:210px 210px}
+  .wm-sheet{position:relative;max-width:540px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 26px)}
+  .wm-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px}
+  .wm-top h2{font-size:17px;font-weight:900;letter-spacing:-.01em}
+  .wm-sub{margin:3px 0 0;font-size:10.5px;color:#8fa6bd;font-weight:700;line-height:1.45}
+  .wm-top .x{margin-left:auto;width:32px;height:32px;flex:none;border-radius:10px;border:1px solid rgba(127,216,255,.28);background:rgba(127,216,255,.06);color:#d9effd;font-size:15px;cursor:pointer}
+  .wm-progress{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+  .wm-bar{position:relative;flex:1;height:8px;border-radius:99px;background:rgba(6,12,20,.9);border:1px solid rgba(127,216,255,.2);overflow:hidden}
+  .wm-bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#4ade80,#fbbf24);box-shadow:0 0 12px -1px rgba(251,191,36,.8);transition:width .55s cubic-bezier(.2,.7,.2,1)}
+  .wm-progress span{font-size:11px;font-weight:900;color:#ffe3a3;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wm-path{position:relative;display:flex;flex-direction:column;gap:10px}
+  .wm-path::before{content:"";position:absolute;left:19px;top:18px;bottom:18px;width:2px;border-radius:2px;background:repeating-linear-gradient(180deg,rgba(148,163,184,.45) 0 6px,transparent 6px 12px)}
+  .wm-path::after{content:"";position:absolute;left:18px;top:18px;width:4px;border-radius:3px;height:var(--wprog,0%);background:linear-gradient(180deg,#4ade80,#fbbf24);box-shadow:0 0 12px rgba(251,191,36,.6);transition:height .6s cubic-bezier(.2,.7,.2,1)}
+  .wmrow{position:relative;display:flex;align-items:flex-start;gap:12px}
+  .wmdot{position:relative;z-index:1;flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:19px;line-height:1;border:1px solid rgba(148,163,184,.4);background:linear-gradient(160deg,#16232f,#0a121b);cursor:pointer;transition:.2s;padding:0}
+  .wmdot .wmnum{position:absolute;top:-6px;right:-5px;min-width:15px;height:15px;border-radius:8px;background:#1e2c3c;border:1px solid rgba(148,163,184,.5);color:#cfe4f5;font-size:9px;font-weight:900;display:grid;place-items:center}
+  .wmdot .wmchk{position:absolute;bottom:-5px;left:-5px;width:16px;height:16px;border-radius:50%;background:#4ade80;color:#04120a;font-size:10px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 10px rgba(74,222,128,.8)}
+  .wmcard{flex:1;min-width:0;border-radius:14px;padding:9px 11px 10px;border:1px solid rgba(127,216,255,.16);background:linear-gradient(160deg,rgba(20,34,50,.92),rgba(8,14,22,.95))}
+  .wmch{display:flex;align-items:center;gap:8px}
+  .wmch b{font-size:13px;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wmstate{margin-left:auto;flex:none;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;border:1px solid rgba(148,163,184,.4);color:#c8dcec;background:rgba(148,163,184,.12);white-space:nowrap}
+  .wmstate.ok{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.16);color:#bdf7d3}
+  .wmstate.open{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.14);color:#ffe3a3}
+  .wmstate.lock{opacity:.72}
+  .wmcard em{display:block;font-style:normal;font-size:9px;letter-spacing:.13em;color:#7fa8c6;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wmcard p{margin:4px 0 8px;font-size:10.8px;line-height:1.5;color:#a9c1d4}
+  .wmgo{width:100%;border:1px solid rgba(127,216,255,.3);background:rgba(127,216,255,.08);color:#d9effd;font-size:11px;font-weight:900;padding:6px;border-radius:9px;cursor:pointer;transition:.16s}
+  .wmgo:hover{background:rgba(127,216,255,.18)}
+  .wmrow.now .wmgo{background:linear-gradient(150deg,#ffe9a8,#fbbf24);color:#3a2600;border-color:transparent;box-shadow:0 8px 18px -12px #fbbf24}
+  .wmgo.off{opacity:.55;cursor:not-allowed;background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.25);color:#93a6b8}
+  .wmrow.locked .wmcard{opacity:.6}
+  .wmrow.cleared .wmcard{opacity:.88}
+  .wm-row-jorm .wmcard{border-color:rgba(34,197,94,.34);background:linear-gradient(160deg,rgba(9,44,30,.9),rgba(8,14,20,.95))}
+  .wm-row-garm .wmcard{border-color:rgba(249,115,22,.4);background:linear-gradient(160deg,rgba(48,19,10,.9),rgba(10,8,12,.95))}
+  .wm-row-loki .wmcard{border-color:rgba(16,185,129,.36);background:linear-gradient(160deg,rgba(6,44,34,.9),rgba(9,14,20,.95))}
+  .wm-row-eld .wmcard{border-color:rgba(220,38,38,.42);background:linear-gradient(160deg,rgba(54,10,10,.92),rgba(12,8,10,.96))}
+  .wmrow.now .wmdot{border-color:rgba(251,191,36,.85);animation:campPulse 2.1s ease-in-out infinite}
+  .wmrow.cleared .wmdot{border-color:rgba(74,222,128,.7);background:linear-gradient(160deg,#0d3324,#07190f)}
+  .wmrow.cleared .wmnum{background:#4ade80;border-color:#4ade80;color:#04120a}
+  .wmrow.locked .wmdot{opacity:.45;filter:grayscale(1)}
+  .wmfoot{margin-top:18px;display:flex;flex-direction:column;gap:10px;font-size:10.5px;color:#8fa6bd;line-height:1.55}
+  .wmfoot .btn{width:100%;padding:9px}
+  .wm-win{border:1px solid rgba(251,191,36,.42);background:rgba(251,191,36,.1);border-radius:12px;padding:10px 12px;font-size:11.5px;font-weight:800;color:#ffe3a3;text-align:center}
+  .rprog{margin:-4px 0 12px;font-size:10.5px;font-weight:800;color:#8fa6bd}
+  .rprog b{color:#ffe3a3}
+
   /* result */
   .result{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:18px;background:radial-gradient(circle at 50% 40%,rgba(6,12,20,.86),rgba(2,5,9,.96))}
   .result.show{display:grid}
@@ -588,8 +663,9 @@
   .rstat div{background:rgba(10,18,29,.9);padding:9px 4px}
   .rstat b{display:block;font-size:17px;font-weight:900;color:#e9f7ff}
   .rstat span{display:block;font-size:10px;color:#8ba4bb;font-weight:700;margin-top:1px}
-  .rbtns{display:flex;gap:8px}
-  .rbtns .btn{flex:1;padding:10px}
+  .rbtns{display:flex;flex-wrap:wrap;gap:8px}
+  .rbtns .btn{flex:1 1 calc(50% - 4px);padding:10px}
+  .rbtns .btn.primary#nextStageBtn{flex:1 1 100%;background:linear-gradient(150deg,#ffe9a8,#fbbf24);color:#3a2600;border-color:transparent;box-shadow:0 12px 24px -16px #fbbf24}
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -617,6 +693,18 @@
   <section class="game" aria-label="보스 레이드">
 
     <div class="bosspanel" id="bosspanel">
+      <div class="modeswitch" role="tablist" aria-label="플레이 모드">
+        <button class="msbtn active" id="modeCamp" type="button" role="tab" aria-selected="true">🗺️ 캠페인</button>
+        <button class="msbtn" id="modeFree" type="button" role="tab" aria-selected="false">🎲 자유 도전</button>
+      </div>
+      <div class="campstrip" id="campStrip">
+        <div class="cstrip-top">
+          <span>🗺️ 캠페인 <b id="campProg">0 / 6</b></span>
+          <button class="cstrip-open" id="campMapBtn" type="button">지도 크게 보기 →</button>
+        </div>
+        <div class="cpath" id="campPath" aria-label="캠페인 6단계"></div>
+        <div class="cstrip-now" id="campNow"></div>
+      </div>
       <button class="tuttab" id="tabTut" type="button" aria-pressed="false">
         <span class="moon" aria-hidden="true">🌑</span>
         <span class="tt-tx"><b>호드르의 튜토리얼</b><span class="tt-sub">보스전 기믹 안내</span></span>
@@ -769,11 +857,11 @@
         <li><span class="cx" data-pc="q"></span><b>퀸 · 1</b><em>돌파로 아군 넘기</em></li>
         <li><span class="cx" data-pc="k"></span><b>킹 · 1</b><em>허수아비 1회 보호</em></li>
         <li id="codexWolf"><span class="cx wf">🐺</span><b>늑대 · HP 1~2</b><em>반쪽 나이트 도약</em></li>
-        <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · 뱀</b><em>삼키면 +1칸·+10 HP / 꼬리 절단</em></li>
+        <li id="codexJorm" style="display:none"><span class="cx">🐍</span><b>요르문간드 · HP 80</b><em>삼키면 +1칸·+10 HP · 독 15칸 / 꼬리 절단</em></li>
         <li id="codexPawn" style="display:none"><span class="cx">♟️</span><b>폰(?) · 3페이즈</b><em>폰(1)→퀸(1)→할로우 퀸(24) · 변신 1턴 · 킹 혼자면 3분 리듬 결전</em></li>
         <li id="codexGarm" style="display:none"><span class="cx">🔥</span><b>가름 · 지옥견</b><em>1칸 추격 · 5턴마다 2칸 돌진 + 2턴 지옥불 장판(통행 불가)</em></li>
         <li id="codexLoki" style="display:none"><span class="cx">🎭</span><b>로키 · 속임수</b><em>HP 8 · 8방향 2칸 · 분신 2체(구별 불가) · 본체 빔만 피해</em></li>
-        <li id="codexEld" style="display:none"><span class="cx">🔥</span><b>엘드요툰 · 16기 군단</b><em>병사 8(HP 2·폰) + 정예 8(HP 5·8방향 2칸·3턴 속박 장판) · 킹 없음</em></li>
+        <li id="codexEld" style="display:none"><span class="cx">🔥</span><b>엘드요툰 · 총 HP 104</b><em>병사 8(HP 4·폰) + 정예 8(HP 9·8방향 2칸·3턴 속박 장판) · 매 턴 3수 · 킹 없음</em></li>
       </ul>
       <button class="btn codex-btn" id="rulesBtn2" type="button">? 전체 규칙 보기</button>
     </div>
@@ -901,13 +989,13 @@
 
     <div class="sheet-body" id="rulesJorm" style="display:none">
       <h3>🎯 목표</h3>
-      <p>하단 백 진영의 기물로 상단에서 꿈틀대는 거대 뱀 <b>요르문간드(길이 6칸 · HP 40)</b>를 쓰러뜨리면 승리합니다. 머리가 내 기물을 <b>삼키면</b> 길이와 체력이 함께 늘어나니, 머리를 최대한 일찍 끊어야 합니다.</p>
+      <p>하단 백 진영의 기물로 상단에서 꿈틀대는 거대 뱀 <b>요르문간드(길이 6칸 · HP 80)</b>를 쓰러뜨리면 승리합니다. 후반부 보스로 상향되어 <b>삼키면 길이 +1 · 체력 +10</b>, <b>독은 한 번에 15칸</b>을 덮칩니다. 머리를 최대한 일찍 끊어야 합니다.</p>
 
       <h3>🐍 이동 — 머리를 따라 몸통이 따라옵니다</h3>
       <p>요르문간드는 머리가 <b>상하좌우 1칸</b>씩 전진하면 몸통과 꼬리 세그먼트가 <b>순서대로 그 칸을 따라옵니다</b>. 자기 몸통과 보드 밖으로는 갈 수 없습니다. 매 턴 <b>다음 머리 칸을 초록 예고 타일</b>로 미리 보여 줍니다.</p>
       <div class="rule-grid">
         <div class="rule-item"><b><span class="sym">🐍</span>이동하며 삼키기</b><span>예고된 머리 칸으로 전진해 그 칸의 기물을 삼킵니다. <b>삼키면 길이 +1, 최대 체력과 현재 체력 +10</b>. 머리에 내 킹이 있으면 패배합니다 (허수아비 대역이 1회 막아 줍니다).</span></div>
-        <div class="rule-item"><b><span class="sym">☠</span>독 던지기</b><span>보드 내 <b>랜덤 5칸</b>에 보라·초록 독 경고 타일을 띄우고, 다음 턴에 그 5칸을 독으로 때립니다. 그 칸의 기물은 제거되지만 <b>킹은 독에 즉사하지 않습니다</b> (펜리르 광역과 같은 규칙).</span></div>
+        <div class="rule-item"><b><span class="sym">☠</span>독 던지기</b><span>보드 내 <b>랜덤 15칸</b>에 보라·초록 독 경고 타일을 띄우고, 다음 턴에 그 15칸을 독으로 때립니다. 그 칸의 기물은 제거되지만 <b>킹은 독에 즉사하지 않습니다</b> (펜리르 광역과 같은 규칙).</span></div>
         <div class="rule-item"><b><span class="sym">💫</span>경직 · 방향 전환</b><span>머리 앞을 성벽으로 막으면 성벽이 부서지고 <b>요르문간드 -2 피해</b>에 그 턴 이동이 취소되며, 다음 턴은 몸을 추스르며 방향을 바꿉니다.</span></div>
       </div>
 
@@ -917,7 +1005,7 @@
         <div class="rule-item"><b><span class="sym">✝</span>비숍 광선 관통</b><span>광선이 요르문간드의 여러 칸을 지나가면 <b>맞은 칸마다 +2</b> 추가 피해(기본 6). 머리를 포함하면 머리 약점 +2도 더해집니다. 한 번에 즉사하지 않도록 <b>최대 14 피해</b>까지만 들어갑니다.</span></div>
         <div class="rule-item"><b><span class="sym">✂</span>꼬리 절단</b><span>머리가 아닌 <b>몸통·꼬리</b>를 폰 약점 찌르기·나이트 암살·일반 공격으로 때리면, 길이가 기본 6칸보다 길어져 있을 때 <b>길이 -1</b>로 성장을 견제합니다. (체력은 줄지 않습니다)</span></div>
       </div>
-      <p>요르문간드의 <b>머리·몸통 어느 칸을 공격해도 데미지가 들어갑니다.</b> 공격은 제자리 타격이라 기물이 남습니다. 반대로 <b>머리가 이동해 닿는 칸</b>과 <b>독 5칸</b>은 위험하니 예고를 보고 피하세요.</p>
+      <p>요르문간드의 <b>머리·몸통 어느 칸을 공격해도 데미지가 들어갑니다.</b> 공격은 제자리 타격이라 기물이 남습니다. 반대로 <b>머리가 이동해 닿는 칸</b>과 <b>독 15칸</b>은 위험하니 예고를 보고 피하세요.</p>
 
       <h3>♟ 6종 초능력은 그대로</h3>
       <table class="tbl">
@@ -993,15 +1081,15 @@
 
     <div class="sheet-body" id="rulesEld" style="display:none">
       <h3>🎯 목표 — 16기 군단 섬멸</h3>
-      <p>이번 보스는 혼자가 아닙니다. 체스 흑 진영처럼 <b>두 줄(7~8행)에 16기</b>가 서 있고, <b>킹은 없습니다</b>. 보스 측 <b>엘드요툰 16기를 모두 섬멸하면 승리</b>합니다. 내 킹이 잡히면 패배합니다.</p>
+      <p>이번 보스는 혼자가 아닙니다. 체스 흑 진영처럼 <b>두 줄(7~8행)에 16기</b>가 서 있고, <b>총 HP 104</b> · <b>킹은 없습니다</b>. 보스 측 <b>엘드요툰 16기를 모두 섬멸하면 승리</b>합니다. 내 킹이 잡히면 패배합니다.</p>
 
       <h3>🔥 유닛 구성</h3>
       <table class="tbl">
         <tr><th>유닛</th><th>HP</th><th>규칙</th></tr>
-        <tr><td>엘드요툰 병사<br><span style="font-size:10px;color:#93a6b8">앞줄 7행 · 8기</span></td><td><b>2</b></td><td><b>체스 폰과 똑같은 규칙</b> — 앞으로 1칸(첫 이동 2칸 선택 가능), 대각선 앞의 아군을 포획. 보드 끝에 닿으면 방향을 돌려 다시 내려옵니다.</td></tr>
-        <tr><td>엘드요툰 정예<br><span style="font-size:10px;color:#93a6b8">뒷줄 8행 · 8기</span></td><td><b>5</b></td><td><b>8방향 2칸 이동</b>(같은 군단 병사는 거인 걸음으로 넘어간다). <b>이동할 때마다 떠나온 칸에 「속박 장판」</b>을 남깁니다(3턴). 닿는 칸의 아군 기물을 포획합니다.</td></tr>
+        <tr><td>엘드요툰 병사<br><span style="font-size:10px;color:#93a6b8">앞줄 7행 · 8기</span></td><td><b>4</b></td><td><b>체스 폰과 똑같은 규칙</b> — 앞으로 1칸(첫 이동 2칸 선택 가능), 대각선 앞의 아군을 포획. 보드 끝에 닿으면 방향을 돌려 다시 내려옵니다.</td></tr>
+        <tr><td>엘드요툰 정예<br><span style="font-size:10px;color:#93a6b8">뒷줄 8행 · 8기</span></td><td><b>9</b></td><td><b>8방향 2칸 이동</b>(같은 군단 병사는 거인 걸음으로 넘어간다). <b>이동할 때마다 떠나온 칸에 「속박 장판」</b>을 남깁니다(3턴). 닿는 칸의 아군 기물을 포획합니다.</td></tr>
       </table>
-      <p>상단 HUD에 <b>남은 적 수(예: 16 / 16)</b>와 <b>총 남은 HP</b>가 함께 표시됩니다. 병사·정예 모두 <b>토큰마다 남은 HP 점</b>이 붙어 있습니다.</p>
+      <p>상단 HUD에 <b>남은 적 수(예: 16 / 16)</b>와 <b>총 남은 HP</b>(104/104)가 함께 표시됩니다. 병사·정예 모두 <b>토큰마다 남은 HP 점</b>이 붙어 있습니다.</p>
 
       <h3>⛓ 속박 장판</h3>
       <div class="rule-grid">
@@ -1010,16 +1098,16 @@
         <div class="rule-item"><b><span class="sym">⏱</span>3턴 지속</b><span>장판은 생긴 뒤 <b>3턴</b> 동안 유지됩니다. 묶인 기물이 잡히거나 장판이 사라지면 해제됩니다. 정예가 지나간 자리를 미리 보고 피하세요.</span></div>
       </div>
 
-      <h3>🔥 군단의 턴 — 매 보스 턴 2수</h3>
-      <p>플레이어가 1수를 두면, 엘드요툰 군단이 <b>2수</b>를 둡니다. ① <b>정예 1기</b> — 공격할 수 있으면 포획하고, 아니면 가장 가까운 아군을 향해 2칸 이동(+속박 장판), ② <b>병사 1기</b> — 대각선으로 잡을 수 있으면 포획하고, 아니면 가장 앞선 병사가 1칸 전진.<br>다음 두 수는 <b>붉은 예고 타일</b>로 미리 보여 줍니다.</p>
+      <h3>🔥 군단의 턴 — 매 보스 턴 3수</h3>
+      <p>플레이어가 1수를 두면, 엘드요툰 군단이 <b>3수</b>를 둡니다. ①·② <b>정예 2기</b> — 공격할 수 있으면 포획하고, 아니면 가장 가까운 아군을 향해 2칸 이동(+속박 장판), ③ <b>병사 1기</b> — 대각선으로 잡을 수 있으면 포획하고, 아니면 가장 앞선 병사가 1칸 전진.<br>다음 세 수는 <b>붉은 예고 타일</b>로 미리 보여 줍니다. (정예가 모두 쓰러지면 병사가 3수, 병사가 모두 쓰러지면 정예가 3수)
 
       <h3>♟ 6종 초능력은 그대로</h3>
       <table class="tbl">
         <tr><th>기물</th><th>공격</th><th>엘드요툰전 활용</th></tr>
-        <tr><td>♙ 폰</td><td><b>1</b></td><td><b>약점 찌르기</b> — 인접한 유닛을 찔러 <b>+3</b> (병사 HP 2는 즉사)</td></tr>
+        <tr><td>♙ 폰</td><td><b>1</b></td><td><b>약점 찌르기</b> — 인접한 유닛을 찔러 <b>+3</b> (병사 HP 4는 한 방에 1만 남습니다)</td></tr>
         <tr><td>♘ 나이트</td><td><b>1</b></td><td><b>암살</b> — 유닛 <b>칸에 착지하면 6 치명타</b>로 처치하고 그 칸을 차지합니다</td></tr>
         <tr><td>♗ 비숍</td><td><b>1</b></td><td><b>광선</b> — 경로의 <b>모든 유닛을 꿰뚫어 각각 6 피해</b> (군단 상대로 최고의 무기)</td></tr>
-        <tr><td>♖ 룩</td><td><b>1</b></td><td><b>성벽</b> — 정예(HP 5)의 2칸 진군로를 막습니다</td></tr>
+        <tr><td>♖ 룩</td><td><b>1</b></td><td><b>성벽</b> — 정예(HP 9)의 2칸 진군로를 막습니다</td></tr>
         <tr><td>♕ 퀸</td><td><b>1</b></td><td><b>돌파</b> — 아군을 넘어 붙어 때립니다. 병사부터 차례로 깎아 내세요</td></tr>
         <tr><td>♔ 킹</td><td><b>1</b></td><td><b>허수아비</b> — 잡히는 순간 폰이 대신 사라지고 킹은 탈출 (게임당 1회)</td></tr>
       </table>
@@ -1070,9 +1158,34 @@
       <div><b id="rsDmg">0</b><span>가한 피해</span></div>
       <div><b id="rsLost">0</b><span>잃은 기물</span></div>
     </div>
+    <div class="rprog" id="rsProg"></div>
     <div class="rbtns">
-      <button class="btn primary" id="againBtn" type="button">새 게임</button>
+      <button class="btn primary" id="nextStageBtn" type="button" style="display:none">🗺️ 다음 스테이지로</button>
+      <button class="btn" id="mapBtn" type="button">🗺️ 지도</button>
+      <button class="btn" id="againBtn" type="button">새 게임</button>
       <button class="btn" id="closeResult" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🗺️ 캠페인 월드맵 -->
+<div class="worldmap" id="worldmap" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+  <div class="wm-sheet">
+    <div class="wm-top">
+      <div>
+        <h2 id="wmTitle">🗺️ 캠페인 월드맵</h2>
+        <p class="wm-sub">앞 스테이지를 깨야 다음 보스가 열립니다 · 진행은 이 기기에 저장됩니다</p>
+      </div>
+      <button class="x" id="wmClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="wm-progress">
+      <div class="wm-bar"><i id="wmBarFill"></i></div>
+      <span id="wmProgTxt">0 / 6</span>
+    </div>
+    <div class="wm-path" id="wmPath"></div>
+    <div class="wmfoot">
+      <button class="btn" id="wmFreeBtn" type="button">🎲 자유 도전 — 폰(?) 포함 모든 보스</button>
+      <span>🎲 자유 도전에서는 폰(?)을 포함해 <b>모든 보스를 해금과 상관없이</b> 바로 고를 수 있습니다. (자유 도전의 승리는 지도 진행에 영향을 주지 않습니다)</span>
     </div>
   </div>
 </div>
@@ -1100,7 +1213,7 @@
     roar:  { i:'📢', n:'포효 넉백', cls:'' }
   };
   var JORM = {
-    BASE_LEN:6, BASE_HP:40, GROW_HP:10,
+    BASE_LEN:6, BASE_HP:80, GROW_HP:10, POISON:15,
     PLAN:{
       bite:  { i:'🐍', n:'삼키기 돌진', cls:'bite' },
       poison:{ i:'☠', n:'독 던지기', cls:'poison' },
@@ -1143,9 +1256,9 @@
     }
   };
 
-  /* 엘드요툰 — 불의 거인 16기 군단 (킹 없음 · 병사 HP 2 / 정예 HP 5) */
+  /* 엘드요툰 — 불의 거인 16기 군단 (킹 없음 · 병사 HP 4 / 정예 HP 9 · 매 턴 3수) */
   var ELD = {
-    SOLDIER_HP:2, ELITE_HP:5, BIND_TURNS:3, TOTAL:16,
+    SOLDIER_HP:4, ELITE_HP:9, BIND_TURNS:3, TOTAL:16, MOVES:3,
     PLAN:{
       march: { i:'🔥', n:'군단 행진', cls:'', mi:'🔥' },
       strike:{ i:'⚔', n:'군단 포획', cls:'eldcap', mi:'⚔' }
@@ -1171,6 +1284,179 @@
 
   function savedKind(){
     try{ var v = localStorage.getItem('bossRaidKind'); return (v==='jorm'||v==='fenrir'||v==='pawn'||v==='garm'||v==='loki'||v==='eld') ? v : null; }catch(e){ return null; }
+  }
+
+  /* ============ 🗺️ 캠페인 월드맵 ============ */
+  /* 6단계 순서 — 앞 스테이지를 깨야 다음 맵이 열린다. 폰(?)은 이 지도에 넣지 않고 자유 도전에만 둔다. */
+  var CAMP_KEY = 'bossRaidCampaign';
+  var CAMP_STAGES = [
+    { key:'tut',    em:'🌑', name:'호드르 튜토리얼', sub:'HÖÐR · TUTORIAL',              desc:'눈먼 신의 교관 — 6기물 초능력과 예고 타일을 직접 연습합니다.', cls:'tut' },
+    { key:'loki',   em:'🎭', name:'로키',            sub:'LOKI · 1×1 · HP 8',             desc:'분신 2체 · 위치 바꾸기 · 분신 빔. 체력바가 줄어드는 쪽이 본체입니다.', cls:'loki' },
+    { key:'garm',   em:'🔥', name:'가름',            sub:'GARM · 2×2 · HP 20',            desc:'5턴마다 지옥불 돌진, 떠난 자리에 2턴 장판. 좁은 길목을 피해 붙으세요.', cls:'garm' },
+    { key:'fenrir', em:'🐺', name:'펜리르',          sub:'FENRIR · 2×2 · HP 20',          desc:'늑대 4마리와 함께 움직이고 HP 10 이하에서 광폭화합니다.', cls:'fenrir' },
+    { key:'jorm',   em:'🐍', name:'요르문간드',      sub:'JÖRMUNGANDR · 길이 6 · HP 80',  desc:'삼키면 길이 +1 · 체력 +10, 독은 한 번에 15칸. 머리를 먼저 끊으세요.', cls:'jorm' },
+    { key:'eld',    em:'🔥', name:'엘드요툰',        sub:'ELDJOTUNN · 16기 · 총 HP 104',  desc:'매 턴 3수 · 병사 HP 4 · 정예 HP 9 · 8방향 2칸 + 3턴 속박 장판.', cls:'eld' }
+  ];
+
+  function campIdx(k){
+    for(var i=0;i<CAMP_STAGES.length;i++) if(CAMP_STAGES[i].key===k) return i;
+    return -1;
+  }
+  function campLoad(){
+    var out = [];
+    try{
+      var raw = localStorage.getItem(CAMP_KEY);
+      var arr = raw ? JSON.parse(raw) : null;
+      if(arr && arr.length){
+        arr.forEach(function(k){ if(campIdx(k)>=0 && out.indexOf(k)<0) out.push(k); });
+      }
+    }catch(e){ out = []; }
+    return { cleared: out };
+  }
+  function campSave(){
+    try{ localStorage.setItem(CAMP_KEY, JSON.stringify(CAMP.cleared)); }catch(e){}
+  }
+  function campCleared(k){ return campIdx(k)>=0 && CAMP.cleared.indexOf(k)>=0; }
+  function campUnlocked(k){
+    var i = campIdx(k);
+    if(i<0) return false;
+    if(i===0) return true;
+    return campCleared(CAMP_STAGES[i-1].key);
+  }
+  function campNext(k){
+    var i = campIdx(k);
+    return (i>=0 && i<CAMP_STAGES.length-1) ? CAMP_STAGES[i+1] : null;
+  }
+  function campProgress(){
+    var n = 0;
+    for(var i=0;i<CAMP_STAGES.length;i++) if(campCleared(CAMP_STAGES[i].key)) n++;
+    return n;
+  }
+  function campCurrent(){
+    for(var i=0;i<CAMP_STAGES.length;i++) if(!campCleared(CAMP_STAGES[i].key)) return CAMP_STAGES[i];
+    return null;
+  }
+  /* 승리 기록 — 잠긴 스테이지의 승리(자유 도전)는 지도 진행에 반영하지 않는다 */
+  function campClear(k){
+    if(campIdx(k)<0 || !campUnlocked(k)) return false;
+    if(campCleared(k)) return true;
+    CAMP.cleared.push(k);
+    campSave();
+    syncCampUI();
+    return true;
+  }
+  var CAMP = campLoad();
+  var MODE = 'camp';
+
+  function renderCampStrip(){
+    var cur = campCurrent(), prog = campProgress(), h = '';
+    CAMP_STAGES.forEach(function(s,i){
+      var cleared = campCleared(s.key), un = campUnlocked(s.key);
+      var cls = 'cnode' + (cleared?' cleared':'') + (un?'':' locked') + (cur && cur.key===s.key ? ' now' : '');
+      var label = (i+1)+'단계 '+s.name+' — '+(cleared?'클리어':(un?'도전 가능':'잠김'));
+      h += '<button class="'+cls+'" type="button" data-stage="'+s.key+'" aria-label="'+label+'" title="'+label+'">'
+        + '<span aria-hidden="true">'+(un?s.em:'🔒')+'</span>'
+        + '<span class="cn-num" aria-hidden="true">'+(cleared?'✓':(i+1))+'</span></button>';
+    });
+    var path = $('campPath');
+    path.innerHTML = h;
+    path.style.setProperty('--cprog', (prog>1 ? ((prog-1)/(CAMP_STAGES.length-1))*100 : 0) + '%');
+    $('campProg').textContent = prog + ' / ' + CAMP_STAGES.length;
+    $('campNow').innerHTML = cur
+      ? ('다음 목표 · <b>' + cur.em + ' ' + cur.name + '</b>')
+      : '<span class="done">🏆 캠페인 완주 — 6단계 모두 클리어!</span>';
+  }
+  function renderWorldMap(){
+    var prog = campProgress(), cur = campCurrent(), h = '';
+    CAMP_STAGES.forEach(function(s,i){
+      var cleared = campCleared(s.key), un = campUnlocked(s.key);
+      var cls = 'wmrow wm-row-' + s.cls + (cleared?' cleared':'') + (un?'':' locked') + (cur && cur.key===s.key ? ' now' : '');
+      var state = cleared ? '<span class="wmstate ok">클리어 ✓</span>' : (un ? '<span class="wmstate open">도전 가능</span>' : '<span class="wmstate lock">🔒 잠김</span>');
+      var go = cleared ? '↻ 다시 도전' : (un ? '▶ 도전' : '🔒 앞 스테이지 먼저');
+      h += '<div class="'+cls+'" data-stage="'+s.key+'">'
+        + '<button class="wmdot" type="button" data-stage="'+s.key+'" aria-label="'+(i+1)+'단계 '+s.name+'">'
+          + '<span aria-hidden="true">'+(un?s.em:'🔒')+'</span>'
+          + '<span class="wmnum" aria-hidden="true">'+(i+1)+'</span>'
+          + (cleared?'<span class="wmchk" aria-hidden="true">✓</span>':'')
+        + '</button>'
+        + '<div class="wmcard">'
+          + '<div class="wmch"><b>'+(i+1)+'. '+s.name+'</b>'+state+'</div>'
+          + '<em>'+s.sub+'</em>'
+          + '<p>'+s.desc+'</p>'
+          + '<button class="wmgo'+(un?'':' off')+'" type="button" data-stage="'+s.key+'"'+(un?'':' disabled')+'>'+go+'</button>'
+        + '</div>'
+      + '</div>';
+    });
+    $('wmPath').innerHTML = h;
+    $('wmPath').style.setProperty('--wprog', (prog/CAMP_STAGES.length*100) + '%');
+    $('wmBarFill').style.width = Math.round(prog/CAMP_STAGES.length*100) + '%';
+    $('wmProgTxt').textContent = prog + ' / ' + CAMP_STAGES.length + (prog===CAMP_STAGES.length ? ' 🏆' : '');
+  }
+  function syncCampUI(){
+    renderCampStrip();
+    if($('worldmap').classList.contains('show')) renderWorldMap();
+  }
+  function openWorldMap(){
+    $('result').classList.remove('show');
+    renderWorldMap();
+    var box = $('worldmap');
+    box.classList.add('show');
+    box.scrollTop = 0;
+    document.body.classList.add('wm-on');
+  }
+  function closeWorldMap(){
+    $('worldmap').classList.remove('show');
+    document.body.classList.remove('wm-on');
+  }
+  function syncModeUI(){
+    var camp = (MODE!=='free'), isTut = !!TUT;
+    $('modeCamp').classList.toggle('active', camp);
+    $('modeFree').classList.toggle('active', !camp);
+    $('modeCamp').setAttribute('aria-selected', camp?'true':'false');
+    $('modeFree').setAttribute('aria-selected', camp?'false':'true');
+    document.body.classList.toggle('freemode', !camp);
+    $('campStrip').style.display = (camp && !isTut) ? '' : 'none';
+    $('tabTut').style.display = camp ? 'none' : '';
+    var tabs = document.querySelector('.bosstabs');
+    if(tabs) tabs.style.display = camp ? 'none' : '';
+    if(camp) renderCampStrip();
+    else tabsOverflow();
+  }
+  function setMode(m){
+    var next = (m==='free') ? 'free' : 'camp';
+    if(next==='free' && TUT){
+      var k0 = (S && S.kind) || 'fenrir';
+      tutExit();
+      newGame(k0);
+    }
+    MODE = next;
+    syncModeUI();
+  }
+  /* 지도·미니 경로에서 스테이지 시작 */
+  function startStage(key){
+    var st = null;
+    for(var i=0;i<CAMP_STAGES.length;i++) if(CAMP_STAGES[i].key===key) st = CAMP_STAGES[i];
+    if(!st) return;
+    if(!campUnlocked(key)){
+      toast('🔒 앞 스테이지를 먼저 클리어하세요', false);
+      beep(120,0.16,'square',0.05);
+      return;
+    }
+    var busy = (S && !S.over && !TUT && S.turn > 1);
+    if(busy){
+      var msg = (S.kind===key) ? '진행 중인 전투를 처음부터 다시 시작할까요?' : ('진행 중인 전투를 버리고 ' + st.name + ' 전투를 시작할까요?');
+      if(!confirm(msg)) return;
+    }
+    closeWorldMap();
+    $('result').classList.remove('show');
+    MODE = 'camp';
+    syncModeUI();
+    if(key==='tut'){
+      if(TUT) tutGoto(0); else tutOpen();
+      return;
+    }
+    try{ localStorage.setItem('bossRaidKind', key); }catch(e){}
+    newGame(key);
   }
 
   function newGame(kind, keepTut){
@@ -1247,7 +1533,7 @@
     S.boss.plan = chooseBossPlan();
     buildStrip();
     if(k==='jorm'){
-      pushLog('새 게임을 시작합니다. 요르문간드 길이 6 · HP 40.', 'sys');
+      pushLog('새 게임을 시작합니다. 요르문간드 길이 6 · HP 80 · 독 15칸.', 'sys');
       pushLog('예고: ' + planLabel(S.boss.plan) + ' — 초록·보라 타일을 확인하세요.', 'boss');
     } else if(k==='pawn'){
       pushLog('새 게임을 시작합니다. 폰(?) 페이즈 1/3 · 평범한 폰 (HP 1).', 'sys');
@@ -1267,7 +1553,7 @@
     }
     render();
     if(k==='jorm'){
-      hint('기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.');
+      hint('기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 15칸입니다.');
     } else if(k==='pawn'){
       hint('기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다. 한 대 맞히면 <b>변신</b>이 시작됩니다(보스 다음 턴 1회 소모).');
     } else if(k==='garm'){
@@ -1275,7 +1561,7 @@
     } else if(k==='loki'){
       hint('기물을 선택하세요. <b>금빛 예고 타일</b>이 다음 로키의 빔·이동 범위입니다. 분신은 본체와 <b>똑같이</b> 보입니다.');
     } else if(k==='eld'){
-      hint('기물을 선택하세요. <b>붉은 예고 타일</b>이 군단의 다음 두 수이고, <b>⛓ 속박 장판</b> 위에 서면 그 기물은 움직일 수 없습니다.');
+      hint('기물을 선택하세요. <b>붉은 예고 타일</b>이 군단의 다음 세 수이고, <b>⛓ 속박 장판</b> 위에 서면 그 기물은 움직일 수 없습니다.');
     } else {
       hint('기물을 선택하세요. <b>붉게 깜빡이는 칸</b>은 다음 펜리르 행동 범위입니다.');
     }
@@ -1768,7 +2054,7 @@
   function chooseJormPlan(){
     var b=S.boss;
     if(b.stun) return { kind:'recover' };
-    if(b.poisonCd<=0) return { kind:'poison', tiles:pickPoisonTiles(5) };
+    if(b.poisonCd<=0) return { kind:'poison', tiles:pickPoisonTiles(JORM.POISON) };
     var segs=b.segs, best=null;
     ORTH.forEach(function(d){
       var nr=b.r+d[0], nc=b.c+d[1];
@@ -2551,9 +2837,23 @@
     var pick=capBest||moveBest;
     return pick ? { id:pick.id, r:pick.r, c:pick.c, cap:pick.kind==='cap' } : null;
   }
-  function eldPickSoldier(taken){
-    taken = taken || {};
-    var sols=S.units.filter(function(u){ return u.alive && u.kind==='soldier'; });
+  function eldPickElite(taken, used){
+    taken = taken || {}; used = used || {};
+    var elites=S.units.filter(function(u){ return u.alive && u.kind==='elite' && !used[u.id]; });
+    var capBest=null, moveBest=null;
+    elites.forEach(function(u){
+      var a=eldEliteAction(u);
+      if(!a || taken[sq(a.r,a.c)]) return;   /* 이미 다른 유닛이 차지할 칸은 비워 둔다 */
+      a.id=u.id; a.elite=true;
+      if(a.kind==='cap'){ if(!capBest || a.sc>capBest.sc) capBest=a; }
+      else if(!moveBest || a.sc>moveBest.sc) moveBest=a;
+    });
+    var pick=capBest||moveBest;
+    return pick ? { id:pick.id, r:pick.r, c:pick.c, cap:pick.kind==='cap', elite:true } : null;
+  }
+  function eldPickSoldier(taken, used){
+    taken = taken || {}; used = used || {};
+    var sols=S.units.filter(function(u){ return u.alive && u.kind==='soldier' && !used[u.id]; });
     var capBest=null;
     sols.forEach(function(u){
       var k=eldSoldierCapture(u);
@@ -2582,12 +2882,17 @@
     });
     return front ? { id:front.id, r:front.r, c:front.c, cap:false } : null;
   }
+  /* 매 보스 턴 3수 — 정예 2수 + 병사 1수 (한쪽이 전멸하면 남은 쪽이 3수) */
   function chooseEldPlan(){
-    var acts=[], taken={};
-    var elite=eldPickElite();
-    if(elite){ acts.push(elite); taken[sq(elite.r, elite.c)]=1; }
-    var soldier=eldPickSoldier(taken);
-    if(soldier){ acts.push(soldier); taken[sq(soldier.r, soldier.c)]=1; }
+    var acts=[], taken={}, used={};
+    var MOVES = ELD.MOVES || 3;
+    for(var i=0;i<MOVES;i++){
+      var a = (i<2) ? eldPickElite(taken, used) : null;
+      if(!a) a = eldPickSoldier(taken, used);
+      if(!a) a = eldPickElite(taken, used);
+      if(!a) break;
+      acts.push(a); taken[sq(a.r, a.c)]=1; used[a.id]=1;
+    }
     var cap = acts.some(function(a){ return a.cap; });
     return { kind: cap ? 'strike' : 'march', acts:acts };
   }
@@ -3383,7 +3688,7 @@
       }
       var echips = '<span class="wchip">⚔ 병사 <b>'+eldAliveOf('soldier')+'</b> · 🔥 정예 <b>'+eldAliveOf('elite')+'</b></span>'
         + '<span class="wchip'+(S.binds.length?'':' dead')+'">⛓ 속박 장판 <b>'+S.binds.length+'칸</b></span>'
-        + '<span class="sub" style="color:#93a6b8">군단은 매 턴 2수 · 장판 3턴</span>';
+        + '<span class="sub" style="color:#93a6b8">군단은 매 턴 3수 · 장판 3턴</span>';
       $('wolfline').innerHTML = echips;
       return;
     }
@@ -3434,6 +3739,7 @@
         $('nextTag').textContent = planLabel(b.plan);
         var jtiles = planTiles(b.plan).map(sqName);
         var jshow = jtiles.slice(0,6).join(' · ') + (jtiles.length>6?' 외 '+(jtiles.length-6)+'칸':'');
+        if(b.plan.kind==='poison') jshow = '독 ' + jtiles.length + '칸 — ' + jshow;
         $('nextTiles').textContent = jshow || '몸을 추스릅니다';
       }
       $('wolfline').innerHTML = '<span class="wchip">🐍 몸통 <b>'+b.segs.length+'</b>칸</span>'
@@ -4164,7 +4470,7 @@
       if(guarded) pushLog('♔ 킹은 독을 버텼다. (삼키기·늑대에게만 잡힌다)', 'sys');
       if(killed.length) pushLog('☠ 독에 '+killed.join(' · ')+' 제거', 'boss');
       toast('요르문간드의 독 던지기!', false);
-      pushLog('☠ 독 던지기 — 경고한 5칸을 독으로 덮쳤다', 'boss');
+      pushLog('☠ 독 던지기 — 경고한 15칸을 독으로 덮쳤다', 'boss');
       b.poisonCd = 3;
       render();
       return;
@@ -4458,7 +4764,7 @@
     if(q && q.alive){ select(q); return; }
     S.sel=null; S.qBreak=false; render();
     hint(isJorm()
-      ? '기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 5칸입니다.'
+      ? '기물을 선택하세요. <b>초록 타일</b>은 머리 이동 칸, <b>보라 타일</b>은 다음 독 15칸입니다.'
       : (isPawn()
         ? '기물을 선택하세요. <b>보라 예고 타일</b>이 다음 폰(?) 행동 범위입니다.'
         : (isGarm()
@@ -6310,12 +6616,37 @@
     $('rsTurn').textContent = S.turn;
     $('rsDmg').textContent = S.stats.dmg;
     $('rsLost').textContent = S.stats.lost;
+    /* 🗺️ 캠페인 — 승리한 스테이지를 기록하고 다음 스테이지를 연다 */
+    var nextBtn = $('nextStageBtn'), nxt = null;
+    if(win){ campClear(S.kind); nxt = campNext(S.kind); }
+    if(nxt && campUnlocked(nxt.key)){
+      nextBtn.style.display = '';
+      nextBtn.dataset.stage = nxt.key;
+      nextBtn.textContent = '🗺️ 다음 스테이지로 · ' + nxt.em + ' ' + nxt.name;
+      $('rsProg').innerHTML = '캠페인 <b>' + campProgress() + ' / ' + CAMP_STAGES.length + '</b> · 다음은 ' + nxt.em + ' ' + nxt.name;
+    } else {
+      nextBtn.style.display = 'none';
+      nextBtn.dataset.stage = '';
+      if(win && campProgress()===CAMP_STAGES.length){
+        $('rsProg').innerHTML = '🏆 캠페인 <b>' + campProgress() + ' / ' + CAMP_STAGES.length + '</b> — 6단계 완주!';
+      } else if(win && campCleared(S.kind)){
+        $('rsProg').innerHTML = '캠페인 <b>' + campProgress() + ' / ' + CAMP_STAGES.length + '</b>';
+      } else if(win){
+        $('rsProg').innerHTML = '🎲 자유 도전 승리 — 캠페인 지도 진행에는 반영되지 않습니다';
+      } else {
+        $('rsProg').innerHTML = '';
+      }
+    }
     $('result').classList.add('show');
   }
 
   /* ============ keyboard ============ */
   function onKey(e){
     if(LS && LS.mode) return;
+    if($('worldmap').classList.contains('show')){
+      if(e.key==='Escape') closeWorldMap();
+      return;
+    }
     if($('rules').classList.contains('show')){
       if(e.key==='Escape') closeRules();
       return;
@@ -6399,7 +6730,7 @@
       hint:'검기는 박자 정박에 도착합니다. 화면을 검기 쪽으로 끌거나 방향 버튼·WASD·방향키로 검을 돌려 정박에 맞추면 PERFECT.' },
     { key:'done', title:'수료 — 어둠 속의 눈',
       speech:'여기까지다. 이제 어둠 속에서도 네가 먼저 본다. …가서, 짐승들을 베어라.',
-      goal:'수료했습니다. 원하는 보스를 골라 전투를 시작하세요.' }
+      goal:'수료했습니다 — 다음 스테이지(🎭 로키)로 넘어가거나, 월드맵·자유 도전에서 다른 보스를 고르세요.' }
   ];
 
   /* 보스 기믹 브리핑 — 새 보스는 여기에 한 칸 추가 (name/tag/points) */
@@ -6409,8 +6740,9 @@
       'HP 10(절반) 이하에서 2페이즈 광폭화 — 2칸 도약이 매 턴, 절규 해금, 포효 넉백.',
       '휩쓸기·절규 같은 광역은 킹을 죽이지 못한다. 킹은 몸에 밟히거나 늑대에게 물릴 때만.'
     ]},
-    { cls:'jor', name:'🐍 요르문간드', tag:'길이 6 · HP 40', points:[
+    { cls:'jor', name:'🐍 요르문간드', tag:'길이 6 · HP 80 · 독 15칸', points:[
       '머리가 나가면 몸통이 따라오는 뱀 이동 — 삼키면 길이 +1, HP +10.',
+      '독 던지기는 보드의 랜덤 15칸을 덮친다 — 보라·초록 예고 타일을 보고 빠져나가야 한다.',
       '머리를 직접 때리면 +2. 비숍 광선은 몸통을 꿰뚫어 칸당 +2(최대 14).',
       '길이가 늘었을 때 몸통·꼬리를 때리면 꼬리 절단(길이 -1).'
     ]},
@@ -6432,9 +6764,9 @@
       '「위치 바꾸기」로 본체와 분신이 자리를 맞바꾼다 (예고 없음).',
       '「분신 빔」은 모두가 3칸 빔을 쏘지만, 본체의 빔만 처치한다 — 분신의 빔은 무해하다.'
     ]},
-    { cls:'eld', name:'🔥 엘드요툰', tag:'16기 군단 · 킹 없음', points:[
-      '앞줄 병사 8기(HP 2·폰 규칙)와 뒷줄 정예 8기(HP 5·8방향 2칸) — 둘을 모두 섬멸하면 승리.',
-      '매 보스 턴에 군단이 2수를 둔다 (정예 1 + 병사 1). 다음 두 수는 붉은 예고 타일.',
+    { cls:'eld', name:'🔥 엘드요툰', tag:'16기 군단 · 총 HP 104', points:[
+      '앞줄 병사 8기(HP 4·폰 규칙)와 뒷줄 정예 8기(HP 9·8방향 2칸) — 모두 섬멸하면 승리.',
+      '매 보스 턴에 군단이 3수를 둔다 (정예 2 + 병사 1). 다음 세 수는 붉은 예고 타일.',
       '정예가 떠나온 칸에 3턴짜리 ⛓ 속박 장판 — 아군은 올라갈 수 있지만 그동안 움직이지 못한다.',
       '비숍 광선은 경로의 모든 유닛을 꿰뚫어 각각 6 피해 — 군단 상대의 핵심 무기.'
     ]}
@@ -6490,8 +6822,7 @@
   /* ---- 화면(브랜드·탭·안내판) ---- */
   function tutApplyChrome(){
     document.body.classList.add('tut');
-    document.body.classList.remove('jorm','pawnx','garmx','lokix','eldx');
-    ['tabFenrir','tabJorm','tabPawn','tabGarm','tabLoki','tabEld'].forEach(function(id){
+    document.body.classList.remove('jorm','pawnx','garmx','lokix','eldx');    ['tabFenrir','tabJorm','tabPawn','tabGarm','tabLoki','tabEld'].forEach(function(id){
       var el = $(id); if(!el) return;
       el.classList.remove('active'); el.setAttribute('aria-selected','false');
     });
@@ -6503,6 +6834,7 @@
     $('brandSub').textContent = 'HÖÐR · TUTORIAL';
     document.title = '초능력 체스 · 호드르의 튜토리얼';
     $('newBtn').textContent = '다시';
+    syncModeUI();
   }
   function tutExit(){
     TUT = null;
@@ -6511,6 +6843,7 @@
     var p = $('tutPanel'); if(p) p.classList.remove('show');
     var tt = $('tabTut'); if(tt){ tt.classList.remove('active'); tt.setAttribute('aria-pressed','false'); }
     $('newBtn').textContent = '새 게임';
+    syncModeUI();
   }
   function tutDecorate(){
     if(!TUT) return;
@@ -6616,6 +6949,7 @@
     $('tutTitle').textContent = d.title;
     $('tutStep').textContent = (TUT.step+1) + ' / ' + TUT_STEPS.length;
     $('tutSpeech').textContent = d.speech || '';
+    if(d.key==='done' && campUnlocked('tut')) campClear('tut');   /* 수료 화면 → 캠페인 1단계 클리어 */
     var g = $('tutGoal');
     g.textContent = TUT.solved ? ('✅ ' + (TUT.doneMsg || d.goal)) : ('🎯 ' + (TUT.goalOverride || d.goal));
     g.classList.toggle('ok', !!TUT.solved);
@@ -6633,13 +6967,10 @@
       btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
         + '<button class="tpbtn primary" type="button" data-tut="parry">⚔ 검기 막기 연습</button>';
     } else if(d.key==='done'){
-      btns = '<button class="tpbtn" type="button" data-tut="again">↺ 처음부터</button>'
-        + '<button class="tpbtn primary" type="button" data-tut="boss" data-kind="fenrir">🐺 펜리르</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="jorm">🐍 요르문간드</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="pawn">♟️ 폰(?)</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="garm">🔥 가름</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="loki">🎭 로키</button>'
-        + '<button class="tpbtn" type="button" data-tut="boss" data-kind="eld">🔥 엘드요툰</button>';
+      btns = '<button class="tpbtn primary" type="button" data-tut="stage" data-kind="loki">🗺️ 다음 스테이지로 · 🎭 로키</button>'
+        + '<button class="tpbtn" type="button" data-tut="map">🗺️ 월드맵</button>'
+        + '<button class="tpbtn" type="button" data-tut="again">↺ 처음부터</button>'
+        + '<button class="tpbtn" type="button" data-tut="free">🎲 자유 도전</button>';
     } else {
       btns = '<button class="tpbtn" type="button" data-tut="prev">← 이전</button>'
         + (TUT.solved
@@ -6656,6 +6987,9 @@
     if(act==='next' || act==='skip'){ tutGoto(TUT.step+1); return; }
     if(act==='again'){ tutGoto(0); return; }
     if(act==='parry'){ tutStartParry(); return; }
+    if(act==='map'){ openWorldMap(); return; }
+    if(act==='free'){ setMode('free'); return; }
+    if(act==='stage'){ startStage(b.getAttribute('data-kind') || 'loki'); return; }
     if(act==='boss'){
       var k = b.getAttribute('data-kind');
       tutExit();
@@ -6892,6 +7226,10 @@
   abtnEl.addEventListener('click', onAbility);
   boardEl.addEventListener('keydown', onKey);
   document.addEventListener('keydown', function(e){
+    if($('worldmap').classList.contains('show')){
+      if(e.key==='Escape') closeWorldMap();
+      return;
+    }
     if(e.key==='Escape' && !$('rules').classList.contains('show') && !$('result').classList.contains('show')) cancelMode();
     if(document.activeElement!==boardEl) return;
     onKey(e);
@@ -6904,6 +7242,29 @@
   });
   $('againBtn').addEventListener('click', function(){ newGame(S.kind); });
   $('closeResult').addEventListener('click', function(){ $('result').classList.remove('show'); });
+
+  /* 🗺️ 캠페인 — 모드 전환 · 지도 · 다음 스테이지 */
+  $('modeCamp').addEventListener('click', function(){ setMode('camp'); });
+  $('modeFree').addEventListener('click', function(){ setMode('free'); });
+  $('campMapBtn').addEventListener('click', openWorldMap);
+  $('wmClose').addEventListener('click', closeWorldMap);
+  $('mapBtn').addEventListener('click', openWorldMap);
+  $('wmFreeBtn').addEventListener('click', function(){
+    closeWorldMap();
+    setMode('free');
+    toast('🎲 자유 도전 — 위 보스 칩에서 원하는 보스를 고르세요', true);
+  });
+  $('nextStageBtn').addEventListener('click', function(){
+    var k = this.dataset.stage;
+    if(k){ startStage(k); } else { openWorldMap(); }
+  });
+  function onStageClick(e){
+    var b = e.target.closest ? e.target.closest('[data-stage]') : null;
+    if(!b) return;
+    startStage(b.getAttribute('data-stage'));
+  }
+  $('wmPath').addEventListener('click', onStageClick);
+  $('campPath').addEventListener('click', onStageClick);
 
   function openRules(){ $('rules').classList.add('show'); }
   function closeRules(){ $('rules').classList.remove('show'); }
@@ -6936,6 +7297,7 @@
     for(var i=0;i<nodes.length;i++){ nodes[i].innerHTML = pieceSvg(nodes[i].getAttribute('data-pc'), true); }
   })();
   newGame(savedKind() || 'fenrir');
+  syncModeUI();
   tutBadgeSync();
   tabsOverflow();
   window.addEventListener('resize', function(){ /* layout is CSS-driven */ });
