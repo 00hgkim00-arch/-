@@ -1113,7 +1113,8 @@ function castSkill(){
 
 /* ---------- boss ---------- */
 function spawnBoss(b){
-  var p = spawnPoint();
+  var a = Math.random()*Math.PI*2, d = rnd(250,320);
+  var p = { x: clamp(P.x+Math.cos(a)*d, 90, WORLD.w-90), y: clamp(P.y+Math.sin(a)*d, 90, WORLD.h-90) };
   var e = { boss:true, id:b.id, name:b.name, type:'boss',
     x:p.x, y:p.y, r:b.r, col:b.col, col2:b.col2, maxHp:b.hp, hp:b.hp,
     spd:b.spd, dmg:b.dmg, gold:b.gold, pats:b.pats, cd:b.cd, patT:2.2, pi:0,
