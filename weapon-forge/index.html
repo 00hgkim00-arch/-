@@ -255,6 +255,30 @@
     opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;max-width:90%;text-overflow:ellipsis;overflow:hidden}
   #toast.on{opacity:1;transform:translate(-50%,0)}
   .hide{display:none!important}
+
+  /* ---------- forge skills ---------- */
+  .skpanel{margin-top:12px;border-radius:15px;border:1px solid var(--line);background:rgba(255,168,92,.045);padding:11px 12px}
+  .skhead{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:800;color:#ffd9ae}
+  .skhead small{font-size:9.5px;color:#a3907e;font-weight:700}
+  .skr{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,168,92,.1)}
+  .skr .lv{font-size:10px;font-weight:900;color:#ffcf8a;min-width:24px;font-variant-numeric:tabular-nums}
+  .skr b{font-size:11.5px;font-weight:800;color:#ffe9cc}
+  .skr small{font-size:9.5px;color:#9d8570;font-weight:600;margin-left:auto;text-align:right;line-height:1.35}
+  .skr .sdot{font-size:8px;font-weight:900;color:#8ef0a8;letter-spacing:.06em}
+  .skr.on{border-color:rgba(255,199,107,.35);background:linear-gradient(90deg,rgba(255,199,107,.14),rgba(255,199,107,.03))}
+  .skr.lock{opacity:.45}
+  .skr.lock b{color:#a3907e}
+  .skr.lock .sdot{color:#8d7460}
+  .sknote{margin-top:7px;font-size:9.5px;color:#8d7460;line-height:1.5}
+  .skgain{margin-top:6px;text-align:center;font-size:11px;font-weight:800;color:#ffe0a8;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+  .skloss{margin-top:6px;text-align:center;font-size:10.5px;font-weight:800;color:#c9a18c}
+  .raterisk{margin-top:2px;font-size:9.5px;font-weight:800;color:#ff9a8a;line-height:1.45}
+  .cxsk{margin-top:5px;font-size:9.5px;font-weight:800;color:#c9a97f;line-height:1.5}
+  .skchip{position:absolute;right:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:5;pointer-events:none;
+    display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:80%}
+  .skchip em{font-style:normal;font-size:9px;font-weight:800;padding:2px 6px;border-radius:7px;
+    background:rgba(12,8,5,.72);border:1px solid rgba(255,168,92,.16);color:#7d6a5a;white-space:nowrap}
+  .skchip em.on{color:#ffe0a8;border-color:rgba(255,199,107,.42);background:rgba(255,199,107,.14)}
 </style>
 </head>
 <body>
@@ -278,6 +302,7 @@
       <div class="bosshud" id="bossHud"><div class="bn" id="bossName"></div><div class="bb"><i id="bossFill"></i></div></div>
     </div>
     <div class="wchip" id="wChip"></div>
+    <div class="skchip" id="skChip"></div>
     <div id="joyBase"><div id="joyKnob"></div></div>
     <div class="battlehint" id="battleHint">화면을 드래그해 이동 · 공격은 자동</div>
     <div class="banner" id="banner"><div class="b1"></div><div class="b2"></div><div class="b3"></div></div>
@@ -469,10 +494,12 @@ function nextFloor(){ return RUN ? Math.min(21, RUN.floor) : 1; }
 function curMaxHp(){ return RUN ? (100 + RUN.hpup*20) : 100; }
 function curSpeed(){ return 188 + (RUN? RUN.spdup*22 : 0); }
 function wpnDmg(base){ return RUN ? base * (1 + RUN.level*0.17) * (RUN.broken?0.66:1) : base; }
-function upgradeCost(){ return RUN ? Math.round(30 + RUN.level*20 + Math.pow(RUN.level,1.6)) : 0; }
+function upgradeCost(){ return RUN ? 10 : 0; }
 function upRates(lv){
-  var destroy = Math.min(26, 8 + lv*1.45) / 100;
-  var drop = 0.25, great = 0.10;
+  /* 10골드 고정 · 단계가 오를수록 하락·파괴가 급격히 커진다 */
+  var destroy = Math.min(0.30, 0.06 + lv*0.017);
+  var drop = Math.min(0.42, 0.36 + lv*0.004);
+  var great = Math.max(0.06, 0.10 - lv*0.002);
   var success = Math.max(0.05, 1 - destroy - drop - great);
   return { great:great, success:success, drop:drop, destroy:destroy };
 }
@@ -538,7 +565,8 @@ function renderMenu(){
   });
   h += '</div>';
   h += '<div class="card" style="margin-top:8px;padding:10px 12px;font-size:11px;color:#b49a80;line-height:1.55" id="wdesc">'+
-       (WM[selWeapon].desc) + '</div>';
+       (WM[selWeapon].desc) +
+       '<div class="cxsk">'+weaponSkills(selWeapon).map(function(s){ return '+'+s.lv+' '+s.name; }).join(' · ')+'</div></div>';
 
   h += '<div style="margin-top:14px;display:grid;gap:8px">';
   if(hasRun){
@@ -593,7 +621,9 @@ function showHelp(){
       '</div>'+
       '<p style="margin:0 0 8px">층마다 정해진 수의 적을 처치하면 클리어. 클리어하면 골드를 받고 <b>대장간</b>에서 강화·구매를 한 뒤 다음 층으로 내려갑니다.</p>'+
       '<p style="margin:0 0 8px">죽으면 <b>층수·골드·강화</b>가 모두 초기화됩니다. 영구 저장되는 것은 <b>무기 해금</b>과 <b>도감 기록</b>뿐.</p>'+
+      '<p style="margin:0 0 6px">강화 비용은 <b>어느 단계든 10골드</b>. 대신 성공률이 낮고, 단계가 높을수록 실패·하락·파괴 확률이 크게 오릅니다.</p>'+
       '<p style="margin:0 0 6px">강화 결과는 네 가지 — 대성공(+2), 성공(+1), 실패·하락(-1), 실패·파괴. 파괴되면 <b>+0 부서진 무기</b>가 되어 공격력 34%가 줄지만, 상점에서 복구하거나 다시 강화할 수 있습니다.</p>'+
+      '<p style="margin:0 0 6px">무기가 <b>+5 · +10 · +15강</b>에 닿을 때마다 고유 스킬이 하나씩 열려 전투 중 자동으로 발동합니다. 강화가 내려가면 그 스킬도 다시 잠깁니다.</p>'+
       '<p style="margin:0">20층 메인 보스를 어떤 무기로든 잡으면 <b>미해금 무기 1종</b>이 열립니다.</p>'+
     '</div>',
     [{label:'닫기', primary:true, fn:closeModal}]);
@@ -648,6 +678,7 @@ function renderForge(){
          rateRow('s','성공','+1강', r.success+(useS?0.15:0))+
          rateRow('d','실패·하락','-1강', Math.max(0,r.drop-(useS?0.15:0)))+
          rateRow('x','실패·파괴','+0', r.destroy)+
+         (r.destroy>=0.2 ? '<div class="raterisk">⚠ 파괴 위험 '+Math.round(r.destroy*100)+'% · 방지권 없이 실패하면 +0 부서진 무기</div>' : '')+
        '</div>'+
        '<div class="toggles">'+
          '<button class="tog '+(useG?'on':'')+' '+(guardN>0?'':'off')+'" id="togGuard">🛡 방지권 <span class="n">'+guardN+'</span></button>'+
@@ -656,7 +687,10 @@ function renderForge(){
        '<button class="bigbtn upgbtn" id="upgBtn" '+(canPay?'':'disabled')+'>'+
          (lv>=MAXLV?'최대 강화 (+'+MAXLV+')':'강화 시도 · 🪙 '+num(cost))+'</button>'+
        '<div class="uplog" id="uplog">'+(forgeLog?forgeLog:'')+'</div>'+
+       '<div style="margin-top:6px;text-align:center;font-size:9.5px;color:#8d7460">강화 비용은 단계와 상관없이 항상 10골드</div>'+
      '</div>';
+
+  h += skillPanelHTML();
 
   h += '<div class="sec-title">🛒 상점 <small>이번 런에서만 유효</small></div><div class="shop">';
   SHOP.forEach(function(it){
@@ -708,6 +742,19 @@ function rateRow(cls, name, effect, p){
   var pct = Math.round(p*1000)/10;
   return '<div class="rate '+cls+'"><span>'+name+'</span><span class="bar"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><b>'+pct+'%</b></div>';
 }
+function skillPanelHTML(){
+  if(!RUN) return '';
+  var lv = RUN.level, list = weaponSkills(RUN.weapon);
+  var h = '<div class="skpanel"><div class="skhead">✦ 해금 스킬 <small>5 · 10 · 15강에서 자동 발동</small></div>';
+  list.forEach(function(s){
+    var on = lv >= s.lv;
+    h += '<div class="skr '+(on?'on':'lock')+'"><span class="lv">+'+s.lv+'</span><b>'+s.name+'</b>'+
+         '<small>'+(on? s.short+' · '+s.cd.toFixed(1)+'초' : '잠김 · +'+s.lv+'강 필요')+'</small>'+
+         '<span class="sdot">'+(on?'ON':'🔒')+'</span></div>';
+  });
+  h += '<div class="sknote">강화가 하락·파괴되어 단계가 내려가면 해당 스킬도 다시 잠깁니다.</div></div>';
+  return h;
+}
 
 function sparkBurst(){
   var box = $('sparkfx'); if(!box) return;
@@ -728,6 +775,7 @@ function doUpgrade(){
   if(!RUN) return;
   var cost = upgradeCost();
   if(RUN.level >= MAXLV || RUN.gold < cost) return;
+  var lvBefore = RUN.level;
   RUN.gold -= cost;
   var useG = !!RUN.useGuard && RUN.guard>0;
   var useS = !!RUN.useScroll && RUN.scroll>0;
@@ -762,6 +810,13 @@ function doUpgrade(){
     }
   }
   forgeLog = '<span class="r '+cls+'">'+txt+'</span>';
+  var gained = weaponSkills(RUN.weapon).filter(function(s){ return s.lv > lvBefore && s.lv <= RUN.level; });
+  var lost = weaponSkills(RUN.weapon).filter(function(s){ return s.lv <= lvBefore && s.lv > RUN.level; });
+  if(gained.length){
+    forgeLog += '<div class="skgain">🎉 +'+gained[0].lv+'강 달성 · 스킬 「'+gained[0].name+'」 해금!</div>';
+  } else if(lost.length && out!=='destroy'){
+    forgeLog += '<div class="skloss">스킬 「'+lost[0].name+'」 잠김 (+'+lost[0].lv+'강 미만)</div>';
+  }
   saveRun();
   renderForge();
   sparkBurst();
@@ -769,6 +824,7 @@ function doUpgrade(){
   if(pn){ pn.classList.add('shake'); setTimeout(function(){ pn.classList.remove('shake'); }, 460); }
   var lg = $('uplog'); if(lg){ lg.innerHTML = forgeLog; }
   if(out==='destroy') toast('무기가 파괴되었습니다 · 상점에서 복구 가능');
+  if(gained.length) toast('🎉 +'+gained[0].lv+'강 스킬 해금 · '+gained[0].name);
   if(RUN.level>=MAXLV) toast('최대 강화 +'+MAXLV+' 달성!');
 }
 
@@ -801,7 +857,8 @@ function renderCodex(){
     h += '<div class="cx '+(un?'':'locked')+'">'+(cl>0?'<span class="okmark">클리어 '+cl+'</span>':'')+
          '<div class="cw"><span style="color:'+(un?w.color:'#6b5b4c')+'">'+WSVG[w.id]+'</span>'+
          '<div><b>'+(un?w.name:'???')+'</b><small>'+(un?w.trait:'미해금')+'</small></div></div>'+
-         '<p>'+(un?w.desc:'20층을 클리어하면 새로운 무기가 해금됩니다.')+'</p></div>';
+         '<p>'+(un?w.desc:'20층을 클리어하면 새로운 무기가 해금됩니다.')+'</p>'+
+         '<div class="cxsk">'+weaponSkills(w.id).map(function(s){ return '+'+s.lv+' '+(un?s.name:'???'); }).join(' · ')+'</div></div>';
   });
   h += '</div>';
 
@@ -987,7 +1044,7 @@ function arcHit(x,y,ang,r,half,dmg,knock,stun){
     hurtEnemy(e,dmg,{ang:ang,knock:knock,stun:stun});
   }
 }
-function lineHit(x,y,ang,len,width,dmg,knock){
+function lineHit(x,y,ang,len,width,dmg,knock,stun){
   var c=Math.cos(ang), s=Math.sin(ang);
   var arr = targets();
   for(var i=0;i<arr.length;i++){
@@ -996,7 +1053,7 @@ function lineHit(x,y,ang,len,width,dmg,knock){
     var along = dx*c + dy*s;
     var perp = Math.abs(-dx*s + dy*c);
     if(along > -14 && along < len + e.r && perp < width/2 + e.r)
-      hurtEnemy(e,dmg,{ang:ang,knock:knock});
+      hurtEnemy(e,dmg,{ang:ang,knock:knock,stun:stun});
   }
 }
 function circleHit(x,y,r,dmg,opts){
@@ -1076,7 +1133,7 @@ function castSkill(){
     }
   }
   if(id==='axe'){
-    P.spinT = 2.4; P.spinTick = 0;
+    P.spinT = 2.4; P.spinTick = 0; P.spinR = 98; P.spinMul = 0.55;
     fxRing(P.x,P.y,10,120,0.4,'#ffb48a',6);
   }
   if(id==='hammer'){
@@ -1110,6 +1167,191 @@ function castSkill(){
   }
   fxText(P.x, P.y-40, w.name+' 스킬!', '#ffd9a0', 13);
 }
+
+/* ============================================================
+   강화 해금 스킬 — +5 / +10 / +15강마다 하나씩 열린다
+   ============================================================ */
+var WSKILL = {
+  sword: [
+    { id:'sword5',  lv:5,  name:'삼연참',     short:'전방 3연속 참격', cd:4.2 },
+    { id:'sword10', lv:10, name:'회전참',     short:'사방 회전 베기', cd:5.6 },
+    { id:'sword15', lv:15, name:'월광참',     short:'관통 검기 2연', cd:8.0 }
+  ],
+  spear: [
+    { id:'spear5',  lv:5,  name:'연속 찌르기', short:'전방 3연속 관통', cd:4.0 },
+    { id:'spear10', lv:10, name:'관통 창기둥', short:'긴 사거리 직선 관통', cd:6.2 },
+    { id:'spear15', lv:15, name:'용의 일격',   short:'조준 지점 강타·기절', cd:8.4 }
+  ],
+  axe: [
+    { id:'axe5',  lv:5,  name:'쌍도끼 투첩', short:'양갈래 부메랑', cd:4.4 },
+    { id:'axe10', lv:10, name:'폭풍 휠윈드', short:'2초 회전 난무', cd:7.0 },
+    { id:'axe15', lv:15, name:'분쇄 낙하',   short:'도끼 강타·기절', cd:8.6 }
+  ],
+  hammer: [
+    { id:'hammer5',  lv:5,  name:'지진 강타',   short:'연쇄 충격파 3단', cd:4.8 },
+    { id:'hammer10', lv:10, name:'사방 충격파', short:'4방향 파동·기절', cd:6.4 },
+    { id:'hammer15', lv:15, name:'대지 붕괴',   short:'광역 강타·2초 기절', cd:9.0 }
+  ],
+  wand: [
+    { id:'wand5',  lv:5,  name:'유도 파편',   short:'추적 마법탄 4발', cd:4.0 },
+    { id:'wand10', lv:10, name:'빙결 구체',   short:'광역 빙결·1.6초 기절', cd:6.6 },
+    { id:'wand15', lv:15, name:'성운 폭발',   short:'유성 3연 낙하', cd:8.2 }
+  ],
+  bow: [
+    { id:'bow5',  lv:5,  name:'관통 화살', short:'관통 화살 3발', cd:3.8 },
+    { id:'bow10', lv:10, name:'화살 폭풍', short:'사방 12발 난사', cd:6.0 },
+    { id:'bow15', lv:15, name:'저격',      short:'초고속 관통 한 발', cd:7.4 }
+  ]
+};
+function weaponSkills(id){ return WSKILL[id] || []; }
+function unlockedSkills(){
+  if(!RUN) return [];
+  return weaponSkills(RUN.weapon).filter(function(s){ return RUN.level >= s.lv; });
+}
+
+function castWeaponSkill(sk){
+  if(!B || !P || !RUN) return;
+  var dmg = wpnDmg(WM[RUN.weapon].dmg);
+  var t = nearestEnemy(P.x,P.y,720);
+  var ang = P.aim;
+  if(t){ ang = Math.atan2(t.y-P.y, t.x-P.x); P.aim = ang; }
+  var fn = SKCAST[sk.id];
+  if(fn) fn(dmg, ang, t);
+  B.skillCast[sk.name] = (B.skillCast[sk.name]||0) + 1;
+  fxText(P.x, P.y-54, sk.name, '#ffe6a8', 12);
+}
+
+var SKCAST = {
+  sword5: function(dmg, ang){
+    for(var i=0;i<3;i++){ (function(i){
+      B.timers.push({t:i*0.13, fn:function(){
+        if(!B || !P || !RUN) return;
+        var a = ang + (i-1)*0.16;
+        arcHit(P.x,P.y,a,126,0.72,dmg*0.9,70);
+        fxArc(P.x,P.y,a,126,0.72,0.2,'#dcefff');
+        fxSlash(P.x+Math.cos(a)*32,P.y+Math.sin(a)*32,a,54,'#ffffff');
+      }});
+    })(i); }
+  },
+  sword10: function(dmg){
+    circleHit(P.x,P.y,116,dmg*1.45,{knock:150});
+    fxRing(P.x,P.y,14,126,0.3,'#dcefff',6);
+    fxRing(P.x,P.y,6,92,0.22,'#ffffff',3);
+    cam.shake = Math.max(cam.shake, 6);
+  },
+  sword15: function(dmg, ang){
+    for(var i=0;i<2;i++){
+      var a = ang + (i?0.2:-0.2);
+      B.projs.push({k:'wave',x:P.x,y:P.y,vx:Math.cos(a)*560,vy:Math.sin(a)*560,dmg:dmg*2.3,r:40,life:1.4,pierce:99,hits:{},col:'#cfe8ff',ang:a});
+    }
+    fxRing(P.x,P.y,8,72,0.28,'#dcefff');
+    cam.shake = Math.max(cam.shake, 9);
+  },
+  spear5: function(dmg, ang){
+    for(var i=0;i<3;i++){ (function(i){
+      B.timers.push({t:i*0.11, fn:function(){
+        if(!B || !P || !RUN) return;
+        lineHit(P.x,P.y,ang,246,34,dmg*0.85,70);
+        fxSlash(P.x+Math.cos(ang)*120,P.y+Math.sin(ang)*120,ang,150,'#ffe6b8');
+      }});
+    })(i); }
+  },
+  spear10: function(dmg, ang){
+    lineHit(P.x,P.y,ang,470,52,dmg*1.9,140);
+    fxSlash(P.x+Math.cos(ang)*220,P.y+Math.sin(ang)*220,ang,430,'#fff0d0');
+    cam.shake = Math.max(cam.shake, 6);
+  },
+  spear15: function(dmg, ang, t){
+    var tx = t? t.x : P.x+Math.cos(ang)*150, ty = t? t.y : P.y+Math.sin(ang)*150;
+    B.hazards.push({k:'circle',x:clamp(tx,30,WORLD.w-30),y:clamp(ty,30,WORLD.h-30),r:88,t:0.5,max:0.5,
+      dmg:dmg*2.6,side:'enemy',col:'255,215,160',kind2:'spear',stun:1.2});
+  },
+  axe5: function(dmg, ang){
+    [-0.32,0.32].forEach(function(o){
+      B.projs.push({k:'boom',x:P.x,y:P.y,ang:ang+o,spd:470,trav:0,max:215,dmg:dmg*0.9,r:20,hits:{},back:false,life:2.8,spin:0});
+    });
+  },
+  axe10: function(){
+    P.spinT = 2.2; P.spinTick = 0; P.spinR = 128; P.spinMul = 0.8;
+    fxRing(P.x,P.y,12,140,0.4,'#ffb48a',7);
+    cam.shake = Math.max(cam.shake, 5);
+  },
+  axe15: function(dmg, ang, t){
+    var tx = t? t.x : P.x+Math.cos(ang)*140, ty = t? t.y : P.y+Math.sin(ang)*140;
+    B.hazards.push({k:'circle',x:clamp(tx,30,WORLD.w-30),y:clamp(ty,30,WORLD.h-30),r:106,t:0.55,max:0.55,
+      dmg:dmg*2.7,side:'enemy',col:'255,180,138',kind2:'axe',stun:0.8});
+    cam.shake = Math.max(cam.shake, 6);
+  },
+  hammer5: function(dmg){
+    for(var i=0;i<3;i++){ (function(i){
+      B.timers.push({t:i*0.15, fn:function(){
+        if(!B || !P || !RUN) return;
+        var rr = 92 + i*44;
+        circleHit(P.x,P.y,rr,dmg*0.85,{knock:110,stun:0.6});
+        fxRing(P.x,P.y,rr*0.4,rr,0.3,'#e6d3ff',5-i);
+        cam.shake = Math.max(cam.shake, 6);
+      }});
+    })(i); }
+  },
+  hammer10: function(dmg, ang){
+    for(var i=0;i<4;i++){
+      var a = ang + i*Math.PI/2;
+      lineHit(P.x,P.y,a,215,64,dmg*1.2,90,0.7);
+      fxSlash(P.x+Math.cos(a)*110,P.y+Math.sin(a)*110,a,190,'#e6d3ff');
+    }
+    cam.shake = Math.max(cam.shake, 7);
+  },
+  hammer15: function(dmg){
+    circleHit(P.x,P.y,205,dmg*3.0,{knock:220,stun:2.0});
+    fxRing(P.x,P.y,20,215,0.42,'#f0e2ff',8);
+    fxRing(P.x,P.y,10,150,0.32,'#ffffff',5);
+    cam.shake = Math.max(cam.shake, 13);
+  },
+  wand5: function(dmg){
+    for(var i=0;i<4;i++){
+      var a = (Math.PI*2/4)*i + Math.random()*0.4;
+      B.projs.push({k:'bolt',x:P.x,y:P.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,dmg:dmg*0.85,r:7,life:2.0,
+        homing:1,target:nearestEnemy(P.x,P.y,720),col:'#c9a4ff'});
+    }
+    fxRing(P.x,P.y,4,40,0.2,'#c9a4ff');
+  },
+  wand10: function(dmg, ang, t){
+    var tx = t? t.x : P.x+Math.cos(ang)*120, ty = t? t.y : P.y+Math.sin(ang)*120;
+    B.hazards.push({k:'circle',x:clamp(tx,30,WORLD.w-30),y:clamp(ty,30,WORLD.h-30),r:96,t:0.45,max:0.45,
+      dmg:dmg*1.4,side:'enemy',col:'150,205,255',kind2:'frost',stun:1.6});
+    fxRing(tx,ty,10,112,0.42,'#a8d8ff',5);
+  },
+  wand15: function(dmg, ang){
+    var arr = (B.boss && !B.boss.dead) ? B.enemies.concat([B.boss]) : B.enemies;
+    for(var i=0;i<3;i++){
+      var px, py;
+      if(arr.length){ var e = arr[Math.floor(Math.random()*arr.length)]; px = e.x+rnd(-24,24); py = e.y+rnd(-24,24); }
+      else { px = P.x+Math.cos(ang)*rnd(60,180); py = P.y+Math.sin(ang)*rnd(60,180); }
+      B.hazards.push({k:'circle',x:clamp(px,30,WORLD.w-30),y:clamp(py,30,WORLD.h-30),r:88,t:0.7,max:0.7,
+        dmg:dmg*2.3,side:'enemy',col:'183,140,255',kind2:'meteor'});
+    }
+  },
+  bow5: function(dmg, ang){
+    for(var i=-1;i<=1;i++){
+      var a = ang + i*0.11;
+      B.projs.push({k:'arrow',x:P.x,y:P.y,vx:Math.cos(a)*820,vy:Math.sin(a)*820,dmg:dmg*1.0,r:6,life:1.0,pierce:4,col:'#b6f7cf'});
+    }
+  },
+  bow10: function(dmg){
+    for(var i=0;i<12;i++){
+      var a = (Math.PI*2/12)*i;
+      B.projs.push({k:'arrow',x:P.x,y:P.y,vx:Math.cos(a)*660,vy:Math.sin(a)*660,dmg:dmg*0.7,r:5,life:0.9,pierce:2,col:'#d6ffe4'});
+    }
+    fxRing(P.x,P.y,10,84,0.24,'#b6f7cf',3);
+  },
+  bow15: function(dmg, ang, t){
+    var tx = t? t.x : P.x+Math.cos(ang)*300, ty = t? t.y : P.y+Math.sin(ang)*300;
+    var a = Math.atan2(ty-P.y, tx-P.x);
+    B.projs.push({k:'arrow',x:P.x,y:P.y,vx:Math.cos(a)*1500,vy:Math.sin(a)*1500,dmg:dmg*3.0,r:11,life:0.7,pierce:99,col:'#eafff2'});
+    fxSlash(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90,a,130,'#d6ffe4');
+    cam.shake = Math.max(cam.shake, 7);
+  }
+};
 
 /* ---------- boss ---------- */
 function spawnBoss(b){
@@ -1261,13 +1503,21 @@ function startBattle(floor){
   B = { floor:floor, fi:fi, quota:fi.quota, kills:0, goldEarned:0,
         time:fi.time, timeMax:fi.time, boss:null, enemies:[], projs:[], hazards:[],
         pickups:[], fx:[], timers:[], spawnT:0.7, t:0, over:false, paused:false,
-        intro:2.0, maxAlive: floor>14?54:44 };
+        intro:2.0, maxAlive: floor>14?54:44,
+        skills: unlockedSkills().map(function(s){ return { s:s, t:1.1 + Math.random()*0.9 }; }),
+        skillCast: {} };
   P = { x:WORLD.w/2, y:WORLD.h/2, r:13, hp:RUN.hp, maxHp:curMaxHp(), speed:curSpeed(), wid:RUN.weapon,
         aim:-Math.PI/2, moveA:-Math.PI/2, moving:false, ifr:0.7, atk:0.35, skill:1.8,
-        spinT:0, spinTick:0, flash:0 };
+        spinT:0, spinTick:0, spinR:98, spinMul:0.55, flash:0 };
   cam.x = P.x; cam.y = P.y; cam.shake = 0; cam.flash = 0;
   $('hpFill').style.width='100%';
   $('bossHud').classList.remove('on');
+  renderSkillChip();
+  var bh2 = $('battleHint');
+  if(bh2){
+    var skNames = B.skills.map(function(x){ return x.s.name; });
+    bh2.textContent = skNames.length ? ('강화 스킬 자동 발동 · '+skNames.join(' / ')) : '화면을 드래그해 이동 · 공격은 자동';
+  }
   $('battleHint').classList.add('on');
   setTimeout(function(){ var e=$('battleHint'); if(e) e.classList.remove('on'); }, 3200);
   show('battle');
@@ -1345,8 +1595,20 @@ function update(dt){
     P.spinT -= dt; P.spinTick -= dt;
     if(P.spinTick<=0){
       P.spinTick = 0.16;
-      circleHit(P.x,P.y,98,wpnDmg(WM.axe.dmg)*0.55,{knock:30});
+      circleHit(P.x,P.y,(P.spinR||98),wpnDmg(WM[RUN.weapon].dmg)*(P.spinMul||0.55),{knock:30});
       fxRing(P.x,P.y,70,102,0.18,'#ffc59a',2);
+    }
+  }
+
+  /* 강화 해금 스킬 (+5·+10·+15) 자동 발동 */
+  if(B.skills && B.skills.length){
+    for(var ski=0; ski<B.skills.length; ski++){
+      var skl = B.skills[ski];
+      skl.t -= dt;
+      if(skl.t<=0){
+        if(nearestEnemy(P.x,P.y,720)){ castWeaponSkill(skl.s); skl.t = skl.s.cd; }
+        else skl.t = 0.25;
+      }
     }
   }
 
@@ -1507,9 +1769,9 @@ function update(dt){
       if(hz.side==='player'){
         if(Math.hypot(P.x-hz.x,P.y-hz.y) < hz.r+P.r) hurtPlayer(hz.dmg);
       } else {
-        circleHit(hz.x,hz.y,hz.r,hz.dmg,{});
+        circleHit(hz.x,hz.y,hz.r,hz.dmg,{stun:hz.stun||0,knock:40});
       }
-      fxRing(hz.x,hz.y,hz.r*0.2,hz.r,0.34,'rgba(255,150,90,1)',5);
+      fxRing(hz.x,hz.y,hz.r*0.2,hz.r,0.34,'rgba('+(hz.col||'255,150,90')+',1)',5);
       for(var sp3=0;sp3<10;sp3++) fxSpark(hz.x+rnd(-hz.r*0.5,hz.r*0.5), hz.y+rnd(-hz.r*0.5,hz.r*0.5), '#ffb066');
       cam.shake = Math.max(cam.shake, 5);
     }
@@ -1577,6 +1839,17 @@ function updHud(){
   } else bh.classList.remove('on');
   var w = WM[RUN.weapon];
   $('wChip').innerHTML = '<span style="color:'+w.color+'">'+WSVG[RUN.weapon]+'</span>'+w.name+' <em>'+(RUN.broken?'부서짐':'+'+RUN.level)+'</em>'+(RUN.broken?' <span class="brk">-34%</span>':'');
+}
+
+/* ---------- skill chip ---------- */
+function renderSkillChip(){
+  var box = $('skChip'); if(!box || !RUN) return;
+  var lv = RUN.level, h = '';
+  weaponSkills(RUN.weapon).forEach(function(s){
+    var on = lv >= s.lv;
+    h += '<em class="'+(on?'on':'')+'">'+s.lv+(on?(' '+s.name):' 🔒')+'</em>';
+  });
+  box.innerHTML = h;
 }
 
 /* ---------- banner ---------- */
@@ -2184,6 +2457,11 @@ window.__forge = {
   gold: function(n){ if(RUN){ RUN.gold=n; saveRun(); } },
   lv: function(n){ if(RUN){ RUN.level=n; saveRun(); } },
   hurt: function(n){ if(B && P) hurtPlayer(n||10); },
+  skills: function(){ return unlockedSkills().map(function(s){ return { lv:s.lv, name:s.name, cd:s.cd }; }); },
+  skillCasts: function(){ return B ? (B.skillCast||{}) : {}; },
+  skillsInBattle: function(){ return B && B.skills ? B.skills.map(function(x){ return x.s.name; }) : []; },
+  cost: upgradeCost,
+  rates: function(lv){ return upRates(lv==null ? (RUN?RUN.level:0) : lv); },
   saveNow: save, saveRun: saveRun, clearRun: clearRun
 };
 })();
