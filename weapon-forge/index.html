@@ -497,7 +497,7 @@ function wpnDmg(base){ return RUN ? base * (1 + RUN.level*0.17) * (RUN.broken?0.
 function upgradeCost(){ return RUN ? 10 : 0; }
 function upRates(lv){
   /* 10골드 고정 · 단계가 오를수록 하락·파괴가 급격히 커진다 */
-  var destroy = Math.min(0.30, 0.06 + lv*0.017);
+  var destroy = Math.min(0.30, 0.08 + lv*0.017);
   var drop = Math.min(0.42, 0.36 + lv*0.004);
   var great = Math.max(0.06, 0.10 - lv*0.002);
   var success = Math.max(0.05, 1 - destroy - drop - great);
