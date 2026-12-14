@@ -1896,7 +1896,7 @@
     //     Every other input (talking, singing, dancing, crafting, poking, mumbling...)
     //     is adjudicated by the free-action GM below and NEVER moves the corridor.
     // ---------------------------------------------------------------------
-    const MOVE_INTENT = /전진|이동|다음|앞으로|나아|걸어|출발|건너|통과|돌파|빠져|되돌아|돌아가|입구|달려|뛰어|도망|전력|질주|빠르게|진입/;
+    const MOVE_INTENT = /전진|이동|다음|앞으로|나아|걸어|출발|건너|통과|돌파|빠져|되돌아|돌아가|입구|달려|뛰어|도망|전력|질주|빠르게|진입|지나가|지나친|간다|가자|올라가|내려가/;
     const STRONG_MOVE = /전진|이동|출발|건너|통과|돌파|나아|걸어|달려|뛰어|도망|질주|진입|되돌아|돌아가|입구/;
     const looksLikeQuestion = /\?|？|뭐|무엇|어때|어떻|어디|누구|알려|설명|가르쳐|궁금|상태|확인/.test(text);
     const moveIntent = MOVE_INTENT.test(t) && (STRONG_MOVE.test(t) || !looksLikeQuestion);
