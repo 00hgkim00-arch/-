@@ -329,7 +329,7 @@
 
           <!-- Free-Text Input Form -->
           <form id="action-form" class="flex gap-2">
-            <input id="action-input" type="text" autocomplete="off" placeholder="행동을 자유롭게 입력하세요 (예: 진흙을 바르고 바위 뒤로 숨어 지나간다)"
+            <input id="action-input" type="text" autocomplete="off" placeholder="행동을 자유롭게 입력하세요 (예: 노래를 부른다 / 함정을 만든다 / 다음 구간으로 전진한다)"
               class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#0b0e13] border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white placeholder-slate-500" />
             <button id="btn-submit-action" type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-extrabold text-sm transition shrink-0 cursor-pointer">
               행동
@@ -1818,7 +1818,7 @@
     }
 
     // 8) DISTRACT / BAIT / FIRE / THROW / ECOSYSTEM TRICK
-    if (/던|유인|미끼|고기|열매|불|횃불|유황|신호탄|소음|싸우게|돌/.test(t)) {
+    if (/던|유인|미끼|고기|열매|횃불|불꽃|불길|불을|불붙|점화|모닥불|유황|신호탄|소음|싸우게|돌을|돌멩이|돌팔매|돌덩이/.test(t)) {
       let itemBonus = 0;
       let usedItem = null;
       if (/신호탄/.test(t)) usedItem = consumeItem(r, 'flare');
@@ -1891,7 +1891,236 @@
       return;
     }
 
-    // 10) ADVANCE / RUN / ESCAPE (Default movement or free-text push forward)
+    // ---------------------------------------------------------------------
+    // 10) MOVEMENT GATE — only explicit advance/escape intent may move the sector.
+    //     Every other input (talking, singing, dancing, crafting, poking, mumbling...)
+    //     is adjudicated by the free-action GM below and NEVER moves the corridor.
+    // ---------------------------------------------------------------------
+    const MOVE_INTENT = /전진|이동|다음|앞으로|나아|걸어|출발|건너|통과|돌파|빠져|되돌아|돌아가|입구|달려|뛰어|도망|전력|질주|빠르게|진입/;
+    const STRONG_MOVE = /전진|이동|출발|건너|통과|돌파|나아|걸어|달려|뛰어|도망|질주|진입|되돌아|돌아가|입구/;
+    const looksLikeQuestion = /\?|？|뭐|무엇|어때|어떻|어디|누구|알려|설명|가르쳐|궁금|상태|확인/.test(text);
+    const moveIntent = MOVE_INTENT.test(t) && (STRONG_MOVE.test(t) || !looksLikeQuestion);
+
+    if (!moveIntent) {
+      const quoted = escapeHtml(text);
+      const sneakyHidden = sec.creatures.find(c => c.alive && c.hiddenAmbush);
+      const ROLE_KO = { swarm: '무리', ambush: '매복', hunter: '사냥꾼', giant: '거수', apex: '최상위 포식자', boss: '군주' };
+      const gmAside = [
+        '이런 행동도 이 세계에서는 분명 의미가 있습니다.',
+        '잠깐의 여유가, 때로는 목숨을 구합니다.',
+        '길목은 당신의 말을 조용히 삼킵니다.',
+        'GM은 그 장면을 잠시 눈여겨봅니다.'
+      ];
+
+      // 11-a) TALK / SOUND / PERFORMANCE (대화·소리·퍼포먼스)
+      if (/안녕|말|대화|인사|노래|춤|울음|울어|소리|외치|소통|달래|쓰다듬|부른|불러|웃|농담|협박|도발/.test(t)) {
+        const isThreat = /협박|도발|위협|으르렁|고함|포효|외치/.test(t);
+        const isLoud = /외치|고함|소리|울음|울어|노래|박수|포효/.test(t);
+        const isPerf = /노래|춤|부른|불러|박수/.test(t);
+        const isCalm = /달래|쓰다듬|다독|토닥|위로|진정/.test(t);
+        const statKey = isThreat ? 'str' : 'lck';
+
+        if (visibleEnemies.length > 0) {
+          const target = visibleEnemies[0];
+          const d20 = rollD20();
+          const mod = statMod(r.stats[statKey]) + getInjuryPenalty(statKey);
+          const total = d20 + mod;
+          const dc = Math.max(9, target.dc - 2);
+          AudioFX.dice();
+          appendDiceLog(statKey, d20, mod, total, dc, isThreat ? '위협·도발' : isCalm ? '달래기' : '대화·퍼포먼스');
+
+          if (total >= dc) {
+            target.distracted = true;
+            let react;
+            if (isThreat) {
+              react = `<strong>${target.name}</strong>이(가) 당신의 기세에 잠깐 몸을 낮추며 거리를 둡니다.`;
+              r.noiseLevel = Math.min(10, r.noiseLevel + 1);
+            } else if (isCalm) {
+              react = `<strong>${target.name}</strong>의 숨이 느슨해집니다. 경계가 풀린 지금, 옆으로 비켜설 틈이 생겼습니다.`;
+            } else if (isPerf) {
+              react = `<strong>${target.name}</strong>이(가) 기이한 소리에 고개를 갸웃하며 경계를 늦춥니다. 주변 생물들도 잠시 엉뚱한 쪽을 봅니다.`;
+            } else {
+              react = `<strong>${target.name}</strong>이(가) 당신의 목소리를 듣고 잠시 멈춰 섭니다. 낯선 소리는 이 시대의 생물에게도 혼란입니다.`;
+            }
+            appendLog('gm', `🗣 ${quoted} — ${react} <span class="text-slate-400">(${isPerf ? '퍼포먼스' : isThreat ? '위협' : '대화'}가 통했습니다. 이제 <strong>전진</strong>을 입력하면 그 틈으로 지나갈 수 있습니다.)</span>`);
+            if (d20 === 20 && target.role === 'swarm') {
+              target.alive = false;
+              appendLog('gm', `🎯 대성공! <strong>${target.name}</strong> 무리가 완전히 흩어져 길이 텅 비었습니다.`);
+            }
+          } else if (isLoud) {
+            r.noiseLevel = Math.min(10, r.noiseLevel + 2);
+            appendLog('danger', `🗣 ${quoted} — 소리가 협곡에 크게 울려 퍼집니다. <strong>${target.name}</strong>이(가) 소리 쪽으로 고개를 돌리고 위협적으로 다가옵니다! (소란도 +2)`);
+            if (r.noiseLevel >= 5 || total < dc - 4) counterAttack(r, [target]);
+          } else {
+            r.noiseLevel = Math.min(10, r.noiseLevel + 1);
+            appendLog('danger', `🗣 ${quoted} — <strong>${target.name}</strong>은(는) 그 말을 이해하지 못합니다. 낯선 목소리에 자극받아 앞발로 땅을 긁으며 위협합니다. (소란도 +1)`);
+          }
+          return;
+        }
+
+        // No visible creature in this sector
+        let scene;
+        if (isPerf) {
+          scene = `당신의 ${/춤/.test(t) ? '춤사위' : '노랫소리'}가 빈 길목에 메아리로 돌아옵니다. 박수나 응원은 없지만, 잠깐 숨을 돌릴 만한 기이한 평온이 내려앉습니다.`;
+        } else if (isCalm) {
+          scene = `주변을 다독이듯 손을 내밀어 보지만, 쓰다듬을 것은 이끼와 젖은 바위뿐입니다. 손끝에 축축한 냉기가 남습니다.`;
+        } else if (isThreat) {
+          scene = `당신의 위협이 허공에 부딪혀 메아리만 남깁니다. 대답할 상대는 없습니다.`;
+        } else if (/울음|울어/.test(t)) {
+          scene = `울음소리가 협곡을 타고 멀리까지 번집니다. 대답은 없지만, 어쩐지 숲 전체가 한 박자 멈춘 듯합니다.`;
+        } else {
+          scene = `당신의 목소리가 어둠과 수풀 사이로 스며듭니다. 대답은 없고, 바람 소리만 잠시 멈췄다 다시 흐릅니다.`;
+        }
+        if (sneakyHidden) scene += ` …메아리가 잦아든 순간, 무언가가 소리에 반응한 듯 <strong>수풀 한쪽이 미세하게 흔들립니다.</strong> (아직 정체는 보이지 않습니다) `;
+        appendLog('gm', `🗣 ${quoted} — ${scene} <span class="text-slate-400">${gmAside[Math.floor(r.rng() * gmAside.length)]}</span>`);
+        return;
+      }
+
+      // 11-b) CRAFT / TRAP / DEFENSIVE STANCE (함정·제작·방어 태세)
+      if (/함정|덫|만들|제작|깎|묶|방어|막|웅크|대비|준비|자세|기다/.test(t)) {
+        const defensive = /방어|막|웅크|대비|자세|기다/.test(t);
+        const d20 = rollD20();
+        const mod = statMod(r.stats.wis) + getInjuryPenalty('wis');
+        const total = d20 + mod;
+        const dc = 11 + (visibleEnemies.length > 0 ? 2 : 0);
+        AudioFX.dice();
+        appendDiceLog('wis', d20, mod, total, dc, defensive ? '방어 태세' : '즉석 제작');
+
+        if (total >= dc) {
+          if (defensive) {
+            r.isHiding = true;
+            appendLog('gm', `🛡 ${quoted} — ${sec.hasCover ? '바위 틈과 수풀 사이로 몸을 낮춰 시야에서 벗어납니다.' : '낮은 자세로 급소를 가리고 숨을 고릅니다.'} 다음 위험을 받아낼 준비가 되었습니다.`);
+            return;
+          }
+          const isTrap = /함정|덫/.test(t);
+          const craft = isTrap
+            ? { name: '급조한 가시 함정', type: 'throw', desc: '뾰족한 가지를 엮어 만든 즉석 함정. 던지면 생물의 발을 묶습니다.' }
+            : { name: '뾰족한 나뭇가지', type: 'weapon', desc: '손질한 즉석 창. 근접 공격에 위력적입니다.' };
+          if (r.inventory.length >= 5) {
+            appendLog('gm', `🔧 ${quoted} — <strong>${craft.name}</strong>을(를) 완성했지만 소지품 칸이 가득 차 그 자리에 세워 두었습니다.`);
+          } else {
+            r.inventory.push(craft);
+            appendLog('gm', `🔧 ${quoted} — <strong>${craft.name}</strong>을(를) 손에 쥐었습니다. (${craft.desc})`);
+          }
+          if (isTrap) {
+            sec.playerTrap = true;
+            appendLog('system', `설치해 둔 함정이 다음 이동 때 추격을 늦춰 줄 것입니다.`);
+          }
+          return;
+        }
+        r.noiseLevel = Math.min(10, r.noiseLevel + 1);
+        appendLog('danger', `🔧 ${quoted} — 손이 미끄러지고 재료가 부러집니다. 부스럭거리는 소리가 주변에 퍼졌습니다. (소란도 +1)`);
+        return;
+      }
+
+      // 11-c) ASK / INSPECT / TASTE / TOUCH (조사·먹기·만지기·감각)
+      if (/먹|마시|냄새|맛|만지|건드|파헤|뒤지|들춰|확인|어디|뭐야|상태|뭐|무엇|알려|설명|궁금|어때|어떻|누구|왜/.test(t)) {
+        const consuming = /먹|마시|맛|냄새/.test(t);
+        const inquiry = /\?|？|뭐|무엇|어때|어떻|어디|누구|왜|상태|확인|알려|설명|가르쳐|궁금/.test(text) && !consuming && !/파헤|뒤지|들춰|만지|건드/.test(t);
+
+        if (inquiry) {
+          // 정보 확인·잡담은 턴을 소모하지 않습니다.
+          r.turn = Math.max(1, r.turn - 1);
+          const visList = visibleEnemies.length
+            ? visibleEnemies.map(c => `<strong>${c.name}</strong>(${ROLE_KO[c.role] || c.role}, DC ${c.dc})`).join(', ')
+            : '없음 — 겉으로 드러난 생물은 보이지 않습니다.';
+          const distLine = r.phase === 'inbound'
+            ? (sec.index === r.length
+              ? `제단 위의 <strong>[${r.era.treasure.name}]</strong>이 바로 눈앞입니다.`
+              : `보물이 놓인 제단까지 <strong>${Math.max(0, r.length - sec.index)}구간</strong> 남았습니다.`)
+            : `${sec.index}구간에서 입구까지 <strong>${sec.index - 1}구간</strong> 남았습니다.`;
+          const lootLine = sec.loot ? `바닥 한편에 <strong>${sec.loot.name}</strong>이(가) 놓여 있습니다.` : `바닥에 눈에 띄는 물건은 없습니다.`;
+          const noiseLine = r.noiseLevel >= 6 ? ` 협곡이 술렁이고 있습니다. 소란도가 높아 생물들이 더 예민해졌습니다.` : '';
+          const clueLine = visibleEnemies.length ? ` ${visibleEnemies[0].clue}` : '';
+          appendLog('gm', `👁 ${quoted} — <strong>[${sec.index}구간 · ${sec.biome}]</strong> ${distLine} 지형은 ${sec.hasCover ? '몸을 숨길 만한 바위 틈과 수풀이 있고' : '탁 트여 숨을 곳이 마땅치 않고'}, ${lootLine} 눈앞의 생물: ${visList}.${clueLine}${noiseLine} <span class="text-slate-400">(정보 확인은 턴을 소모하지 않습니다.)</span>`);
+          if (sneakyHidden) appendLog('system', `…시야 밖에서 아주 옅은 기척이 느껴집니다. 매복이 있을지도 모릅니다.`);
+          return;
+        }
+
+        const statKey = consuming ? 'con' : 'wis';
+        const d20 = rollD20();
+        const mod = statMod(r.stats[statKey]) + getInjuryPenalty(statKey);
+        const total = d20 + mod;
+        const dc = consuming ? 10 : 12;
+        AudioFX.dice();
+        appendDiceLog(statKey, d20, mod, total, dc, consuming ? '먹기·감각' : '조사·만지기');
+
+        if (total >= dc) {
+          if (consuming) {
+            if (r.hp < r.maxHp) {
+              r.hp = Math.min(r.maxHp, r.hp + 1);
+              AudioFX.heal();
+              appendLog('gm', `🍃 ${quoted} — ${sec.biome}의 잎과 열매는 떫지만 먹을 만합니다. 허기가 조금 가시고 몸이 진정됩니다. (HP +1)`);
+            } else {
+              appendLog('gm', `🍃 ${quoted} — 이미 배가 부릅니다. 그래도 씹는 동안 긴장이 조금 풀립니다.`);
+            }
+          } else if (sneakyHidden) {
+            sneakyHidden.hiddenAmbush = false;
+            appendLog('gm', `🔎 ${quoted} — 흙과 덩굴을 걷어내는 순간, <strong>${sneakyHidden.name}</strong>이(가) 숨어 있던 자리가 드러납니다! 기습은 이제 통하지 않습니다.`);
+          } else if (sec.loot) {
+            appendLog('gm', `🔎 ${quoted} — ${sec.loot.name}의 감촉과 결을 살펴봅니다. ${sec.loot.desc}`);
+          } else if (r.inventory.length < 5 && r.rng() < 0.35) {
+            const found = { name: '쓸 만한 조약돌', type: 'throw', desc: '손에 딱 맞는 돌. 던져 주의를 돌리기 좋습니다.' };
+            r.inventory.push(found);
+            appendLog('gm', `🔎 ${quoted} — 흙더미 속에서 <strong>${found.name}</strong>을(를) 찾아냈습니다.`);
+          } else {
+            appendLog('gm', `🔎 ${quoted} — 발자국과 눌린 풀, 바닥의 흙이 엉킨 방향으로 미루어 이 길목을 오간 것은 생물뿐만이 아닌 듯합니다. 뚜렷한 단서는 아니지만 기억해 둘 만합니다.`);
+          }
+          return;
+        }
+        if (consuming) {
+          applyDamage(1, '독성 있는 열매');
+          appendLog('danger', `🤢 ${quoted} — 입안이 얼얼하고 속이 뒤집힙니다. 먹을 만한 것이 아니었습니다. (1 피해)`);
+        } else {
+          r.noiseLevel = Math.min(10, r.noiseLevel + 1);
+          appendLog('danger', `🔎 ${quoted} — 흙과 잎이 부스럭거리며 흩어집니다. 쓸 만한 단서는 없고, 소리만 주변에 퍼졌습니다. (소란도 +1)`);
+        }
+        return;
+      }
+
+      // 11-d) ANY OTHER FREE-FORM ACTION (기타 창작 행동)
+      let statKey = 'lck';
+      if (/밀|부수|잡|던|들어|찢|당|으깨|때리|밟|흔들|차/.test(t)) statKey = 'str';
+      else if (/점프|기어|구르|피하|날아|뛰어넘|몸을|숙여|회피|넘|매달/.test(t)) statKey = 'dex';
+      else if (/살피|찾|분석|읽|세어|관찰|판단|추리|기억|살펴|살핀/.test(t)) statKey = 'wis';
+
+      const d20 = rollD20();
+      const mod = statMod(r.stats[statKey]) + getInjuryPenalty(statKey);
+      const total = d20 + mod;
+      const dc = visibleEnemies.length ? Math.max(...visibleEnemies.map(c => c.dc)) - 1 : 11;
+      AudioFX.dice();
+      appendDiceLog(statKey, d20, mod, total, dc, '임기응변');
+
+      if (total >= dc) {
+        if (visibleEnemies.length > 0) {
+          const target = visibleEnemies[0];
+          if (d20 === 20) {
+            target.alive = false;
+            appendLog('gm', `🎭 ${quoted} — 기상천외한 움직임이 통했습니다! <strong>${target.name}</strong>이(가) 제 풀에 휘청하다 쓰러집니다.`);
+            if (target.role === 'swarm') checkSplitPackAmbush(r, sec, target);
+          } else {
+            target.distracted = true;
+            appendLog('gm', `🎭 ${quoted} — <strong>${target.name}</strong>이(가) 당황해 시선이 흩어집니다. 길목 한쪽에 빈틈이 생겼습니다.`);
+          }
+        } else {
+          appendLog('gm', `🎭 ${quoted} — 이 세계에서도 통하는 행동입니다. 주변이 잠시 조용해지고, 당신은 한 걸음 분량의 여유를 얻습니다. <span class="text-slate-400">${gmAside[Math.floor(r.rng() * gmAside.length)]}</span>`);
+          if (r.inventory.length < 5 && r.rng() < 0.3) {
+            const found = { name: '질긴 덩굴 줄기', type: 'tool', desc: '함정을 만들거나 높은 바위에 오를 때 쓸 수 있습니다.' };
+            r.inventory.push(found);
+            appendLog('system', `🎒 그 과정에서 <strong>${found.name}</strong>을(를) 챙겼습니다.`);
+          }
+        }
+      } else if (visibleEnemies.length > 0) {
+        appendLog('danger', `🎭 ${quoted} — 의도와 달리 움직임이 어긋났습니다. <strong>${visibleEnemies[0].name}</strong>이(가) 빈틈을 놓치지 않습니다!`);
+        counterAttack(r, [visibleEnemies[0]]);
+      } else {
+        r.noiseLevel = Math.min(10, r.noiseLevel + 1);
+        appendLog('gm', `🎭 ${quoted} — 해볼 만한 시도였지만 이번엔 손에 잡히는 것이 없습니다. 흙먼지만 풀썩입니다. (소란도 +1)`);
+      }
+      return;
+    }
+
+    // 10) ADVANCE / RUN / ESCAPE (explicit movement intent only)
     const isRunning = /달려|뛰어|도망|전력|질주|빠르게/.test(t);
     if (isRunning && r.era.envRule === 'freezing_tracks') {
       r.tracksLeft++;
@@ -1905,6 +2134,7 @@
       }
       if (!checkHiddenAmbush(r, sec)) {
         AudioFX.step();
+        if (sec.playerTrap) sec.playerTrap = false;
         appendLog('gm', r.phase === 'return' ? `지체 없이 발걸음을 재촉해 입구 쪽으로 되돌아갑니다.` : `주변을 경계하며 다음 구간으로 발을 옮깁니다.`);
         advanceDirection();
       }
@@ -1917,12 +2147,14 @@
     const d20 = rollD20();
     const mod = statMod(r.stats[statKey]) + getInjuryPenalty(statKey) + legSlow;
     const total = d20 + mod;
-    const dc = Math.max(...visibleEnemies.map(c => c.dc)) + (visibleEnemies.length >= 2 ? 1 : 0);
+    const trapHelp = sec.playerTrap ? 2 : 0;
+    const dc = Math.max(...visibleEnemies.map(c => c.dc)) + (visibleEnemies.length >= 2 ? 1 : 0) - trapHelp;
     AudioFX.dice();
     appendDiceLog(statKey, d20, mod, total, dc, isRunning ? '질주 돌파' : '위험 통과');
 
     if (total >= dc) {
-      appendLog('gm', `아슬아슬하게 <strong>${visibleEnemies[0].name}</strong>의 추격을 뿌리치고 구간을 돌파했습니다!${isRunning && r.era.envRule === 'freezing_tracks' ? ' (눈 위에 깊은 발자국이 남았습니다)' : ''}`);
+      if (sec.playerTrap) sec.playerTrap = false;
+      appendLog('gm', `아슬아슬하게 <strong>${visibleEnemies[0].name}</strong>의 추격을 뿌리치고 구간을 돌파했습니다!${trapHelp ? ' 미리 설치해 둔 함정이 추격수를 붙잡아 준 덕분입니다.' : ''}${isRunning && r.era.envRule === 'freezing_tracks' ? ' (눈 위에 깊은 발자국이 남았습니다)' : ''}`);
       if (!checkHiddenAmbush(r, sec)) {
         AudioFX.step();
         advanceDirection();
@@ -2302,6 +2534,8 @@
       }
       chips.push({ label: '🤫 은신 통과', cmd: '지형에 숨어 조용히 지나간다' });
       chips.push({ label: '👁 주변 관찰', cmd: '주변 생물과 매복을 주의 깊게 관찰한다' });
+      chips.push({ label: '🎭 노래를 불러본다', cmd: '큰 소리로 노래를 불러본다' });
+      chips.push({ label: '🔧 함정을 만든다', cmd: '뾰족한 나뭇가지로 급조한 함정을 만든다' });
       if (sec.loot) chips.push({ label: `🎒 ${sec.loot.name} 줍기`, cmd: `바닥의 ${sec.loot.name}을 줍는다` });
       if (r.injuries.length > 0) {
         chips.push({ label: `🌿 휴식 (${r.injuries[0].restDone}/2턴)`, cmd: '자리에 멈춰 숨을 고르며 휴식한다' });
