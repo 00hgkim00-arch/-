@@ -352,6 +352,72 @@
   .res-foot .btn{flex:1;min-width:120px}
   .res-note{font-size:9.6px;color:#6f6588;text-align:center;line-height:1.6}
 
+  /* pre-battle confirm + appeal */
+  .cf{position:fixed;inset:0;z-index:130;display:none;align-items:flex-start;justify-content:center;padding:14px 10px 34px;overflow-y:auto;background:rgba(4,3,9,.86);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+  .cf.show{display:flex;animation:resIn .24s ease-out}
+  .cf-card{width:100%;max-width:720px;margin:auto;border-radius:22px;overflow:hidden;border:1px solid rgba(255,215,107,.26);background:linear-gradient(170deg,#191227,#0b0814 62%);box-shadow:0 40px 90px -40px #000;animation:cardUp .3s cubic-bezier(.2,.8,.2,1)}
+  .cf-head{padding:14px 16px 11px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .cf-head::before{content:"";position:absolute;inset:-70% -10% auto;height:180px;background:radial-gradient(closest-side,rgba(255,215,107,.2),transparent 72%);pointer-events:none}
+  .cf-kicker{font-size:9px;letter-spacing:.24em;font-weight:800;color:#b9aee0}
+  .cf-head h3{font-size:16.5px;font-weight:900;margin-top:4px;color:#ffe9b0;letter-spacing:-.02em}
+  .cf-head p{font-size:10.6px;color:#9c92bb;margin-top:4px;line-height:1.6}
+  .cf-body{padding:12px 14px 2px;display:grid;gap:10px}
+  @media (min-width:700px){ .cf-body.two{grid-template-columns:1fr 1fr} }
+  .cf-fight{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);padding:10px 11px;transition:.2s}
+  .cf-fight.p1{border-color:rgba(94,234,212,.26)}
+  .cf-fight.p2{border-color:rgba(255,91,110,.24)}
+  .cf-fight.revised{border-color:rgba(94,234,212,.5);background:linear-gradient(160deg,rgba(94,234,212,.1),rgba(255,255,255,.02))}
+  .cf-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cf-who{font-size:8.8px;font-weight:900;letter-spacing:.1em;padding:1px 6px;border-radius:999px;border:1px solid var(--line-2);color:#cfc2f2;background:rgba(255,255,255,.04)}
+  .cf-name{font-size:14.5px;font-weight:900;color:#fff3cf;letter-spacing:-.01em}
+  .cf-tier{font-size:9.2px;font-weight:900;padding:1px 7px;border-radius:999px;border:1px solid rgba(255,215,107,.4);background:rgba(255,215,107,.14);color:#ffe6a8}
+  .cf-title{width:100%;font-size:10.2px;color:#a79dc4;font-weight:700;margin-top:-1px}
+  .cf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+  .cf-st{text-align:center;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.26);padding:5px 2px}
+  .cf-st b{display:block;font-size:12px;font-weight:900;color:#ffe9b0;font-variant-numeric:tabular-nums}
+  .cf-st span{display:block;font-size:8.4px;font-weight:800;color:#8f84ad;letter-spacing:.08em;margin-top:1px}
+  .cf-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:7px;font-size:9.4px;line-height:1.6}
+  .cf-row .lb{font-size:8.6px;font-weight:900;letter-spacing:.1em;color:#7d739b;flex:none}
+  .cf-el{font-size:9.4px;font-weight:800;border-radius:999px;padding:1px 7px;border:1px solid currentColor}
+  .cf-gim{font-size:9.4px;font-weight:800;border-radius:999px;padding:1px 7px;border:1px solid rgba(94,234,212,.3);background:rgba(94,234,212,.1);color:#b6ffee}
+  .cf-bonus{font-size:9.4px;font-weight:800;border-radius:999px;padding:1px 7px;border:1px solid rgba(255,91,110,.28);background:rgba(255,91,110,.1);color:#ffc9d1}
+  .cf-skill{border:1px solid var(--line);border-radius:10px;padding:5px 7px;margin-top:5px;background:rgba(0,0,0,.22);font-size:9.8px;line-height:1.55;color:#cfc2f2}
+  .cf-skill b{color:#ffe9b0;font-size:10.2px}
+  .cf-skill i{font-style:normal;color:#8f84ad;font-size:8.8px;display:block;margin-top:1px}
+  .cf-pas{font-size:9.2px;color:#a9ffee;line-height:1.55;margin-top:4px;word-break:keep-all}
+  .cf-pas b{color:#5eead4}
+  .cf-apbtn{margin-top:8px;width:100%;font-size:11px;font-weight:900;padding:8px 10px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,215,107,.42);background:rgba(255,215,107,.12);color:#ffe9b0;transition:.16s}
+  .cf-apbtn:hover{background:rgba(255,215,107,.22)}
+  .cf-appeal{margin:10px 14px 0;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,215,107,.32);background:linear-gradient(150deg,rgba(255,215,107,.1),rgba(167,139,250,.05));display:none}
+  .cf-appeal.on{display:block}
+  .cf-ap-head{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#ffe9b0}
+  .cf-ap-head span{font-size:9.6px;font-weight:800;color:#b9aee0;padding:1px 6px;border-radius:999px;border:1px solid var(--line-2)}
+  .cf-x{margin-left:auto;cursor:pointer;background:transparent;border:0;color:#9c92bb;font-size:12px;padding:2px 4px}
+  .cf-appeal textarea{width:100%;margin-top:8px;resize:vertical;min-height:62px;padding:9px 10px;border-radius:11px;border:1px solid var(--line-2);background:rgba(8,6,15,.86);color:#f4eeff;font-size:12.4px;line-height:1.6;outline:none}
+  .cf-appeal textarea::placeholder{color:#6d6488}
+  .cf-appeal textarea:focus{border-color:rgba(255,215,107,.6);box-shadow:0 0 0 3px rgba(255,215,107,.13)}
+  .cf-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .cf-chip{cursor:pointer;font-size:9.8px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,215,107,.28);background:rgba(255,215,107,.08);color:#ffe4a3;white-space:nowrap}
+  .cf-chip:hover{background:rgba(255,215,107,.2)}
+  .cf-aprow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .cf-aprow .btn{font-size:11.5px;padding:8px 14px}
+  .cf-apnote{font-size:9.2px;color:#8f84ad;line-height:1.5;flex:1;min-width:120px}
+  .cf-badge{margin:10px 14px 0;padding:9px 11px;border-radius:13px;border:1px solid rgba(94,234,212,.45);background:linear-gradient(150deg,rgba(94,234,212,.13),rgba(94,234,212,.04));display:none}
+  .cf-badge.on{display:block;animation:leIn .24s ease-out}
+  .cf-badge .bt{font-size:11.4px;font-weight:900;color:#a9ffee;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cf-badge .bt .by{font-size:8.8px;font-weight:800;padding:1px 6px;border-radius:999px;border:1px solid rgba(94,234,212,.4);background:rgba(94,234,212,.14);color:#c9fff3}
+  .cf-badge .chs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .cf-badge .ch{font-size:9.6px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid rgba(94,234,212,.3);background:rgba(0,0,0,.25);color:#d9fff8}
+  .cf-badge p{font-size:10.4px;color:#cbe9e2;line-height:1.65;margin-top:6px}
+  .cf-log{margin:8px 14px 0;display:grid;gap:5px}
+  .cf-log .le-item{font-size:9.6px;color:#9c92bb;line-height:1.55;border-left:2px solid rgba(167,139,250,.4);padding-left:7px;word-break:keep-all}
+  .cf-log .le-item b{color:#cfc2f2}
+  .cf-foot{padding:12px 14px 16px;display:grid;gap:7px}
+  .cf-foot .rrow{display:flex;gap:7px;flex-wrap:wrap}
+  .cf-foot .btn{flex:1;min-width:130px}
+  .cf-note{font-size:9.4px;color:#6f6588;text-align:center;line-height:1.6}
+  @media (max-width:430px){ .cf-stats{grid-template-columns:repeat(2,1fr)} .cf-foot .btn{min-width:0} }
+
   /* toast */
   .toast{
     position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:200;opacity:0;pointer-events:none;
@@ -404,6 +470,7 @@
       <div class="hero-badges">
         <span class="hbadge gold">밸런스 보정 없음</span>
         <span class="hbadge">내장 창의력 판정 엔진</span>
+        <span class="hbadge gold">⚖️ 설정 이의제기·재판정</span>
         <span class="hbadge">Gemini 키는 선택</span>
         <span class="hbadge">1대1 자동 턴제</span>
       </div>
@@ -436,6 +503,7 @@
       <div class="preview" id="soloPreview"><div class="pv-empty">설정을 적으면 여기에 해석 결과(스케일·속성·기믹)가 바로 나옵니다.</div></div>
       <div class="act-row">
         <button class="btn primary big" id="soloStart" type="button">아레나 입장 — 6연전 시작 ⚔️</button>
+        <button class="btn" id="soloAppeal" type="button">⚖️ 설정 이의제기부터</button>
         <span class="note">✦ 라운드가 올라갈수록 강한 라이벌이 나오고, 6라운드에 보스급이 기다립니다. 연승할수록 버프도 쌓입니다.</span>
       </div>
     </div>
@@ -467,6 +535,7 @@
       </div>
       <div class="act-row">
         <button class="btn primary big" id="duelStart" type="button">두 전사 소환 — 1대1 시작 ⚔️</button>
+        <button class="btn" id="duelAppeal" type="button">⚖️ 설정 이의제기부터</button>
         <span class="note">✦ 어느 쪽도 손대지 않습니다. 설정이 이기면 설정이 이깁니다.</span>
       </div>
     </div>
@@ -588,10 +657,41 @@
         <button class="btn" id="resRematch" type="button">재대결</button>
       </div>
       <div class="rrow">
+        <button class="btn ghost" id="resAppeal" type="button">⚖️ 이의제기 후 재대결</button>
         <button class="btn ghost" id="resCopy" type="button">📋 결과 복사</button>
         <button class="btn ghost" id="resMenu" type="button">🏟️ 설정으로</button>
       </div>
       <p class="res-note" id="resNote">설정을 고치면 전사가 새로 만들어집니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PRE-BATTLE CONFIRM / APPEAL ================= -->
+<div class="cf" id="cf" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="cf-card">
+    <div class="cf-head">
+      <div class="cf-kicker">PRE-BATTLE INSPECTION · 설정 재판정</div>
+      <h3 id="cfTitle">⚖️ 전투 전 전사 확인</h3>
+      <p id="cfSub">생성된 스펙을 확인하고, 마음에 안 어울리면 이의제기로 재판정을 받으세요.</p>
+    </div>
+    <div class="cf-body" id="cfBody"></div>
+    <div class="cf-appeal" id="cfAppeal">
+      <div class="cf-ap-head">⚖️ 설정 이의제기 <span id="cfApWho">PLAYER</span><button class="cf-x" id="cfApClose" type="button" aria-label="이의제기 닫기">✕</button></div>
+      <textarea id="cfApText" rows="3" maxlength="240" placeholder="예: 내 전사는 신화급인데 왜 T2야? T5로 해줘"></textarea>
+      <div class="cf-chips" id="cfChips" aria-label="빠른 이의제기 예시"></div>
+      <div class="cf-aprow">
+        <button class="btn primary" id="cfApGo" type="button">⚖️ 재판정 받기</button>
+        <span class="cf-apnote" id="cfApNote">내장 재판정 엔진</span>
+      </div>
+    </div>
+    <div class="cf-badge" id="cfBadge" role="status" aria-live="polite"></div>
+    <div class="cf-log" id="cfLog" aria-live="polite"></div>
+    <div class="cf-foot">
+      <div class="rrow">
+        <button class="btn primary big" id="cfStart" type="button">⚔️ 이 전사로 전투 시작</button>
+        <button class="btn ghost" id="cfBack" type="button">✏️ 설정 다시 쓰기</button>
+      </div>
+      <p class="cf-note">이의제기는 몇 번이든 가능합니다. 반영 내역은 전투 로그에도 남습니다.</p>
     </div>
   </div>
 </div>
@@ -1085,8 +1185,12 @@ var CA = (function(){
   var SCALE = [1, 1.7, 2.9, 5.2, 9, 16];
 
   function makeFighter(text, opts){
+    return fighterFromAnalysis(analyze(text), opts);
+  }
+
+  // 분석 결과(analysis)에서 전사를 만든다. 이의제기 재판정도 이 경로를 그대로 재사용한다.
+  function fighterFromAnalysis(a, opts){
     opts = opts || {};
-    var a = analyze(text);
     var seed = hash(a.text + '|' + (opts.salt || ''));
     var rng = rngFrom(seed);
     var t = a.tier;
@@ -1097,6 +1201,17 @@ var CA = (function(){
     var atk = Math.round(21 * Math.pow(SCALE[t], 1.04) * mult);
     var def = Math.round(9 * SCALE[t] * mult);
     var spd = Math.round(12 + 1.6*t);
+
+    // 이의제기로 직접 요구한 스탯 배율
+    var sm = opts.statMul;
+    if(sm){
+      hp  = Math.max(1, Math.round(hp  * (Number(sm.hp)  > 0 ? Number(sm.hp)  : 1)));
+      atk = Math.max(1, Math.round(atk * (Number(sm.atk) > 0 ? Number(sm.atk) : 1)));
+      def = Math.max(0, Math.round(def * (Number(sm.def) > 0 ? Number(sm.def) : 1)));
+      spd = Math.max(4, Math.round(spd * (Number(sm.spd) > 0 ? Number(sm.spd) : 1)));
+    }
+
+    var nameFinal = (opts.name && String(opts.name).trim()) ? String(opts.name).trim().slice(0,20) : a.name;
 
     var el = ELEMENTS[a.element];
     var el2 = a.element2 ? ELEMENTS[a.element2] : null;
@@ -1133,9 +1248,16 @@ var CA = (function(){
       skills.push(cloneSkill(util, a, rng, 'util', util.key));
     }
     skills = skills.slice(0,3);
+    if(opts.skillNames){
+      for(var skn in opts.skillNames){
+        if(!Object.prototype.hasOwnProperty.call(opts.skillNames, skn)) continue;
+        var six = parseInt(skn, 10), nmv = opts.skillNames[skn];
+        if(isFinite(six) && skills[six] && nmv) skills[six].name = String(nmv).trim().slice(0,18);
+      }
+    }
 
     var tier_ult_index = t;
-    var title = makeTitle(a, rng, el);
+    var title = (opts.title && String(opts.title).trim()) ? String(opts.title).trim().slice(0,34) : makeTitle(a, rng, el);
 
     var visual = {
       form: a.form, weapon: a.weapon,
@@ -1152,7 +1274,8 @@ var CA = (function(){
     var f = {
       uid: 'w' + (seed % 100000),
       raw: a.text,
-      name: a.name,
+      salt: opts.salt || '',
+      name: nameFinal,
       title: title,
       tier: t,
       tierLabel: TIERS[t].label,
@@ -1167,13 +1290,15 @@ var CA = (function(){
       gimmicks: a.gimmicks,
       passives: passives,
       skills: skills,
-      lines: buildLines({name:a.name, element:a.element}, rng),
+      lines: buildLines({name:nameFinal, element:a.element}, rng),
       visual: visual,
       form: a.form,
       weapon: a.weapon,
       tags: buildTags(a),
       source: opts.source || 'builtin',
-      boss: !!opts.boss
+      boss: !!opts.boss,
+      ap: opts.ap || null,
+      appealLog: opts.appealLog || []
     };
     if(opts.boss){
       f.stats.hp = Math.round(f.stats.hp * 1.16);
@@ -1318,11 +1443,455 @@ var CA = (function(){
     return out.join(' ');
   }
 
+  /* =======================================================================
+     설정 이의제기 — 내장 재판정 엔진
+     전사 객체 + 원문 + 이의제기 텍스트를 받아 티어·스탯·속성·기믹·이름을
+     실제로 다시 판정하고, 무엇이 어떻게 바뀌었는지 요약/코멘트를 돌려준다.
+     ======================================================================= */
+  var AP_UP   = ['높여','높이','올려','올리','상향','증가','늘려','늘리','강화','강하게','최대로','압도','극대','폭발','무한','막강','엄청','넘사','뛰어','상승','배로','더 세게'];
+  var AP_DOWN = ['낮춰','낮추','낮아','낮게','낮은','내려','내리','줄여','줄이','하향','감소','약하게','약해','떨어','느리','느린','느림','둔하','최소','다운','반으로','더 약하게'];
+  var AP_STATS = [
+    { k:'hp',  w:['체력','hp','생명력','피통','맷집','내구'] },
+    { k:'atk', w:['공격력','공격','atk','화력','파괴력'] },
+    { k:'def', w:['방어력','방어','def','철벽','단단','튼튼','내구력'] },
+    { k:'spd', w:['속도','spd','스피드','신속','민첩'] }
+  ];
+  var AP_TIER_WORDS = [
+    { t:5, w:['초월','전능','최강','우주급','세계 그 자체','개념','차원급','태초','종말','신 그 자체','만물','절대자','무한'] },
+    { t:4, w:['신화','신급','신적','전설','드래곤급','마왕','고대신','외신'] },
+    { t:3, w:['재앙','보스','군주','거인','대마왕','도시'] },
+    { t:2, w:['정예','엘리트','기사급'] },
+    { t:1, w:['숙련','평범','보통','시민'] },
+    { t:0, w:['일상','약하게','약해','하찮','잡몹','고무오리'] }
+  ];
+  var AP_EL_CTX = ['속성','계열','바꿔','바꾸','변경','전환','추가','넣어','넣고','대신','말고','빼','제거','삭제','없애','지워'];
+  var AP_GIM_REMOVE = ['빼','제거','삭제','없애','지워','지우','말고','제외','없이','대신','해제'];
+  var AP_GIM_ADD = ['추가','넣어','넣고','넣','적용','붙여','달아','얻어','장착','부여','받아','생겨','있어야','넣자','달라'];
+
+  function apNearest(lower, idx, len, list){
+    var lo = Math.max(0, idx - 14), hi = Math.min(lower.length, idx + len + 26), best = -1;
+    for(var i=0;i<list.length;i++){
+      var p = lower.indexOf(list[i], lo);
+      while(p >= 0 && p <= hi){
+        var d = p < idx ? idx - p : (p > idx + len ? p - (idx + len) : 0);
+        if(best < 0 || d < best) best = d;
+        p = lower.indexOf(list[i], p + 1);
+      }
+    }
+    return best;
+  }
+
+  function apMagnitude(win, dir){
+    var m = win.match(/(\d+(?:\.\d+)?)\s*배/);
+    if(m){ var f = clamp(parseFloat(m[1]), 0.2, 60); return dir > 0 ? Math.max(1.05, f) : Math.min(0.95, 1 / f); }
+    var p = win.match(/(\d+(?:\.\d+)?)\s*%/);
+    if(p){ var r = clamp(parseFloat(p[1]), 5, 900) / 100; return dir > 0 ? 1 + r : Math.max(0.15, 1 - r); }
+    var strong = /압도적|최대로|극대|무한|폭발|넘사/.test(win);
+    var mid = /엄청|막강|아주|훨씬|대폭/.test(win);
+    if(dir > 0) return strong ? 2.2 : (mid ? 1.7 : 1.35);
+    return strong ? 0.45 : (mid ? 0.6 : 0.72);
+  }
+
+  function apClauses(lower){
+    var parts = [], re = /[,;.\n·!?]|그리고|대신|반면|지만|는데|고\s|며\s/g, last = 0, m;
+    while((m = re.exec(lower))){ parts.push([last, m.index]); last = m.index + m[0].length; }
+    parts.push([last, lower.length]);
+    return parts;
+  }
+  function apClauseOf(parts, idx){
+    for(var i=0;i<parts.length;i++){ if(idx >= parts[i][0] && idx < parts[i][1]) return parts[i]; }
+    return [0, 1e9];
+  }
+
+  function apStatScan(lower){
+    var mul = {}, notes = [], parts = apClauses(lower);
+    for(var i=0;i<AP_STATS.length;i++){
+      var def = AP_STATS[i], found = null;
+      for(var w=0;w<def.w.length && !found;w++){
+        var kw = def.w[w], from = 0;
+        while(true){
+          var idx = lower.indexOf(kw, from);
+          if(idx < 0) break;
+          from = idx + kw.length;
+          var cl = apClauseOf(parts, idx);
+          var seg = lower.slice(cl[0], cl[1]);
+          var rel = idx - cl[0];
+          var up = apNearest(seg, rel, kw.length, AP_UP);
+          var dn = apNearest(seg, rel, kw.length, AP_DOWN);
+          if(up < 0 && dn < 0) continue;
+          var dir = (dn >= 0 && (up < 0 || dn <= up)) ? -1 : 1;
+          var mag = apMagnitude(seg, dir);
+          if(dir < 0 && mag >= 1) mag = 0.72;
+          if(dir > 0 && mag <= 1) mag = 1.35;
+          found = { dir: dir, mag: mag };
+          break;
+        }
+      }
+      if(found){
+        mul[def.k] = (mul[def.k] || 1) * found.mag;
+        notes.push(({hp:'체력',atk:'공격',def:'방어',spd:'속도'})[def.k] + ' ' + (found.dir > 0 ? '↑' : '↓'));
+      }
+    }
+    return { mul: mul, notes: notes };
+  }
+
+  function apTierScan(lower, toks, current){
+    var re = /(?:^|[^a-z0-9])t\s*([0-5])(?![0-9])/g, m, last = null, targeted = null;
+    while((m = re.exec(lower))){
+      var v = +m[1];
+      last = v;
+      var tail = lower.slice(m.index + m[0].length, m.index + m[0].length + 4);
+      if(/^\s*으?로/.test(tail)) targeted = v;
+    }
+    if(targeted != null) return { t: targeted, why: 'T' + targeted + ' 지정' };
+    if(last != null) return { t: last, why: 'T' + last + ' 지정' };
+    var re2 = /([0-5])\s*(?:티어|등급)/g, m2, last2 = null;
+    while((m2 = re2.exec(lower))) last2 = +m2[1];
+    if(last2 != null) return { t: last2, why: last2 + '티어 지정' };
+    var rel = lower.match(/(한|두|세|1|2|3)\s*단계\s*(?:더\s*)?(올려|높여|올리|상향|내려|낮춰|내리|하향)/);
+    if(rel){
+      var n = ({'한':1,'두':2,'세':3,'1':1,'2':2,'3':3})[rel[1]] || 1;
+      var down = /내려|낮춰|내리|하향/.test(rel[2]);
+      return { t: clamp(current + (down ? -n : n), 0, 5), why: n + '단계 ' + (down ? '하향' : '상향') };
+    }
+    if(!/(티어|등급|스케일|취급|급|급으로|단계)/.test(lower)) return null;
+    var pickT = null, pickW = '';
+    for(var i=0;i<AP_TIER_WORDS.length;i++){
+      var grp = AP_TIER_WORDS[i];
+      for(var j=0;j<grp.w.length;j++){
+        if(lower.indexOf(grp.w[j]) >= 0){
+          if(pickT == null || grp.t > pickT){ pickT = grp.t; pickW = grp.w[j]; }
+          break;
+        }
+      }
+    }
+    return pickT == null ? null : { t: pickT, why: '"' + pickW + '" → T' + pickT };
+  }
+
+  function apElementScan(lower, toks){
+    var mentions = [];
+    for(var e=0;e<ELEMENT_ORDER.length;e++){
+      var key = ELEMENT_ORDER[e], el = ELEMENTS[key];
+      if(!hits(lower, toks, el.kw)) continue;
+      var idx = -1, klen = 0;
+      for(var i=0;i<el.kw.length;i++){
+        var kw = el.kw[i];
+        if(kw.length < 2) continue;
+        var p = lower.indexOf(kw);
+        if(p >= 0 && (idx < 0 || p < idx)){ idx = p; klen = kw.length; }
+      }
+      if(idx < 0) continue;
+      var after = lower.slice(idx + klen, idx + klen + 14);
+      var around = lower.slice(Math.max(0, idx - 8), idx + klen + 14);
+      var excluded = /^(?:\s*(?:속성|계열)?\s*(?:은|는|이|가|을|를|도)?\s*)?(?:말고|빼|빼고|제외|없애|지워|삭제|대신)/.test(after);
+      var actionable = excluded;
+      for(var c=0;c<AP_EL_CTX.length && !actionable;c++){ if(around.indexOf(AP_EL_CTX[c]) >= 0) actionable = true; }
+      if(!actionable) continue;
+      var asSecond = /(추가|넣어|넣고|더해|함께|부속)/.test(around);
+      mentions.push({ key: key, idx: idx, excluded: excluded, asSecond: asSecond });
+    }
+    mentions.sort(function(a,b){ return a.idx - b.idx; });
+    var picks = mentions.filter(function(m){ return !m.excluded; });
+    var excluded = mentions.filter(function(m){ return m.excluded; }).map(function(m){ return m.key; });
+    var primM = picks.filter(function(m){ return !m.asSecond; })[0] || picks[0] || null;
+    var primary = primM ? primM.key : null;
+    var secM = picks.filter(function(m){ return m !== primM; })[0] || null;
+    return { primary: primary, second: secM ? secM.key : null, excluded: excluded, count: picks.length };
+  }
+
+  function apGimmickScan(lower, toks){
+    var add = [], remove = [], strength = 2;
+    for(var i=0;i<GIMMICK_ORDER.length;i++){
+      var id = GIMMICK_ORDER[i], G = GIMMICKS[id];
+      if(!hits(lower, toks, G.kw)) continue;
+      var idx = 9999, klen = 0;
+      for(var k=0;k<G.kw.length;k++){
+        var kw = G.kw[k];
+        if(kw.length < 2) continue;
+        var p = lower.indexOf(kw);
+        if(p >= 0 && p < idx){ idx = p; klen = kw.length; }
+      }
+      if(idx === 9999){ idx = 0; klen = G.kw[0].length; }
+      var after = lower.slice(idx + klen, idx + klen + 14);
+      var around = lower.slice(Math.max(0, idx - 8), idx + klen + 18);
+      var isRemove = /^(?:\s*(?:기믹|능력|패시브|효과|스킬)?\s*(?:은|는|이|가|을|를|도)?\s*)?(?:빼|빼고|빼줘|제거|삭제|없애|지워|지우|말고|제외|없이|대신|해제)/.test(after);
+      if(isRemove){ remove.push(id); continue; }
+      add.push(id);
+      if(/완벽|전부|모두|절대|아무|완전|100%|무조건|전체|영원/.test(around)) strength = 3;
+    }
+    return { add: add, remove: remove, strength: strength };
+  }
+
+  function apNames(raw){
+    var out = { name: null, title: null, skillName: null, skillTarget: 'ult' };
+    var rest = raw;
+    var mSkill = raw.match(/(?:필살기|궁극기|ultimate|스킬)\s*(?:이름|명)?\s*(?:은|는|을|를|이|가)?\s*["'\u201c\u201d\u2018\u2019]?\s*([^,.;\n"\u201c\u201d\u2018\u2019]{2,22}?)\s*["'\u201c\u201d\u2018\u2019]?\s*(?:으로|로|라고|이라고)(?=[\s,.;!?]|$)/i);
+    if(mSkill){ out.skillName = mSkill[1].trim(); out.skillTarget = /필살|궁극|ultimate/i.test(mSkill[0]) ? 'ult' : 'elem'; rest = raw.replace(mSkill[0], ' '); }
+    var mTitle = rest.match(/칭호\s*(?:은|는|을|를|이|가)?\s*["'\u201c\u201d\u2018\u2019]?\s*([^,.;\n"\u201c\u201d\u2018\u2019]{2,26}?)\s*["'\u201c\u201d\u2018\u2019]?\s*(?:으로|로|라고|이라고)(?=[\s,.;!?]|$)/);
+    if(mTitle){ out.title = mTitle[1].trim(); rest = rest.replace(mTitle[0], ' '); }
+    var mName = rest.match(/이름\s*(?:은|는|을|를|이|가)?\s*["'\u201c\u201d\u2018\u2019]?\s*([^,.;\n"\u201c\u201d\u2018\u2019]{2,22}?)\s*["'\u201c\u201d\u2018\u2019]?\s*(?:으로|로|라고|이라고|이야|야)(?=[\s,.;!?]|$)/);
+    if(mName) out.name = mName[1].trim();
+    return out;
+  }
+
+  function apPersuade(raw, text){
+    var s = 0, why = [];
+    if(text.length >= 15) s += 1;
+    if(text.length >= 40) s += 2;
+    if(text.length >= 90) s += 1;
+    if(/(왜냐|때문|근거|이유|설정상|원래|내가 썐|라고 썐|적었|논리|취지|의도|콘셉트|컨셉|상식)/.test(text)){ s += 3; why.push('설정 근거 제시'); }
+    if(/["\u201c\u2018']/.test(text)){ s += 1; why.push('원문 인용'); }
+    if(/\d/.test(text)){ s += 2; why.push('수치 제시'); }
+    if(/(비교|예를|예시|사례|라면|처럼|만큼)/.test(text)){ s += 1; why.push('비교 예시'); }
+    if(/(제발|부탁|please)/i.test(text)) s -= 1;
+    return { score: clamp(s, -2, 8), why: why };
+  }
+
+  function apSnapshot(f){
+    return {
+      tier: f.tier, name: f.name, title: f.title,
+      element: f.element, element2: f.element2 || null,
+      stats: { hp:f.stats.hp, atk:f.stats.atk, def:f.stats.def, spd:f.stats.spd },
+      gims: (f.gimmicks || []).map(function(g){ return { id:g.id, name:g.name }; }),
+      skills: (f.skills || []).map(function(s){ return s.name; }),
+      bonus: f.bonus || 0
+    };
+  }
+
+  function apSpec(f){
+    if(f.ap) return JSON.parse(JSON.stringify(f.ap));
+    return {
+      tier: f.tier, element: f.element, element2: f.element2 || null,
+      gimmicks: (f.gimmicks || []).map(function(g){ return { id:g.id, name:g.name, wit:g.wit, strength:g.strength || 1 }; }),
+      bonus: f.bonus || 0, name: f.name, core: null, title: f.title,
+      skillNames: {}, statMul: { hp:1, atk:1, def:1, spd:1 }, log: []
+    };
+  }
+
+  // 이의제기 하나를 심리한다. gem(LLM 판정 JSON)이 있으면 그 지시를 우선 적용한다.
+  function judgeAppeal(f, appealText, gem){
+    var raw = String(appealText || '').trim();
+    if(!raw) return null;
+    var lower = raw.toLowerCase();
+    var toks = tokenize(lower);
+    var spec = apSpec(f);
+    var before = apSnapshot(f);
+    var changes = [], notes = [];
+    var byGem = !!(gem && typeof gem === 'object');
+
+    var tierD  = apTierScan(lower, toks, spec.tier);
+    var statD  = apStatScan(lower);
+    var elD    = apElementScan(lower, toks);
+    var gimD   = apGimmickScan(lower, toks);
+    var nmD    = apNames(raw);
+    var per    = apPersuade(raw, raw);
+    var absStats = null, gemComment = '', gemSummary = '';
+
+    if(byGem){
+      if(typeof gem.tier === 'number' && isFinite(gem.tier)) tierD = { t: clamp(Math.round(gem.tier), 0, 5), why:'LLM 판정' };
+      if(gem.statMul && typeof gem.statMul === 'object'){
+        ['hp','atk','def','spd'].forEach(function(k){
+          var v = Number(gem.statMul[k]);
+          if(isFinite(v) && v > 0.1 && v < 60) spec.statMul[k] = (spec.statMul[k] || 1) * v;
+        });
+      }
+      if(gem.stats && typeof gem.stats === 'object') absStats = gem.stats;
+      if(typeof gem.element === 'string' && ELEMENTS[gem.element]){
+        elD = { primary: gem.element, second: null, excluded: [], count: 1 };
+        if(typeof gem.element2 === 'string' && ELEMENTS[gem.element2]) elD.second = gem.element2;
+      }
+      if(Array.isArray(gem.gimmickAdd)) gimD.add = gem.gimmickAdd.filter(function(id){ return !!GIMMICKS[id]; });
+      if(Array.isArray(gem.gimmickRemove)) gimD.remove = gem.gimmickRemove.filter(function(id){ return !!GIMMICKS[id]; });
+      if(Array.isArray(gem.skillNames)){
+        gem.skillNames.forEach(function(nm, i){ if(nm && typeof nm === 'string') spec.skillNames[String(i)] = nm.trim().slice(0,18); });
+      }
+      if(typeof gem.name === 'string' && gem.name.trim()) nmD.name = gem.name.trim().slice(0,20);
+      if(typeof gem.title === 'string' && gem.title.trim()) nmD.title = gem.title.trim().slice(0,34);
+      if(typeof gem.comment === 'string') gemComment = gem.comment.trim();
+      if(typeof gem.summary === 'string') gemSummary = gem.summary.trim();
+    }
+
+    /* ---- 티어 ---- */
+    var tierFrom = spec.tier;
+    if(tierD && tierD.t != null && tierD.t !== spec.tier){
+      spec.tier = clamp(tierD.t, 0, 5);
+      changes.push({ k:'tier', text:'티어 T' + tierFrom + ' ' + TIERS[tierFrom].label + ' → T' + spec.tier + ' ' + TIERS[spec.tier].label });
+      notes.push('티어를 T' + spec.tier + '(' + TIERS[spec.tier].label + ')로 재판정(' + tierD.why + ')하고 스탯 스케일을 다시 계산했다');
+    }
+
+    /* ---- 속성 ---- */
+    var elNotes = [];
+    var elFrom = spec.element, elFrom2 = spec.element2;
+    if(elD && (elD.primary || elD.second || (elD.excluded && elD.excluded.length))){
+      if(elD.primary && elD.primary !== spec.element){
+        if(spec.element2 === elD.primary){ spec.element2 = spec.element; }
+        else if(spec.element2 === spec.element){ spec.element2 = null; }
+        changes.push({ k:'el', text:'속성 ' + ELEMENTS[elFrom].name + ' → ' + ELEMENTS[elD.primary].name });
+        elNotes.push('주 속성을 ' + ELEMENTS[elD.primary].name + ' 속성으로 교체');
+        spec.element = elD.primary;
+      }
+      if(elD.second && elD.second !== spec.element && elD.second !== spec.element2){
+        changes.push({ k:'el', text:'부 속성 + ' + ELEMENTS[elD.second].name });
+        elNotes.push('부 속성 ' + ELEMENTS[elD.second].name + ' 추가');
+        spec.element2 = elD.second;
+      }
+      if(spec.element2 && elD.excluded && elD.excluded.indexOf(spec.element2) >= 0){
+        changes.push({ k:'el', text:'부 속성 − ' + ELEMENTS[spec.element2].name });
+        elNotes.push('부 속성 ' + ELEMENTS[spec.element2].name + ' 제거');
+        spec.element2 = null;
+      }
+      if(elD.excluded && elD.excluded.indexOf(elFrom) >= 0 && elFrom === spec.element && !elD.primary){
+        elNotes.push('주 속성은 비워 둘 수 없어 ' + ELEMENTS[spec.element].name + ' 유지');
+      }
+    }
+
+    /* ---- 기믹 ---- */
+    var gimNotes = [];
+    if(gimD.remove && gimD.remove.length){
+      var removed = [];
+      spec.gimmicks = spec.gimmicks.filter(function(g){
+        if(gimD.remove.indexOf(g.id) >= 0){ removed.push(g.name); return false; }
+        return true;
+      });
+      if(removed.length){
+        changes.push({ k:'gim', text:'기믹 − ' + removed.join(', ') });
+        gimNotes.push('기믹 ' + removed.join('·') + ' 제거');
+      }
+    }
+    if(gimD.add && gimD.add.length){
+      var added = [];
+      for(var gi=gimD.add.length-1; gi>=0; gi--){
+        var gid = gimD.add[gi];
+        if(spec.gimmicks.some(function(g){ return g.id === gid; })) continue;
+        if(spec.gimmicks.length >= 4){ gimNotes.push('기믹은 최대 4개까지만 유지'); continue; }
+        var G = GIMMICKS[gid];
+        spec.gimmicks.unshift({ id:gid, name:G.name, wit:G.wit, strength: gimD.strength || 2 });
+        added.push(G.name);
+      }
+      if(added.length){
+        changes.push({ k:'gim', text:'기믹 + ' + added.join(', ') });
+        gimNotes.push('기믹 ' + added.join('·') + '을 새로 부여해 패시브와 시그니처 스킬을 재구성');
+      }
+    }
+
+    /* ---- 스탯 배율 ---- */
+    ['hp','atk','def','spd'].forEach(function(k){
+      if(statD.mul[k]) spec.statMul[k] = (spec.statMul[k] || 1) * statD.mul[k];
+    });
+    if(statD.notes.length) notes.push('스탯 요구(' + statD.notes.join(', ') + ')를 수치에 직접 반영했다');
+
+    /* ---- 이름/칭호/스킬명 ---- */
+    if(nmD.skillName && f.skills && f.skills.length){
+      var tgt = -1;
+      if(nmD.skillTarget === 'ult'){
+        for(var si=f.skills.length-1; si>=0; si--){ if(f.skills[si].src === 'ultimate'){ tgt = si; break; } }
+      } else {
+        for(var sj=0; sj<f.skills.length; sj++){ if(f.skills[sj].src === 'element'){ tgt = sj; break; } }
+      }
+      if(tgt < 0) tgt = f.skills.length - 1;
+      spec.skillNames[String(tgt)] = nmD.skillName;
+      changes.push({ k:'skill', text:'스킬명 “' + f.skills[tgt].name + '” → “' + nmD.skillName + '”' });
+      notes.push('스킬명을 “' + nmD.skillName + '”(으)로 변경');
+    }
+    if(nmD.title && nmD.title !== spec.title){
+      changes.push({ k:'name', text:'칭호 “' + spec.title + '” → “' + nmD.title + '”' });
+      spec.title = nmD.title;
+    }
+    if(nmD.name && nmD.name !== spec.name){
+      changes.push({ k:'name', text:'이름 “' + spec.name + '” → “' + nmD.name + '”' });
+      spec.name = nmD.name;
+      spec.core = nmD.name.split(/\s+/).pop();
+      notes.push('이름을 “' + nmD.name + '”로 변경');
+    }
+
+    /* ---- 독창성/설득력 보너스 ---- */
+    var bonusFrom = spec.bonus;
+    if(!changes.length){
+      var delta = per.score >= 6 ? 6 : per.score >= 4 ? 4 : per.score >= 2 ? 2 : per.score >= 1 ? 1 : -1;
+      spec.bonus = clamp(bonusFrom + delta, 0, 34);
+      if(per.score >= 2) notes.push('이의제기의 구체성(' + (per.why.join('·') || '설정 서술') + ')을 인정해 독창성 보너스를 다시 매겼다');
+      else notes.push('구체적인 수치나 근거가 적어 독창성 보너스만 소폭 조정했다');
+    } else if(per.score >= 4){
+      spec.bonus = clamp(bonusFrom + 2, 0, 34);
+      notes.push('사유의 설득력(' + (per.why.join('·') || '설정 서술') + ')까지 인정해 독창성 보너스를 가산했다');
+    }
+    if(spec.bonus !== bonusFrom) changes.push({ k:'bonus', text:'독창성 +' + bonusFrom + '% → +' + spec.bonus + '%' });
+
+    if(!changes.length) changes.push({ k:'keep', text:'판정 유지 — 기존 스펙 그대로' });
+
+    /* ---- 재생성 ---- */
+    var a = analyze(f.raw);
+    a.tier = clamp(spec.tier, 0, 5);
+    a.tierLabel = TIERS[a.tier].label;
+    a.tierDesc = TIERS[a.tier].desc;
+    a.element = spec.element;
+    a.element2 = spec.element2 || null;
+    a.gimmicks = spec.gimmicks;
+    a.bonus = clamp(spec.bonus, 0, 34);
+    a.name = spec.name;
+    if(spec.core) a.core = spec.core;
+
+    var nf = fighterFromAnalysis(a, {
+      salt: f.salt || '',
+      name: spec.name, title: spec.title,
+      skillNames: spec.skillNames, statMul: spec.statMul,
+      appealLog: spec.log, ap: spec
+    });
+
+    if(absStats){
+      ['hp','atk','def','spd'].forEach(function(k){
+        var v = Math.round(Number(absStats[k]));
+        if(isFinite(v) && v > 0) nf.stats[k] = clamp(v, 1, 50000000);
+      });
+      nf.stats.spd = clamp(Math.round(nf.stats.spd), 4, 999);
+    }
+
+    /* ---- 스탯 변화 기록 ---- */
+    var stNames = { hp:'HP', atk:'ATK', def:'DEF', spd:'SPD' };
+    ['hp','atk','def','spd'].forEach(function(k){
+      var b0 = Math.max(1, before.stats[k]), n0 = nf.stats[k];
+      if(b0 !== n0){
+        var pct = Math.round((n0 / b0 - 1) * 100);
+        changes.push({ k:'stat-' + k, text:stNames[k] + ' ' + fmt(b0) + ' → ' + fmt(n0) + ' (' + (pct > 0 ? '+' : '') + pct + '%)' });
+      }
+    });
+
+    /* ---- 요약/코멘트 ---- */
+    var summary = gemSummary || changes.map(function(c){ return c.text; }).join(' · ');
+    var comment = gemComment || (function(){
+      var s = [];
+      if(notes.length) s.push(notes.join('. '));
+      if(!changes.length) s.push('이의제기에서 바꿀 지시를 찾지 못해 원래 판정을 유지했다');
+      s.push('판정 결과: ' + summary);
+      return s.join('. ') + '.';
+    })();
+    comment = comment.replace(/\.\./g, '.');
+
+    var entry = { text: raw, summary: summary, comment: comment, by: byGem ? 'Gemini' : '내장', at: Date.now() };
+    spec.log.push(entry);
+
+    nf.ap = spec;
+    nf.appealLog = spec.log;
+    nf.source = byGem ? 'gemini' : (f.source || 'builtin');
+    nf.tierLabel = TIERS[nf.tier].label;
+    nf.tierDesc = TIERS[nf.tier].desc;
+
+    return {
+      fighter: nf, changes: changes, summary: summary, comment: comment,
+      summaryShort: changes.length ? changes[changes.length - 1].text : '판정 유지',
+      source: byGem ? 'gemini' : 'builtin', entry: entry,
+      tierFrom: tierFrom, tierTo: nf.tier, bonusFrom: bonusFrom, bonusTo: nf.bonus
+    };
+  }
+
+  function judge(f, appealText, gem){ return judgeAppeal(f, appealText, gem); }
+
   /* ---------------- public ---------------- */
   return {
     ELEMENTS:ELEMENTS, ELEMENT_ORDER:ELEMENT_ORDER, TIERS:TIERS, GIMMICKS:GIMMICKS,
     PRESETS:PRESETS, RIVALS:RIVALS,
     analyze:analyze, makeFighter:makeFighter, rivalFor:rivalFor, verdict:verdict,
+    Appeal: { judge: judge },
     esc:esc, fmt:fmt, hash:hash, rngFrom:rngFrom, clamp:clamp, pick:pick, josa:josa
   };
 })();
@@ -3036,7 +3605,8 @@ CA.Arena = (function(){
     quitting: false,
     lastResult: null,
     verdictText: '',
-    arenaReady: false
+    arenaReady: false,
+    cf: null
   };
 
   var rec = loadRecords();
@@ -3287,6 +3857,220 @@ CA.Arena = (function(){
       if(g && typeof g.verdict === 'string' && g.verdict.trim()) return g.verdict.trim().slice(0, 220);
       throw new Error('empty');
     });
+  }
+
+  /* ---------------- pre-battle confirm + appeal (UI) ---------------- */
+  var CF_CHIPS = [
+    'T5 초월급이고 반사 기믹 넣어줘',
+    '체력과 방어력을 압도적으로 올려줘',
+    '화염 말고 시간 속성으로 바꿔줘',
+    '반사 기믹 빼고 무효 넣어줘'
+  ];
+
+  function cfStat(label, v){
+    return '<div class="cf-st"><b>' + fmt(v) + '</b><span>' + label + '</span></div>';
+  }
+
+  function cfCardHTML(e, idx){
+    var f = e.fighter;
+    var el = CA.ELEMENTS[f.element];
+    var el2 = f.element2 ? CA.ELEMENTS[f.element2] : null;
+    var cls = 'cf-fight' + (e.key === 'p2' ? ' p2' : ' p1') + (e.revised ? ' revised' : '');
+    var h = '<div class="' + cls + '">';
+    h += '<div class="cf-top"><span class="cf-who">' + esc(e.who) + '</span><span class="cf-name">' + esc(f.name) + '</span>';
+    h += '<span class="cf-tier">T' + f.tier + ' ' + esc(f.tierLabel) + '</span></div>';
+    h += '<div class="cf-title">' + esc(f.title) + '</div>';
+    h += '<div class="cf-stats">' + cfStat('HP', f.stats.hp) + cfStat('ATK', f.stats.atk) + cfStat('DEF', f.stats.def) + cfStat('SPD', f.stats.spd) + '</div>';
+    h += '<div class="cf-row"><span class="lb">속성</span><span class="cf-el" style="color:' + el.color + ';border-color:' + el.color + '66;background:' + el.color + '22">' +
+      el.icon + ' ' + esc(el.name) + (el2 ? ' + ' + esc(el2.name) : '') + '</span>';
+    var gims = f.gimmicks || [];
+    for(var i=0;i<gims.length;i++) h += '<span class="cf-gim">' + esc(gims[i].name) + (gims[i].strength > 1 ? ' ×' + gims[i].strength : '') + '</span>';
+    if(f.bonus > 0) h += '<span class="cf-bonus">독창성 +' + f.bonus + '%</span>';
+    h += '</div>';
+    if(f.passives && f.passives.length){
+      h += '<div class="cf-pas">' + f.passives.map(function(p){ return '<b>' + esc(p.name) + '</b> ' + esc(p.desc); }).join('<br>') + '</div>';
+    }
+    (f.skills || []).forEach(function(s, i){
+      h += '<div class="cf-skill"><b>' + (i + 1) + '. ' + esc(s.name) + '</b><i>' + esc(s.desc || '') + '</i></div>';
+    });
+    var apN = (f.appealLog || []).length;
+    h += '<button class="cf-apbtn" type="button" data-ap="' + idx + '">⚖️ 설정 이의제기' + (apN ? ' (재판정 ' + apN + '회)' : '') + '</button>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderConfirm(){
+    var cf = state.cf;
+    if(!cf) return;
+    var body = $('cfBody');
+    body.className = 'cf-body' + (cf.entries.length > 1 ? ' two' : '');
+    body.innerHTML = cf.entries.map(cfCardHTML).join('');
+    $('cfTitle').textContent = cf.origin === 'rematch'
+      ? '⚖️ 이의제기 후 재대결'
+      : (cf.entries.length > 1 ? '⚖️ 전투 전 전사 확인 — 1P vs 2P' : '⚖️ 전투 전 전사 확인');
+    $('cfSub').innerHTML = cf.origin === 'rematch'
+      ? '방금 싸운 전사 설정에 이의제기를 넣어 재판정받고, 같은 상대와 바로 다시 붙으세요.'
+      : '생성된 <b>티어·속성·HP/ATK/DEF/SPD·기믹·스킬</b>을 확인하고, 마음에 안 어울리면 <b>⚖️ 설정 이의제기</b>로 재판정을 받으세요.';
+    $('cfStart').textContent = cf.origin === 'rematch' ? '⚔️ 재대결 시작'
+      : (cf.entries.length > 1 ? '⚔️ 두 전사로 전투 시작' : '⚔️ 이 전사로 전투 시작');
+    var items = [];
+    cf.entries.forEach(function(e){
+      (e.fighter.appealLog || []).forEach(function(l){
+        items.push('<div class="le-item">⚖️ <b>' + esc(e.who) + '</b> “' + esc(l.text) + '” → ' + esc(l.summary) + ' <span style="color:#5eead4">[' + esc(l.by) + ']</span></div>');
+      });
+    });
+    $('cfLog').innerHTML = items.join('');
+    if(cf.target == null){ $('cfAppeal').classList.remove('on'); }
+    else {
+      $('cfAppeal').classList.add('on');
+      $('cfApWho').textContent = cf.entries[cf.target].who;
+      $('cfApNote').textContent = state.apiKey ? 'Gemini가 이의제기를 심리합니다 · 실패 시 내장 엔진' : '내장 재판정 엔진 · Gemini 키를 연결하면 LLM이 심리';
+    }
+  }
+
+  function openConfirm(cfg){
+    state.cf = { origin: cfg.origin || 'start', entries: cfg.entries, target: null };
+    $('cfBadge').classList.remove('on');
+    $('cfBadge').innerHTML = '';
+    $('cfAppeal').classList.remove('on');
+    $('cfApText').value = '';
+    renderConfirm();
+    $('cf').classList.add('show');
+    $('cf').scrollTop = 0;
+    if(cfg.appealFirst) setTimeout(function(){ openAppeal(0); }, 120);
+  }
+
+  function openAppeal(idx){
+    var cf = state.cf;
+    if(!cf || !cf.entries[idx]) return;
+    cf.target = idx;
+    $('cfAppeal').classList.add('on');
+    $('cfApWho').textContent = cf.entries[idx].who;
+    $('cfApText').value = '';
+    $('cfApNote').textContent = state.apiKey ? 'Gemini가 이의제기를 심리합니다 · 실패 시 내장 엔진' : '내장 재판정 엔진 · Gemini 키를 연결하면 LLM이 심리';
+    $('cfChips').innerHTML = CF_CHIPS.map(function(txt, i){ return '<button type="button" class="cf-chip" data-chip="' + i + '">' + esc(txt) + '</button>'; }).join('');
+    $('cfBadge').classList.remove('on');
+    try{ $('cfAppeal').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+    setTimeout(function(){ try{ $('cfApText').focus(); }catch(e){} }, 220);
+  }
+
+  function showAppealBadge(res, entry){
+    var box = $('cfBadge');
+    var src = res.source === 'gemini' ? 'Gemini 심리' : '내장 엔진';
+    var html = '<div class="bt">⚖️ 이의제기 반영 <span class="by">' + src + '</span>';
+    html += '<span style="color:#8f84ad;font-weight:700;font-size:9.2px">' + esc(entry.who) + '</span></div>';
+    html += '<div class="chs">' + res.changes.map(function(c){ return '<span class="ch">' + esc(c.text) + '</span>'; }).join('') + '</div>';
+    html += '<p>' + esc(res.comment) + '</p>';
+    box.innerHTML = html;
+    box.classList.add('on');
+    try{ box.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
+  }
+
+  function finishAppeal(res, entry){
+    if(!res){ toast('이의제기를 해석하지 못했습니다'); return false; }
+    entry.fighter = res.fighter;
+    entry.revised = true;
+    renderConfirm();
+    showAppealBadge(res, entry);
+    $('cfApText').value = '';
+    toast('⚖️ 이의제기 반영 — ' + String(res.summary || '').slice(0, 46));
+    return true;
+  }
+
+  function submitAppeal(){
+    var cf = state.cf;
+    if(!cf || cf.target == null) return;
+    var entry = cf.entries[cf.target];
+    var text = $('cfApText').value.trim();
+    if(!text){ toast('이의제기 사유를 먼저 적어 주세요'); try{ $('cfApText').focus(); }catch(e){} return; }
+    var btn = $('cfApGo');
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = state.apiKey ? '⚖️ Gemini가 심리 중…' : '⚖️ 재판정 중…';
+    var done = function(){ btn.disabled = false; btn.textContent = label; };
+    var builtin = function(){
+      try{ return CA.Appeal.judge(entry.fighter, text); }
+      catch(err){ console.error('[appeal]', err); return null; }
+    };
+    if(state.apiKey){
+      geminiAppeal(entry.fighter, text).then(function(res){ done(); finishAppeal(res, entry); })
+        .catch(function(){ done(); finishAppeal(builtin(), entry); });
+    } else {
+      setTimeout(function(){ done(); finishAppeal(builtin(), entry); }, 140);
+    }
+  }
+
+  function geminiAppeal(fighter, text){
+    if(!state.apiKey) return Promise.reject(new Error('no key'));
+    var payload = {
+      설정원문: fighter.raw,
+      현재전사: {
+        name: fighter.name, title: fighter.title, tier: fighter.tier, tierLabel: fighter.tierLabel,
+        element: fighter.elementName, element2: fighter.element2Name,
+        stats: fighter.stats, bonus: fighter.bonus,
+        gimmicks: (fighter.gimmicks || []).map(function(g){ return { id:g.id, name:g.name, strength:g.strength }; }),
+        skills: (fighter.skills || []).map(function(s){ return { name:s.name, desc:s.desc }; })
+      },
+      이의제기: text
+    };
+    var prompt = [
+      '너는 텍스트 배틀 게임의 재판정관이다. 플레이어가 생성된 전사 설정에 이의를 제기했다.',
+      '밸런스에 구애받지 말고, 플레이어의 이의제기 취지를 검토해 전사 JSON을 다시 판정하라.',
+      '규칙:',
+      '- 이의제기가 요구한 것만 바꾼다. 요구하지 않은 능력을 지어내지 않는다.',
+      '- tier는 0(소박)~5(초월) 정수. 스케일이 바뀌면 stats도 그에 맞게 다시 계산한다.',
+      '- element는 ' + CA.ELEMENT_ORDER.join('|') + ' 중 하나, element2는 없으면 null.',
+      '- gimmickAdd / gimmickRemove는 ' + Object.keys(CA.GIMMICKS).join('|') + ' 중에서만.',
+      '- stats는 절대값(hp/atk/def/spd). 요구한 방향과 폭을 그대로 반영한다.',
+      '- comment는 판정 사유 2문장(반말), summary는 무엇이 어떻게 바뀌었는지 한 줄.',
+      '- 반드시 JSON만 출력. 마크다운 금지.',
+      JSON.stringify(payload),
+      '{"tier":0,"name":"","title":"","element":"","element2":null,"stats":{"hp":0,"atk":0,"def":0,"spd":0},"gimmickAdd":[],"gimmickRemove":[],"skillNames":[],"comment":"","summary":""}'
+    ].join('\n');
+    return geminiCall(prompt, 0.85).then(function(g){
+      var res = CA.Appeal.judge(fighter, text, g);
+      if(!res) throw new Error('empty');
+      res.source = 'gemini';
+      return res;
+    });
+  }
+
+  function confirmStart(){
+    var cf = state.cf;
+    if(!cf) return;
+    var es = cf.entries;
+    $('cf').classList.remove('show');
+    if(es.length > 1){
+      state.mode = 'duel';
+      state.round = 1;
+      state.carryPct = 100;
+      startDuelBattle(es[0].fighter, es[1].fighter, cf.origin === 'rematch');
+      return;
+    }
+    state.mode = 'solo';
+    if(cf.origin === 'rematch'){
+      state.carryPct = 100;
+      beginRound(es[0].fighter, state.rival);
+    } else {
+      state.round = 1; state.streak = 0; state.carryPct = 100;
+      state.runSalt = newRunSalt();
+      beginRound(es[0].fighter);
+    }
+  }
+
+  function appealRematch(){
+    var r = state.lastResult;
+    if(!r){ toast('직전 전투 기록이 없습니다'); return; }
+    $('res').classList.remove('show');
+    if(state.mode === 'solo'){
+      if(!state.player){ toast('전사 정보가 없습니다'); return; }
+      openConfirm({ origin:'rematch', entries:[{ key:'player', who:'PLAYER', fighter: state.player }], appealFirst: true });
+    } else {
+      openConfirm({ origin:'rematch', entries:[
+        { key:'p1', who:'1P', fighter: state.player },
+        { key:'p2', who:'2P', fighter: state.rival }
+      ], appealFirst: false });
+    }
   }
 
   /* ---------------- battle HUD ---------------- */
@@ -3541,6 +4325,13 @@ CA.Arena = (function(){
     CA.Arena.resize();
     // intro lines
     logLine('sys', '<b>' + esc(b.A.w.name) + '</b> vs <b>' + esc(b.B.w.name) + '</b> — ' + esc(b.A.w.lines.intro || '전투 개시'));
+    [b.A.w, b.B.w].forEach(function(w){ 
+      var lg = w.appealLog || [];
+      if(lg.length){
+        var last = lg[lg.length - 1];
+        logLine('gim', '⚖️ <b>' + esc(w.name) + '</b> 이의제기 재판정 반영 — ' + esc(last.summary));
+      }
+    });
     if(b.B.w.lines && b.B.w.lines.intro) setTimeout(function(){ if(state.battle === b) logLine('sys', '<b>' + esc(b.B.w.name) + '</b>: ' + esc(b.B.w.lines.intro)); }, 300);
     runBattleLoop().catch(function(err){
       console.error(err);
@@ -3682,7 +4473,7 @@ CA.Arena = (function(){
 
   function newRunSalt(){ return (Date.now() % 1000000).toString(36); }
 
-  function startSolo(){
+  function startSolo(appealFirst){
     var text = $('soloText').value.trim();
     if(!text){ toast('전사 설정을 한 줄 적어 주세요'); $('soloText').focus(); return; }
     var btn = $('soloStart');
@@ -3690,7 +4481,8 @@ CA.Arena = (function(){
     btn.disabled = true;
     btn.textContent = state.apiKey ? 'Gemini가 전사를 해석하는 중…' : '전사 소환 중…';
     var done = function(){ btn.disabled = false; btn.textContent = label; };
-    geminiWarrior(text).then(function(w){
+    var open = function(w){
+      state.mode = 'solo';
       state.player = w;
       state.playerHp = w.stats.hp;
       state.carryPct = 100;
@@ -3698,15 +4490,9 @@ CA.Arena = (function(){
       state.streak = 0;
       state.runSalt = newRunSalt();
       done();
-      beginRound();
-    }).catch(function(){
-      state.player = CA.makeFighter(text);
-      state.playerHp = state.player.stats.hp;
-      state.carryPct = 100;
-      state.round = 1; state.streak = 0; state.runSalt = newRunSalt();
-      done();
-      beginRound();
-    });
+      openConfirm({ origin:'start', entries:[{ key:'player', who:'PLAYER', fighter:w }], appealFirst: !!appealFirst });
+    };
+    geminiWarrior(text).then(open).catch(function(){ open(CA.makeFighter(text)); });
   }
 
   function ladderBuff(){
@@ -3714,14 +4500,18 @@ CA.Arena = (function(){
     return 1.15 + Math.min(0.4, 0.08 * (state.round - 1));
   }
 
-  function beginRound(){
+  function beginRound(fighterBase, rivalOverride){
     var buf = ladderBuff();
-    var p = JSON.parse(JSON.stringify(state.player));
+    var base = fighterBase || state.player;
+    state.player = base;
+    var p = JSON.parse(JSON.stringify(base));
     p.stats.hp  = Math.max(1, Math.round(p.stats.hp  * buf));
     p.stats.atk = Math.round(p.stats.atk * buf);
     p.stats.def = Math.round(p.stats.def * buf);
-    state.rival = CA.rivalFor(p.tier, state.round, state.runSalt);
-    state.battle = CA.Battle.newBattle(p, state.rival, { seed: state.runSalt + state.round });
+    state.rival = rivalOverride || CA.rivalFor(p.tier, state.round, state.runSalt);
+    state.battle = CA.Battle.newBattle(p, state.rival, {
+      seed: state.runSalt + state.round + '|' + ((base.appealLog || []).length)
+    });
     if(state.mode === 'solo'){
       var carry = Math.max(1, Math.round(state.battle.A.maxHp * (state.carryPct || 100) / 100));
       state.battle.A.hp = Math.min(state.battle.A.maxHp, carry);
@@ -3732,21 +4522,31 @@ CA.Arena = (function(){
     startBattle();
   }
 
-  function startDuel(){
+  function startDuelBattle(f1, f2, isRematch){
+    state.player = f1;
+    state.rival = f2;
+    state.battle = CA.Battle.newBattle(f1, f2, {
+      seed: newRunSalt() + '|' + ((f1.appealLog || []).length + (f2.appealLog || []).length) + (isRematch ? '|r' : '')
+    });
+    state.quitting = false;
+    showScreen('battle');
+    if(!state.arenaReady){ CA.Arena.attach($('arena')); state.arenaReady = true; }
+    startBattle();
+  }
+
+  function startDuel(appealFirst){
     var t1 = $('p1Text').value.trim(), t2 = $('p2Text').value.trim();
     if(!t1 || !t2){ toast('1P와 2P의 설정을 둘 다 적어 주세요'); (!t1 ? $('p1Text') : $('p2Text')).focus(); return; }
     var btn = $('duelStart');
     btn.disabled = true;
     btn.textContent = state.apiKey ? 'Gemini가 두 전사를 해석하는 중…' : '두 전사 소환 중…';
     Promise.all([geminiWarrior(t1), geminiWarrior(t2)]).then(function(ws){
-      state.player = ws[0];
-      state.rival = ws[1];
-      state.battle = CA.Battle.newBattle(ws[0], ws[1], { seed: newRunSalt() });
-      state.quitting = false;
+      state.mode = 'duel';
       state.round = 1;
-      showScreen('battle');
-      if(!state.arenaReady){ CA.Arena.attach($('arena')); state.arenaReady = true; }
-      startBattle();
+      openConfirm({ origin:'start', entries:[
+        { key:'p1', who:'1P', fighter:ws[0] },
+        { key:'p2', who:'2P', fighter:ws[1] }
+      ], appealFirst: !!appealFirst });
     }).catch(function(err){
       toast('전사 생성 실패: ' + err.message);
     }).then(function(){
@@ -3758,7 +4558,8 @@ CA.Arena = (function(){
     $('res').classList.remove('show');
     var r = state.lastResult;
     if(state.mode === 'duel'){
-      startDuel();
+      if(state.player && state.rival) startDuelBattle(state.player, state.rival, true);
+      else startDuel();
       return;
     }
     if(r && r.winnerSide === 0){
@@ -3805,8 +4606,10 @@ CA.Arena = (function(){
       tabs[i].addEventListener('click', function(){ setMode(this.dataset.mode); });
     }
 
-    $('soloStart').addEventListener('click', startSolo);
-    $('duelStart').addEventListener('click', startDuel);
+    $('soloStart').addEventListener('click', function(){ startSolo(false); });
+    $('soloAppeal').addEventListener('click', function(){ startSolo(true); });
+    $('duelStart').addEventListener('click', function(){ startDuel(false); });
+    $('duelAppeal').addEventListener('click', function(){ startDuel(true); });
 
     $('btnKey').addEventListener('click', function(){
       var box = $('keyBox');
@@ -3840,6 +4643,7 @@ CA.Arena = (function(){
 
     $('resNext').addEventListener('click', nextRound);
     $('resRematch').addEventListener('click', function(){ $('res').classList.remove('show'); startDuel(); });
+    $('resAppeal').addEventListener('click', appealRematch);
     $('resMenu').addEventListener('click', function(){ $('res').classList.remove('show'); showScreen('setup'); });
     $('resCopy').addEventListener('click', copyResult);
     $('recCopy').addEventListener('click', copyRecord);
@@ -3851,7 +4655,32 @@ CA.Arena = (function(){
 
     // keyboard: enter in solo text starts
     $('soloText').addEventListener('keydown', function(e){
-      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); startSolo(); }
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); startSolo(false); }
+    });
+
+    // pre-battle confirm / appeal wiring
+    $('cfStart').addEventListener('click', confirmStart);
+    $('cfBack').addEventListener('click', function(){ $('cf').classList.remove('show'); showScreen('setup'); });
+    $('cfApClose').addEventListener('click', function(){
+      if(state.cf) state.cf.target = null;
+      $('cfAppeal').classList.remove('on');
+    });
+    $('cfApGo').addEventListener('click', submitAppeal);
+    $('cfApText').addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); submitAppeal(); }
+    });
+    $('cfBody').addEventListener('click', function(ev){
+      var t = ev.target, hit = null;
+      while(t && t !== this){ if(t.getAttribute && t.getAttribute('data-ap') != null){ hit = t; break; } t = t.parentNode; }
+      if(!hit) return;
+      openAppeal(parseInt(hit.getAttribute('data-ap'), 10));
+    });
+    $('cfChips').addEventListener('click', function(ev){
+      var t = ev.target, hit = null;
+      while(t && t !== this){ if(t.getAttribute && t.getAttribute('data-chip') != null){ hit = t; break; } t = t.parentNode; }
+      if(!hit) return;
+      var chip = CF_CHIPS[parseInt(hit.getAttribute('data-chip'), 10)];
+      if(chip){ $('cfApText').value = chip; try{ $('cfApText').focus(); }catch(e){} }
     });
 
     window.addEventListener('error', function(e){
