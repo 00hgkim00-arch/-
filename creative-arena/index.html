@@ -432,7 +432,7 @@
       <div class="preview" id="soloPreview"><div class="pv-empty">설정을 적으면 여기에 해석 결과(스케일·속성·기믹)가 바로 나옵니다.</div></div>
       <div class="act-row">
         <button class="btn primary big" id="soloStart" type="button">아레나 입장 — 6연전 시작 ⚔️</button>
-        <span class="note">✦ 라이벌은 내 스케일에 맞춰 점점 강해집니다. 5연승 뒤에는 보스급이 기다려요.</span>
+        <span class="note">✦ 라운드가 올라갈수록 강한 라이벌이 나오고, 6라운드에 보스급이 기다립니다. 연승할수록 버프도 쌓입니다.</span>
       </div>
     </div>
 
@@ -748,19 +748,32 @@ var CA = (function(){
   ];
 
   /* ---------------- text helpers ---------------- */
-  var PARTICLES = ['에게서','에서는','이라는','이라고','으로는','으로','에게','에서','부터','까지','처럼','보다','라는','라고','이랑','한테','께서','을','를','이','가','은','는','의','에','도','로','와','과','만','랑','요'];
+  var PARTICLES = ['에게서','에서는','이라는','이라고','으로는','으로','에게','에서','부터','까지','처럼','보다','라는','라고','이랑','한테','께서','이가','이는','이를','이에','이의','을','를','가','은','는','의','에','도','로','와','과','만','랑','요'];
   function stripParticle(t){
     for(var i=0;i<PARTICLES.length;i++){
       var p = PARTICLES[i];
       if(t.length > p.length + 1 && t.slice(-p.length) === p) return t.slice(0, -p.length);
     }
+    // short tokens: only object/particle tails are stripped ('물을' -> '물', but '사과' stays)
+    if(t.length === 2 && /[을를도만]$/.test(t)) return t.slice(0,1);
     return t;
   }
-  function isVerby(t){
+  function hasJongN(t){
+    if(!t.length) return false;
+    var c = t.charCodeAt(t.length-1);
+    if(c < 0xAC00 || c > 0xD7A3) return false;
+    return (c - 0xAC00) % 28 === 4;
+  }
+  var ADJ_WHITE = /^(검은|붉은|푸른|하얀|까만|작은|큰|늙은|젊은|깊은|높은|낮은|짧은|무서운|강한|약한|빠른|느린|차가운|뜨거운|은퇴한|타락한|고요한|조용한|검푸른|잠든|깨어난|빛나는|타오르는|저주받은|버림받은|잊힌|거대한|무한한|영원한|완전한|단단한|외로운|조그만|새로운|오래된|낡은|빛바랜)$/;
+  function isVerby(t, isHead){
     if(t.length < 2) return false;
-    return /(하는|되는|인|한|된|할|될|하며|하고|하지|하던|스러운|로운|같은|없는|있는|않는|못하는)$/.test(t)
-        || (/[가는]$/.test(t) && t.length >= 3)
-        || /다$/.test(t);
+    if(/(하는|되는|하며|하고|하지|하던)$/.test(t)) return true;
+    if(/다$/.test(t)) return true;
+    if(/[가는는던면]$/.test(t) && t.length >= 3) return true;
+    if(isHead) return false;
+    if(/(한|된|할|될)$/.test(t) && !ADJ_WHITE.test(t)) return true;
+    if(hasJongN(t) && !ADJ_WHITE.test(t)) return true;
+    return false;
   }
   function tokenize(text){
     return String(text).toLowerCase()
@@ -772,24 +785,25 @@ var CA = (function(){
     for(var i=0;i<raw.length;i++){
       var t = stripParticle(raw[i]);
       if(!t || t.length < 2) continue;
-      if(isVerby(t)) continue;
+      if(isVerby(t, i === raw.length-1)) continue;
       if(/^(아무|모든|전부|아주|매우|너무|정말|완전|거의|그냥|스스로|스스로의|안|못|더|제일|가장|어떤|이런|저런|그런)$/.test(t)) continue;
       out.push(t);
     }
     if(!out.length){
-      var f = raw.filter(function(x){ return !isVerby(x); });
+      var f = raw.filter(function(x){ return !isVerby(x, false); });
       out = f.length ? f : raw.slice(0,1);
     }
     return out;
   }
 
-  var NAME_STOP = ['무한히','아무','모든','전부','정말','아주','매우','너무','완전','그냥','스스로','거의','다시','이미','아직','천개의'];
+  var NAME_STOP = ['무한히','아무','모든','전부','정말','아주','매우','너무','완전','그냥','스스로','거의','다시','이미','아직','천개의','처음','매일','갑자기'];
   var THING_HEAD = /(검|칼|도끼|창|활|총|지팡이|완드|낫|망치|해머|방패|주먹|숟가락|연필)/;
 
-  function nounOf(raw){
-    if(isVerby(raw)) return null;
+  function nounOf(raw, isHead){
+    if(isVerby(raw, !!isHead)) return null;
     var t = stripParticle(raw);
-    if(!t || t.length < 2) return null;
+    if(!t) return null;
+    if(t.length < 2 && !isHead) return null;
     return t;
   }
 
@@ -798,20 +812,20 @@ var CA = (function(){
     if(!raw.length) return '무명';
     var head = null, headIdx = -1;
     for(var i=raw.length-1;i>=0;i--){
-      var t = nounOf(raw[i]);
+      var t = nounOf(raw[i], i === raw.length-1);
       if(t && NAME_STOP.indexOf(t) < 0){ head = t; headIdx = i; break; }
     }
     if(!head){ head = stripParticle(raw[raw.length-1]) || '무명'; headIdx = raw.length-1; }
-    if(head.length < 2) head = '무명';
+    if(!head) head = '무명';
 
     var name = head;
     if(headIdx >= 1){
-      var prev = nounOf(raw[headIdx-1]);
-      if(prev && NAME_STOP.indexOf(prev) < 0){
+      var prev = nounOf(raw[headIdx-1], false);
+      if(prev && NAME_STOP.indexOf(prev) < 0 && prev.length >= 2){
         if(prev.length + head.length + 1 <= 17) name = prev + ' ' + head;
       } else if(headIdx >= 2){
-        var prev2 = nounOf(raw[headIdx-2]);
-        if(prev2 && NAME_STOP.indexOf(prev2) < 0 && !THING_HEAD.test(prev2)){
+        var prev2 = nounOf(raw[headIdx-2], false);
+        if(prev2 && NAME_STOP.indexOf(prev2) < 0 && prev2.length >= 2 && !THING_HEAD.test(prev2)){
           if(prev2.length + head.length + 1 <= 17) name = prev2 + ' ' + head;
         }
       }
@@ -992,11 +1006,11 @@ var CA = (function(){
     pierce:   { name:'방어무시 일격', kind:'pierce', power:2.0, cd:3, fx:'slash', desc:'방어력을 완전히 무시하고 때린다.' },
     dot:      { name:'맹독 각인', kind:'dot', power:0.55, cd:3, fx:'slash', desc:'3턴 맹독. 턴마다 최대 HP 7% 피해.' },
     stun:     { name:'빙결의 손', kind:'control', power:0.8, cd:4, fx:'projectile', desc:'65% 확률로 1턴 기절시킨다.' },
-    evade:    { name:'그림자 산책', kind:'buff', power:0, cd:4, fx:'buff', desc:'2턴간 회피 +45%, 반격 태세.' },
+    evade:    { name:'그림자 산책', kind:'buff', power:0, cd:4, fx:'buff', desc:'2턴간 회피 +20%, 반격 태세.' },
     growth:   { name:'무한 성장', kind:'buff', power:0, cd:4, fx:'buff', desc:'공격력 +40%. 이후 매턴 공격력이 더 오른다.' },
     summon:   { name:'분신 소환', kind:'summon', power:0.95, cd:4, fx:'summon', desc:'분신을 소환해 매턴 추가타를 넣는다.' },
     lifesteal:{ name:'피의 갈증', kind:'absorb', power:1.55, cd:3, fx:'slash', desc:'피해의 55%를 회복한다.' },
-    regen:    { name:'재생의 빛', kind:'heal', power:0, cd:3, fx:'heal', desc:'최대 HP의 28%를 회복한다.' },
+    regen:    { name:'재생의 빛', kind:'heal', power:0, cd:4, fx:'heal', desc:'최대 HP의 13%를 회복한다.' },
     barrier:  { name:'수정 방벽', kind:'shield', power:0.35, cd:4, fx:'shield', desc:'최대 HP 30%의 보호막을 만든다.' },
     counter:  { name:'반격 태세', kind:'buff', power:0, cd:4, fx:'buff', desc:'2턴간 방어력 +40%, 피격 시 60% 확률로 반격.' },
     thorns:   { name:'가시 갑옷', kind:'buff', power:0, cd:4, fx:'shield', desc:'3턴간 피격 피해의 30%를 되돌린다.' },
@@ -1019,23 +1033,23 @@ var CA = (function(){
     for(var i=0;i<gims.length && out.length<2;i++){
       var g = gims[i], s = g.strength; // 1..3
       switch(g.id){
-        case 'immune':   out.push({ id:'immune', name:'불통', desc:'받는 피해 ' + (24+s*11) + '%를 무효화한다.', chance:(24+s*11)/100 }); break;
-        case 'reflect':  out.push({ id:'reflect', name:'반사', desc:'받은 피해의 ' + (14+s*9) + '%를 되돌려준다.', pct:(14+s*9)/100 }); break;
-        case 'absorb':   out.push({ id:'absorb', name:'흡수', desc:'가한 피해의 ' + (12+s*7) + '%를 회복한다.', pct:(12+s*7)/100 }); break;
-        case 'revive':   out.push({ id:'revive', name:'불사', desc:'쓰러지면 최대 HP 35%로 한 번 되살아난다.', once:true }); break;
+        case 'immune':   out.push({ id:'immune', name:'불통', desc:'받는 피해 ' + (7+s*3) + '%를 완전히 무효화하고, 항상 ' + (3+s*2) + '%를 덜 받는다.', chance:(7+s*3)/100, reduce:(3+s*2)/100 }); break;
+        case 'reflect':  out.push({ id:'reflect', name:'반사', desc:'받은 피해의 ' + (5+s*3) + '%를 되돌려준다.', pct:(5+s*3)/100 }); break;
+        case 'absorb':   out.push({ id:'absorb', name:'흡수', desc:'가한 피해의 ' + (10+s*5) + '%를 회복한다.', pct:(10+s*5)/100 }); break;
+        case 'revive':   out.push({ id:'revive', name:'불사', desc:'쓰러지면 최대 HP 30%로 한 번 되살아난다.', once:true }); break;
         case 'execute':  out.push({ id:'execute', name:'즉사', desc:'상대 HP 26% 이하 공격 시 ' + (18+s*10) + '% 확률로 처형한다.', threshold:0.26, chance:(18+s*10)/100 }); break;
-        case 'mutate':   out.push({ id:'mutate', name:'변이', desc:'공격 적중 시 적 공격력 -' + (5+s*3) + '%(중첩).', per:(5+s*3)/100 }); break;
+        case 'mutate':   out.push({ id:'mutate', name:'변이', desc:'공격 적중 시 적 공격력 -' + (3+s*1.5) + '%(최대 3중첩).', per:(3+s*1.5)/100 }); break;
         case 'pierce':   out.push({ id:'pierce', name:'관통', desc:'공격의 ' + (20+s*12) + '% 확률로 방어력을 무시한다.', chance:(20+s*12)/100 }); break;
         case 'dot':      out.push({ id:'dot', name:'부식', desc:'적중 시 3턴 지속피해를 남긴다.', pct:(2+s*0.7)/100 }); break;
-        case 'stun':     out.push({ id:'stun', name:'마비', desc:'적중 시 ' + (10+s*7) + '% 확률로 상대를 기절시킨다.', chance:(10+s*7)/100 }); break;
-        case 'evade':    out.push({ id:'evade', name:'회피', desc:'공격을 ' + (8+s*6) + '% 확률로 흘린다.', chance:(8+s*6)/100 }); break;
+        case 'stun':     out.push({ id:'stun', name:'마비', desc:'적중 시 ' + (8+s*5) + '% 확률로 상대를 기절시킨다.', chance:(8+s*5)/100 }); break;
+        case 'evade':    out.push({ id:'evade', name:'회피', desc:'공격을 ' + (5+s*3) + '% 확률로 흘린다.', chance:(5+s*3)/100 }); break;
         case 'growth':   out.push({ id:'growth', name:'성장', desc:'매턴 공격력 +' + (3+s*2) + '%.', per:(3+s*2)/100 }); break;
         case 'summon':   out.push({ id:'summon', name:'소환', desc:'매턴 분신이 공격력의 ' + (18+s*10) + '%만큼 추가타.', dmg:(18+s*10)/100 }); break;
-        case 'lifesteal':out.push({ id:'lifesteal', name:'흡혈', desc:'가한 피해의 ' + (10+s*7) + '%를 회복한다.', pct:(10+s*7)/100 }); break;
-        case 'regen':    out.push({ id:'regen', name:'재생', desc:'매턴 최대 HP의 ' + (3+s*2) + '%를 회복한다.', pct:(3+s*2)/100 }); break;
-        case 'barrier':  out.push({ id:'barrier', name:'방벽', desc:'전투 시작 시 최대 HP ' + (16+s*8) + '%의 보호막.', pct:(16+s*8)/100 }); break;
-        case 'counter':  out.push({ id:'counter', name:'반격', desc:'피격 시 ' + (18+s*10) + '% 확률로 반격한다.', chance:(18+s*10)/100 }); break;
-        case 'thorns':   out.push({ id:'thorns', name:'가시', desc:'받은 피해의 ' + (12+s*8) + '%를 되돌려준다.', pct:(12+s*8)/100 }); break;
+        case 'lifesteal':out.push({ id:'lifesteal', name:'흡혈', desc:'가한 피해의 ' + (8+s*5) + '%를 회복한다.', pct:(8+s*5)/100 }); break;
+        case 'regen':    out.push({ id:'regen', name:'재생', desc:'매턴 최대 HP의 ' + (1.5+s*0.8) + '%를 회복한다.', pct:(1.5+s*0.8)/100 }); break;
+        case 'barrier':  out.push({ id:'barrier', name:'방벽', desc:'전투 시작 시 최대 HP ' + (12+s*6) + '%의 보호막.', pct:(12+s*6)/100 }); break;
+        case 'counter':  out.push({ id:'counter', name:'반격', desc:'피격 시 ' + (12+s*7) + '% 확률로 반격한다.', chance:(12+s*7)/100 }); break;
+        case 'thorns':   out.push({ id:'thorns', name:'가시', desc:'받은 피해의 ' + (6+s*4) + '%를 되돌려준다.', pct:(6+s*4)/100 }); break;
         case 'rewind':   out.push({ id:'rewind', name:'되감기', desc:'HP 30% 이하가 되면 한 번 22% 회복한다.', once:true }); break;
         case 'extraTurn':out.push({ id:'extraTurn', name:'이중행동', desc:'매턴 ' + (8+s*5) + '% 확률로 한 번 더 행동.', chance:(8+s*5)/100 }); break;
         case 'nullify':  out.push({ id:'nullify', name:'봉인', desc:'피격 시 ' + (6+s*4) + '% 확률로 상대 스킬을 1턴 봉인.', chance:(6+s*4)/100 }); break;
@@ -1073,10 +1087,11 @@ var CA = (function(){
     var t = a.tier;
     var mult = 1 + a.bonus / 100;
 
-    var hp  = Math.round(150 * SCALE[t] * (0.92 + rng()*0.18) * mult);
-    var atk = Math.round(21 * Math.pow(SCALE[t], 1.04) * (0.9 + rng()*0.2) * mult);
-    var def = Math.round(9 * SCALE[t] * (0.85 + rng()*0.3) * mult);
-    var spd = Math.round(10 + 2.4*t + rng()*8);
+    // 같은 스케일이면 몸집은 같다. 차이는 '설정이 만든 것'(독창성 보너스·기믹·스킬)에서만 나온다.
+    var hp  = Math.round(140 * SCALE[t] * mult);
+    var atk = Math.round(21 * Math.pow(SCALE[t], 1.04) * mult);
+    var def = Math.round(9 * SCALE[t] * mult);
+    var spd = Math.round(12 + 1.6*t);
 
     var el = ELEMENTS[a.element];
     var el2 = a.element2 ? ELEMENTS[a.element2] : null;
@@ -1156,8 +1171,8 @@ var CA = (function(){
       boss: !!opts.boss
     };
     if(opts.boss){
-      f.stats.hp = Math.round(f.stats.hp * 1.18);
-      f.stats.atk = Math.round(f.stats.atk * 1.1);
+      f.stats.hp = Math.round(f.stats.hp * 1.16);
+      f.stats.atk = Math.round(f.stats.atk * 1.08);
       f.title = 'BOSS · ' + f.title;
     }
     return f;
@@ -1204,23 +1219,25 @@ var CA = (function(){
     p2: ['우주 고래','무한히 성장하는 슬라임','모든 공격을 반사하는 거울 기사','태양을 삼킨 검은 드래곤']
   };
 
+  // 각 티어의 라이벌은 '약한 순서 → 강한 순서'로 배열한다 (라운드가 올라갈수록 강해진다)
   var RIVALS = {
-    0: ['녹슨 숟가락을 든 급식실의 왕','아무 공격도 안 통하는 고무 오리','끝없이 복제되는 두부 병사','분노한 햄스터 권투선수'],
-    1: ['녹슨 검을 든 은퇴한 용병','불꽃을 부르는 붉은 마도사','세 번 회피하는 그림자 도적','재생하는 슬라임 기사'],
-    2: ['천 개의 눈을 가진 심해 크라켄','망자를 되살리는 역병 사제','모든 공격을 반사하는 거울 기사','강철 톱니의 대형 골렘'],
-    3: ['도시를 지우는 폭풍의 거인','저주를 옮기는 역병의 군주','시간을 되감는 모래시계 사령관','검은 태양을 부르는 화염 마왕'],
-    4: ['우주의 끝에서 온 별을 삼키는 재앙','시간의 틈에 사는 무형의 사냥꾼','신화의 종말을 부르는 뇌전의 신','차원을 찢는 공허의 드래곤'],
-    5: ['시간의 끝에서 기다리는 검은 태양 아자토스','은하를 접는 우주의 지배자','모든 개념을 지우는 공허 그 자체','무한히 되살아나는 세계의 종언']
+    0: ['물을 무서워하는 고양이','분노한 햄스터','끝없이 복제되는 두부 병사','아무것도 안 하는 돌멩이','숟가락을 든 라면 요정','아무 공격도 안 통하는 고무 오리'],
+    1: ['잠만 자는 학생','매운 라면을 끓이는 요리사','칼을 든 동네 청년','불을 피우는 광부','검을 처음 잡은 견습생','소금을 뿌리는 어부'],
+    2: ['녹슨 검을 든 은퇴한 용병','화살을 나눠 쏘는 저격수','불꽃을 부르는 붉은 마도사','모든 공격을 반사하는 거울 기사','세 번 회피하는 그림자 도적','재생하는 슬라임 기사'],
+    3: ['빛나는 성기사','강철 톱니의 대형 골렘','역병을 퍼뜨리는 군주','도시를 지우는 폭풍의 거인','천 개의 눈을 가진 심해 크라켄','역병을 퍼뜨리는 대주교'],
+    4: ['뇌전을 부르는 신화의 신','천 년을 기다린 외신의 사도','태양을 삼킨 검은 드래곤','공허를 먹는 검은 드래곤','천 년을 기다린 마왕'],
+    5: ['모든 개념을 지우는 공허 그 자체','은하를 접는 우주의 지배자','태초의 블랙홀','별을 삼키는 성간의 재앙','차원을 접는 초월자']
   };
 
   function rivalFor(playerTier, round, runSalt){
-    // offsets: 0,0,0,0,1,1(boss)
-    var offs = [0,0,0,0,1,1];
-    var t = clamp(playerTier + offs[Math.min(round-1, offs.length-1)], 0, 5);
+    var t = clamp(playerTier, 0, 5);
     var pool = RIVALS[t] || RIVALS[0];
     var seed = hash('rival|' + playerTier + '|' + round + '|' + (runSalt || ''));
     var rng = rngFrom(seed);
-    var text = pick(rng, pool);
+    // 라운드가 올라갈수록 pool 뒤쪽(강한 라이벌)에서 뽑는다. ±1 이내로만 흔든다.
+    var base = round >= 6 ? pool.length - 1 : Math.min(pool.length - 1, round - 1);
+    var idx = clamp(base + (rng() < 0.4 ? 1 : 0), 0, pool.length - 1);
+    var text = pool[idx];
     return makeFighter(text, { boss: round === 6, salt:'rival' + round + (runSalt||''), source:'builtin' });
   }
 
@@ -1257,7 +1274,7 @@ var CA = (function(){
     if(diff >= 2){
       out.push('스케일부터 보자. ' + wJ + ' T' + W.tier + ' ' + W.tierLabel + ', ' + lJ + ' T' + L.tier + ' ' + L.tierLabel + '. ' + diff + '단계 차이는 전술로 메울 수 있는 게 아니다.');
     } else if(diff === 1){
-      out.push(wJ + ' T' + W.tier + ', ' + lObj + ' T' + L.tier + '. 한 단계 차이면 충분했다.');
+      out.push(wJ + ' T' + W.tier + ', ' + lJ + ' T' + L.tier + '. 한 단계 차이면 충분했다.');
     } else if(diff === 0){
       out.push('둘 다 T' + W.tier + ' ' + W.tierLabel + '. 같은 무대였으니 승부는 설정의 밀도에서 갈렸다.');
     } else {
@@ -1313,15 +1330,15 @@ CA.Battle = (function(){
   var ELEMENTS = CA.ELEMENTS, clamp = CA.clamp, pick = CA.pick, rngFrom = CA.rngFrom;
 
   var STATUS = {
-    burn:   { name:'화상', turns:3, dmgPct:0.025, el:'fire' },
-    poison: { name:'중독', turns:4, dmgPct:0.03,  el:'poison' },
-    chill:  { name:'빙결', turns:2, spd:-0.22,    el:'ice' },
-    shock:  { name:'감전', turns:1, stun:0.35,    el:'thunder' },
-    weaken: { name:'쇠약', turns:3, atk:-0.16,    el:'dark' },
-    confuse:{ name:'혼란', turns:2, skip:0.28,    el:'mind' },
-    slow:   { name:'둔화', turns:2, spd:-0.16,    el:'water' },
-    guard:  { name:'수호', turns:2, def:0.26,     el:'earth' },
-    haste:  { name:'가속', turns:2, spd:0.22, extra:0.12, el:'time' },
+    burn:   { name:'화상', turns:3, dmgPct:0.035, el:'fire' },
+    poison: { name:'중독', turns:4, dmgPct:0.035, el:'poison' },
+    chill:  { name:'빙결', turns:2, spd:-0.26,    el:'ice' },
+    shock:  { name:'감전', turns:1, stun:0.38,    el:'thunder' },
+    weaken: { name:'쇠약', turns:3, atk:-0.2,     el:'dark' },
+    confuse:{ name:'혼란', turns:2, skip:0.3,     el:'mind' },
+    slow:   { name:'둔화', turns:2, spd:-0.18,    el:'water' },
+    guard:  { name:'수호', turns:2, def:0.3,      el:'earth' },
+    haste:  { name:'가속', turns:2, spd:0.25, extra:0.14, el:'time' },
     strengthen:{ name:'강화', turns:3, atk:0.22,  el:'light' }
   };
   var EL_STATUS = { fire:'burn', ice:'chill', thunder:'shock', dark:'weaken', light:'strengthen', poison:'poison', water:'slow', earth:'guard', time:'haste', mind:'confuse', sound:'weaken', machine:'none', space:'none', wind:'none', physical:'none' };
@@ -1335,7 +1352,7 @@ CA.Battle = (function(){
       cds: w.skills.map(function(){ return 0; }),
       statuses: [],
       buffs: [],
-      flags: { revived:false, rewound:false, silenced:0, stunned:0, counters:0 },
+      flags: { revived:false, revived2:false, rewound:false, silenced:0, stunned:0, counters:0 },
       skillDmg: w.skills.map(function(){ return 0; }),
       skillBest: w.skills.map(function(){ return 0; }),
       skillUses: w.skills.map(function(){ return 0; }),
@@ -1406,7 +1423,7 @@ CA.Battle = (function(){
     opts = opts || {};
     var a = effAtk(att);
     var d = opts.pierce ? 0 : effDef(def);
-    var dmg = a * power * (100 / (100 + d * 0.72));
+    var dmg = a * power * (100 / (100 + d * 0.62));
     var tdiff = att.w.tier - def.w.tier;
     if(tdiff !== 0) dmg *= Math.pow(1.26, tdiff);
     dmg *= 0.9 + _rng() * 0.2;
@@ -1438,13 +1455,14 @@ CA.Battle = (function(){
 
     // evade
     var evPassive = pv(def,'evade');
-    var evadeChance = mod(def,'evade') + (evPassive ? evPassive.chance : 0);
+    var evadeChance = Math.min(0.45, mod(def,'evade') + (evPassive ? evPassive.chance : 0));
     if(!opts.unavoidable && evadeChance > 0 && b_rand(evadeChance)){
       ev.miss = true;
       return ev;
     }
-    // immunity gimmick
-    if(!opts.unavoidable && immuneCheck(def)){
+    // immunity gimmick: sometimes nothing lands at all, always a little less
+    var imPass = pv(def,'immune');
+    if(!opts.unavoidable && imPass && b_rand(imPass.chance)){
       ev.immune = true;
       return ev;
     }
@@ -1465,9 +1483,9 @@ CA.Battle = (function(){
     var dmg = roll.dmg;
     ev.crit = roll.crit; ev.pierce = pierce;
 
-    // takedown damage reduction buffs (shield skill)
-    var dr = mod(def,'dmgReduce');
-    if(dr > 0) dmg = Math.max(1, Math.round(dmg * (1 - dr)));
+    // takedown damage reduction buffs (shield skill + immunity passive)
+    var dr = mod(def,'dmgReduce') + (imPass && !opts.unavoidable ? imPass.reduce : 0);
+    if(dr > 0) dmg = Math.max(1, Math.round(dmg * (1 - Math.min(0.8, dr))));
 
     var res = absorbDamage(def, dmg);
     ev.blocked = res.toBarrier;
@@ -1484,8 +1502,7 @@ CA.Battle = (function(){
     var reflectPct = mod(def,'reflect') + (opts.reflectTarget || 0);
     var th = pv(def,'thorns');
     if(th) reflectPct += th.pct;
-    var rf = pv(def,'reflect');
-    if(rf) reflectPct += 0;
+    reflectPct = Math.min(0.45, reflectPct);
     if(reflectPct > 0){
       var rd = Math.max(1, Math.round(dmg * reflectPct));
       var rr = absorbDamage(att, rd);
@@ -1495,15 +1512,18 @@ CA.Battle = (function(){
     // mutate debuff on hit
     var mu = pv(att,'mutate');
     if(mu){
-      att._muts = att._muts || 0;
-      def.buffs.push({ id:'mutate' + att._muts++, turns:99, vals:{ atk:-mu.per } });
-      ev.mutated = true;
+      var stacks = 0;
+      for(var bi=0;bi<def.buffs.length;bi++){ if(def.buffs[bi].muts) stacks++; }
+      if(stacks < 3){
+        def.buffs.push({ id:'mutate' + stacks, turns:99, vals:{ atk:-mu.per }, muts:true });
+        ev.mutated = true;
+      }
     }
     // element status
     var stKey = opts.status || EL_STATUS[att.w.element] || 'none';
     if(att.w.element2 && (!stKey || stKey === 'none')) stKey = EL_STATUS[att.w.element2] || 'none';
     if(opts.status && opts.status !== 'none') stKey = opts.status;
-    if(stKey && stKey !== 'none' && b_rand(opts.statusChance || 0.24)){
+    if(stKey && stKey !== 'none' && b_rand(opts.statusChance || 0.3)){
       ev.status = applyStatus(def, stKey);
     }
     // stun passive
@@ -1654,33 +1674,33 @@ CA.Battle = (function(){
         }
         break;
       case 'heal':
-        var h2 = heal(s, s.maxHp * 0.3);
+        var h2 = heal(s, s.maxHp * 0.13);
         ev.healed = h2;
         if(sk.key === 'rewind'){ ev.note = '시간이 되감겼다'; }
         break;
       case 'buff':
         ev.buff = sk.name;
-        if(sk.key === 'evade'){ s.buffs.push({ id:'evade', turns:2, vals:{ evade:0.45, counter:0.25 } }); }
+        if(sk.key === 'evade'){ s.buffs.push({ id:'evade', turns:2, vals:{ evade:0.18, counter:0.2 } }); }
         else if(sk.key === 'growth'){ s.growth += 0.4; s.buffs.push({ id:'growthX', turns:99, vals:{} }); s.buffs.push({ id:'growthAuto', turns:99, vals:{} }); ev.note = '공격력이 영구히 올랐다'; }
         else if(sk.key === 'counter'){ s.buffs.push({ id:'counter', turns:2, vals:{ def:0.4, counter:0.6 } }); }
         else if(sk.key === 'thorns'){ s.buffs.push({ id:'thorns', turns:3, vals:{ reflect:0.3 } }); }
         else if(sk.key === 'extraTurn'){ s.buffs.push({ id:'extra', turns:2, vals:{ extra:1 } }); s.extra = 2; }
-        else if(sk.key === 'revive'){ s.flags.revived = false; s.buffs.push({ id:'reviveReady', turns:99, vals:{} }); ev.note = '불사의 준비를 마쳤다'; }
+        else if(sk.key === 'revive'){ s.buffs.push({ id:'reviveReady', turns:99, vals:{} }); ev.note = '불사의 준비를 마쳤다'; }
         else if(sk.key === 'defup'){ s.buffs.push({ id:'defUp', turns:2, vals:{ def:0.45 } }); ev.note = '방어 태세'; }
         else { s.buffs.push({ id:'atkUp', turns:3, vals:{ atk:0.3 } }); }
         break;
       case 'shield':
         s.barrier = Math.max(s.barrier, Math.round(s.maxHp * (sk.key === 'barrier' ? 0.3 : 0.16)));
-        s.buffs.push({ id:'shield', turns:2, vals: sk.key === 'immune' ? { dmgReduce:0.7 } : { dmgReduce:0.35 } });
+        s.buffs.push({ id:'shield', turns:2, vals: sk.key === 'immune' ? { dmgReduce:0.55 } : { dmgReduce:0.3 } });
         ev.buff = sk.name;
         break;
       case 'reflect':
         oneHit(sk.power);
-        s.buffs.push({ id:'reflect', turns:2, vals:{ reflect:0.4 } });
+        s.buffs.push({ id:'reflect', turns:2, vals:{ reflect:0.2 } });
         ev.buff = '반사 태세';
         break;
       case 'absorb':
-        var r2 = oneHit(sk.power, { lifesteal: sk.key === 'lifesteal' ? 0.55 : 0.7 });
+        var r2 = oneHit(sk.power, { lifesteal: sk.key === 'lifesteal' ? 0.5 : 0.55 });
         ev.healed = r2.healed;
         break;
       case 'summon':
@@ -1690,8 +1710,12 @@ CA.Battle = (function(){
         break;
       case 'mutate':
         oneHit(sk.power);
-        other.buffs.push({ id:'cheese', turns:99, vals:{ atk:-0.26 } });
-        ev.note = '상대 무기가 치즈가 되었다';
+        var chz = 0;
+        for(var ci=0;ci<other.buffs.length;ci++){ if(other.buffs[ci].muts) chz++; }
+        if(chz < 3){
+          other.buffs.push({ id:'cheese' + chz, turns:99, vals:{ atk:-0.18 }, muts:true });
+          ev.note = '상대 무기가 치즈가 되었다';
+        } else ev.note = '이미 온통 치즈다';
         break;
       default:
         oneHit(sk.power);
@@ -1704,16 +1728,18 @@ CA.Battle = (function(){
     if(s.hp > 0) return false;
     // revive
     var rv = pv(s,'revive');
-    var ready = s.buffs.some(function(x){ return x.id === 'reviveReady'; });
+    var readyIdx = -1;
+    for(var rbi=0;rbi<s.buffs.length;rbi++){ if(s.buffs[rbi].id === 'reviveReady'){ readyIdx = rbi; break; } }
     if(rv && !s.flags.revived){
       s.flags.revived = true;
-      s.hp = Math.round(s.maxHp * 0.35);
+      s.hp = Math.round(s.maxHp * 0.3);
       events.push({ type:'revive', side:s.side, hp:s.hp, maxHp:s.maxHp });
       return false;
     }
-    if(ready && !s.flags.revived){
-      s.flags.revived = true;
-      s.hp = Math.round(s.maxHp * 0.3);
+    if(readyIdx >= 0 && !s.flags.revived2){
+      s.flags.revived2 = true;
+      s.buffs.splice(readyIdx, 1);
+      s.hp = Math.round(s.maxHp * 0.32);
       events.push({ type:'revive', side:s.side, hp:s.hp, maxHp:s.maxHp });
       return false;
     }
@@ -2970,6 +2996,7 @@ CA.Arena = (function(){
     apiKey: '',
     player: null,
     playerHp: 0,
+    carryPct: 100,
     rival: null,
     round: 1,
     streak: 0,
@@ -3269,7 +3296,7 @@ CA.Arena = (function(){
       $('pip' + n).innerHTML = pips;
     });
     $('bTurn').textContent = 'TURN ' + b.turn;
-    $('bRound').textContent = state.mode === 'solo' ? ('ROUND ' + state.round + ' / 6') : 'DUEL';
+    $('bRound').textContent = state.mode === 'solo' ? ('ROUND ' + state.round + ' / 6 · 버프 +' + Math.round((ladderBuff()-1)*100) + '%') : 'DUEL';
   }
 
   function logLine(kind, html){
@@ -3466,7 +3493,7 @@ CA.Arena = (function(){
   function decisiveHTML(d){
     if(!d || !d.damage) return '한 방이 오가지 않았다. 무승부에 가까운 싸움.';
     var s = '<b>' + d.turn + '턴</b> — <b>' + esc(d.by) + '</b>의 <b>' + esc(d.name) + '</b>' + (d.crit ? ' (크리티컬)' : '') + '이 <b>' + fmt(d.damage) + '</b> 피해. ';
-    s += esc(d.target) + '의 HP가 ' + fmt(d.before) + ' → ' + fmt(d.after) + '로 떨어졌다.';
+    s += esc(d.target) + '의 HP ' + fmt(d.before) + ' → ' + fmt(d.after) + '.';
     if(d.executed) s += ' 그대로 즉사 판정.';
     return s;
   }
@@ -3610,6 +3637,7 @@ CA.Arena = (function(){
     geminiWarrior(text).then(function(w){
       state.player = w;
       state.playerHp = w.stats.hp;
+      state.carryPct = 100;
       state.round = 1;
       state.streak = 0;
       state.runSalt = newRunSalt();
@@ -3618,17 +3646,30 @@ CA.Arena = (function(){
     }).catch(function(){
       state.player = CA.makeFighter(text);
       state.playerHp = state.player.stats.hp;
+      state.carryPct = 100;
       state.round = 1; state.streak = 0; state.runSalt = newRunSalt();
       done();
       beginRound();
     });
   }
 
+  function ladderBuff(){
+    if(state.mode !== 'solo') return 1;
+    return 1.15 + Math.min(0.4, 0.08 * (state.round - 1));
+  }
+
   function beginRound(){
+    var buf = ladderBuff();
     var p = JSON.parse(JSON.stringify(state.player));
-    p.stats.hp = Math.max(1, Math.round(state.playerHp));
+    p.stats.hp  = Math.max(1, Math.round(p.stats.hp  * buf));
+    p.stats.atk = Math.round(p.stats.atk * buf);
+    p.stats.def = Math.round(p.stats.def * buf);
     state.rival = CA.rivalFor(p.tier, state.round, state.runSalt);
     state.battle = CA.Battle.newBattle(p, state.rival, { seed: state.runSalt + state.round });
+    if(state.mode === 'solo'){
+      var carry = Math.max(1, Math.round(state.battle.A.maxHp * (state.carryPct || 100) / 100));
+      state.battle.A.hp = Math.min(state.battle.A.maxHp, carry);
+    }
     state.quitting = false;
     showScreen('battle');
     if(!state.arenaReady){ CA.Arena.attach($('arena')); state.arenaReady = true; }
@@ -3665,19 +3706,20 @@ CA.Arena = (function(){
       return;
     }
     if(r && r.winnerSide === 0){
-      state.playerHp = Math.min(state.player.stats.hp, Math.round(r.winnerHp + state.player.stats.hp * 0.40));
+      // 체력은 비율로 이어받고, 라운드 사이에 50% 회복
+      var pct = r.winnerHp / Math.max(1, r.winnerMaxHp) * 100;
+      state.carryPct = Math.min(100, pct + 50);
       if(state.round >= 6){
-        // new season
         state.round = 1;
         state.runSalt = newRunSalt();
-        state.playerHp = state.player.stats.hp;
+        state.carryPct = 100;
         state.streak = 0;
       } else {
         state.round++;
       }
       beginRound();
     } else {
-      state.playerHp = state.player.stats.hp;
+      state.carryPct = 100;
       state.round = 1;
       state.streak = 0;
       state.runSalt = newRunSalt();
