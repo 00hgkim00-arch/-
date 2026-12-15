@@ -953,6 +953,7 @@ var CA = (function(){
       var wh = hits(wtext, toks, WEAPONS[wi].kw);
       if(wh > wBest){ wBest = wh; weapon = WEAPONS[wi].w; }
     }
+    if(weapon === 'none' && form === 'humanoid' && /(마법|마도|주문|비전|연금|소환)/.test(lower)) weapon = 'staff';
     if(weapon === 'none' && form === 'humanoid' && tier >= 2) weapon = 'sword';
     if(weapon === 'none' && form === 'mech') weapon = 'cannon';
 
@@ -2064,7 +2065,7 @@ CA.Arena = (function(){
     var groundY = H * 0.80;
     var baseX = W < 560 ? W*0.27 : W*0.27;
     var otherX = W < 560 ? W*0.73 : W*0.73;
-    var fh = H * (W < 560 ? 0.46 : 0.44);
+    var fh = H * (W < 560 ? 0.52 : 0.50);
     return { groundY: groundY, xA: baseX, xB: otherX, fh: fh, k: fh/100 };
   }
 
@@ -3091,7 +3092,7 @@ CA.Arena = (function(){
     var el = CA.ELEMENTS[a.element];
     var el2 = a.element2 ? CA.ELEMENTS[a.element2] : null;
     var h = '<div class="pv-row"><span class="pv-name">' + esc(a.name) + '</span>';
-    h += '<span class="pv-title">T' + a.tier + ' ' + a.tierLabel + '</span></div>';
+    h += '<span class="pv-title">' + CA.TIERS[a.tier].desc + '</span></div>';
     h += '<div class="pv-chips">';
     h += '<span class="pv-chip scale">T' + a.tier + ' ' + CA.TIERS[a.tier].label + '</span>';
     h += '<span class="pv-chip el" style="border-color:' + el.color + '55;background:' + el.color + '22;color:' + el.color + '">' + el.icon + ' ' + el.name + (el2 ? ' · ' + el2.name : '') + '</span>';
@@ -3391,7 +3392,7 @@ CA.Arena = (function(){
       if(ev.hits && ev.hits.length){
         ev.hits.forEach(function(h, i){
           p.push(function(){
-            var hh = { dmg:h.dmg, crit:h.crit, miss:h.miss, immune:h.immune, blocked:h.blocked, executed:h.executed, name:ev.name };
+            var hh = { dmg:h.dmg, crit:h.crit, miss:h.miss, immune:h.immune, blocked:h.blocked, executed:h.executed, after:h.after, healed:h.healed, name:ev.name };
             return A.playAttack(ev.side, hh, ev.fx, ev.el, i === 0).then(function(){
               applyDisp(1 - ev.side, hh);
               A.setHp(0, state.disp.A); A.setHp(1, state.disp.B);
@@ -3527,7 +3528,7 @@ CA.Arena = (function(){
 
   function decisiveHTML(d){
     if(!d || !d.damage) return '한 방이 오가지 않았다. 무승부에 가까운 싸움.';
-    var s = '<b>' + d.turn + '턴</b> — <b>' + esc(d.by) + '</b>의 <b>' + esc(d.name) + '</b>' + (d.crit ? ' (크리티컬)' : '') + '이 <b>' + fmt(d.damage) + '</b> 피해. ';
+    var s = '<b>' + d.turn + '턴</b> — <b>' + esc(d.by) + '</b>의 <b>' + esc(d.name) + '</b>' + (d.crit ? ' (크리티컬)' : '') + part(d.name, '이/가') + ' <b>' + fmt(d.damage) + '</b> 피해. ';
     s += esc(d.target) + '의 HP ' + fmt(d.before) + ' → ' + fmt(d.after) + '.';
     if(d.executed) s += ' 그대로 즉사 판정.';
     return s;
