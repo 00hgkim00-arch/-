@@ -2348,8 +2348,8 @@ CA.Arena = (function(){
       base = 'rgba(255,255,255,0.92)';
     } else {
       var bg = ctx.createLinearGradient(0, -100, 0, 0);
-      bg.addColorStop(0, rgba(color, 0.62));
-      bg.addColorStop(0.45, rgba(color, 0.26));
+      bg.addColorStop(0, rgba(color, 0.44));
+      bg.addColorStop(0.45, rgba(color, 0.17));
       bg.addColorStop(1, '#0c0813');
       base = bg;
     }
@@ -2940,7 +2940,7 @@ CA.Arena = (function(){
   function playSkillBanner(side, name, kind){
     var p = fighterPos(side);
     var color = (side === 0 ? S.A : S.B).w.color;
-    spawnText(p.x, p.y - 78, name, { color: color, size: 14, life: 1.1 });
+    spawnText(p.x, p.y - 98, name, { color: color, size: 14, life: 1.1 });
     addEffect({ type:'ring', x:p.x, y:p.ground-6, r: 60, color: color, w:3, dur:0.6 });
   }
 
