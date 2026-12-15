@@ -2999,6 +2999,8 @@ CA.Arena = (function(){
     player: null,
     playerHp: 0,
     carryPct: 100,
+    disp: null,
+    dispTurn: 1,
     rival: null,
     round: 1,
     streak: 0,
@@ -3271,22 +3273,36 @@ CA.Arena = (function(){
     return Math.max(0, Math.min(100, Math.round(s.hp / s.maxHp * 1000) / 10));
   }
 
+  function hpOf(side, s){
+    if(!state.disp) return s.hp;
+    return side === 0 ? state.disp.A : state.disp.B;
+  }
+
+  function applyDisp(side, h){
+    var b = state.battle;
+    if(!state.disp || !h || !b) return;
+    var k = side === 0 ? 'A' : 'B', ok = side === 0 ? 'B' : 'A';
+    if(h.after != null) state.disp[k] = h.after;
+    if(h.healed > 0) state.disp[ok] = Math.min(b[ok].maxHp, state.disp[ok] + h.healed);
+  }
+
   function renderHUD(){
     var b = state.battle;
     if(!b) return;
     [0,1].forEach(function(side){
       var s = side === 0 ? b.A : b.B;
       var n = side === 0 ? 'L' : 'R';
+      var shownHp = hpOf(side, s);
       $('n' + n).textContent = s.w.name;
       $('t' + n).textContent = 'T' + s.w.tier + ' ' + s.w.tierLabel;
       $('ti' + n).textContent = s.w.title;
       $('st' + n).innerHTML = '<i>HP</i> ' + fmt(s.maxHp) + ' · <i>ATK</i> ' + fmt(s.atk) + ' · <i>DEF</i> ' + fmt(s.def) + ' · <i>SPD</i> ' + fmt(s.spd);
       var vita = $('vita' + n);
       vita.style.setProperty('--el', s.w.color);
-      var pct = Math.max(0, s.hp / s.maxHp * 100);
+      var pct = Math.max(0, shownHp / s.maxHp * 100);
       $('h' + n).style.width = pct + '%';
       $('d' + n).style.width = pct + '%';
-      $('hp' + n).textContent = fmt(Math.max(0, s.hp)) + ' / ' + fmt(s.maxHp);
+      $('hp' + n).textContent = fmt(Math.max(0, shownHp)) + ' / ' + fmt(s.maxHp);
       $('pct' + n).textContent = Math.round(pct) + '%';
       // pips
       var pips = '';
@@ -3297,7 +3313,7 @@ CA.Arena = (function(){
       }
       $('pip' + n).innerHTML = pips;
     });
-    $('bTurn').textContent = 'TURN ' + b.turn;
+    $('bTurn').textContent = 'TURN ' + (state.dispTurn || b.turn);
     $('bRound').textContent = state.mode === 'solo' ? ('ROUND ' + state.round + ' / 6 · 버프 +' + Math.round((ladderBuff()-1)*100) + '%') : 'DUEL';
   }
 
@@ -3306,7 +3322,7 @@ CA.Arena = (function(){
     var li = document.createElement('li');
     li.className = 'le ' + kind;
     var b = state.battle;
-    li.innerHTML = '<span class="t">' + (b ? b.turn : 0) + '</span><span class="m">' + html + '</span>';
+    li.innerHTML = '<span class="t">' + (state.dispTurn || (b ? b.turn : 0)) + '</span><span class="m">' + html + '</span>';
     var near = ol.scrollHeight - ol.scrollTop - ol.clientHeight < 60;
     ol.appendChild(li);
     while(ol.children.length > 90) ol.removeChild(ol.firstChild);
@@ -3351,6 +3367,7 @@ CA.Arena = (function(){
     var b = state.battle;
 
     if(ev.type === 'turn'){
+      state.dispTurn = ev.turn;
       renderHUD();
       return Promise.resolve();
     }
@@ -3363,7 +3380,8 @@ CA.Arena = (function(){
       var fx = ev.fx || 'slash';
       return A.playAttack(side, ev.ev, fx, ev.el, false).then(function(){
         hitLog(side, ev.ev, ev.type === 'counter' ? '반격' : null, 1);
-        A.setHp(0, b.A.hp); A.setHp(1, b.B.hp);
+        applyDisp(1 - side, ev.ev);
+        A.setHp(0, state.disp.A); A.setHp(1, state.disp.B);
         renderHUD();
       });
     }
@@ -3375,6 +3393,9 @@ CA.Arena = (function(){
           p.push(function(){
             var hh = { dmg:h.dmg, crit:h.crit, miss:h.miss, immune:h.immune, blocked:h.blocked, executed:h.executed, name:ev.name };
             return A.playAttack(ev.side, hh, ev.fx, ev.el, i === 0).then(function(){
+              applyDisp(1 - ev.side, hh);
+              A.setHp(0, state.disp.A); A.setHp(1, state.disp.B);
+              renderHUD();
               if(i === ev.hits.length-1){
                 var total = 0, crit = false;
                 ev.hits.forEach(function(x){ total += x.dmg; if(x.crit) crit = true; });
@@ -3389,6 +3410,8 @@ CA.Arena = (function(){
       return chain.then(function(){
         if(ev.healed > 0){
           A.playHeal(ev.side, ev.healed);
+          var hk = ev.side === 0 ? 'A' : 'B';
+          state.disp[hk] = Math.min(b[hk].maxHp, state.disp[hk] + ev.healed);
           logLine('heal', '<b>' + esc(wName(ev.side)) + '</b>' + part(wName(ev.side),'은/는') + ' 체력을 <b>' + fmt(ev.healed) + '</b> 회복했다.');
         }
         if(ev.buff){
@@ -3401,20 +3424,24 @@ CA.Arena = (function(){
         }
         if(ev.silence) logLine('gim', '<b>' + esc(wName(1-ev.side)) + '</b>' + part(wName(1-ev.side),'은/는') + ' 스킬이 봉인되었다.');
         if(ev.control) logLine('gim', '<b>' + esc(wName(1-ev.side)) + '</b>' + part(wName(1-ev.side),'은/는') + ' ' + esc(ev.control) + ' 상태가 되었다.');
-        A.setHp(0, b.A.hp); A.setHp(1, b.B.hp);
+        A.setHp(0, state.disp.A); A.setHp(1, state.disp.B);
         renderHUD();
       });
     }
     if(ev.type === 'dot'){
-      A.setHp(ev.side, b[ev.side === 0 ? 'A' : 'B'].hp);
+      var dk = ev.side === 0 ? 'A' : 'B';
+      state.disp[dk] = (ev.hp != null ? ev.hp : Math.max(0, state.disp[dk] - ev.amount));
+      A.setHp(ev.side, state.disp[dk]);
       A.playHit(ev.side, ev.amount, false, { noShake:true });
       logLine('dmg', '<b>' + esc(wName(ev.side)) + '</b>' + part(wName(ev.side),'은/는') + ' ' + esc(ev.status) + ' 피해 <span class="amt">' + fmt(ev.amount) + '</span>.');
       renderHUD();
       return A.sleep(360);
     }
     if(ev.type === 'regen'){
+      var rk = ev.side === 0 ? 'A' : 'B';
+      state.disp[rk] = Math.min(b[rk].maxHp, state.disp[rk] + ev.amount);
       A.playHeal(ev.side, ev.amount);
-      A.setHp(ev.side, b[ev.side === 0 ? 'A' : 'B'].hp);
+      A.setHp(ev.side, state.disp[rk]);
       logLine('heal', '<b>' + esc(wName(ev.side)) + '</b>' + part(wName(ev.side),'은/는') + ' 재생으로 <b>' + fmt(ev.amount) + '</b> 회복.');
       renderHUD();
       return A.sleep(260);
@@ -3422,7 +3449,8 @@ CA.Arena = (function(){
     if(ev.type === 'summon'){
       A.playBuff(ev.side, '분신');
       if(ev.ev && ev.ev.dmg) logLine('skill', '<b>' + esc(wName(ev.side)) + '</b>의 분신이 추가타 — ' + fmt(ev.ev.dmg) + ' 피해.');
-      A.setHp(0, b.A.hp); A.setHp(1, b.B.hp);
+      if(ev.ev) applyDisp(1 - ev.side, ev.ev);
+      A.setHp(0, state.disp.A); A.setHp(1, state.disp.B);
       renderHUD();
       return A.sleep(320);
     }
@@ -3432,6 +3460,7 @@ CA.Arena = (function(){
     }
     if(ev.type === 'revive' || ev.type === 'rewind'){
       A.playRevive(ev.side);
+      state.disp[ev.side === 0 ? 'A' : 'B'] = ev.hp;
       A.setHp(ev.side, ev.hp, ev.maxHp);
       logLine('heal', '<b>' + esc(wName(ev.side)) + '</b>' + part(wName(ev.side),'은/는') + (ev.type === 'revive' ? ' <b>되살아났다</b>' : ' <b>시간을 되감았다</b>') + ' — HP ' + fmt(ev.hp) + '.');
       renderHUD();
@@ -3458,6 +3487,7 @@ CA.Arena = (function(){
     var r = b.result;
     if(r){
       CA.Arena.playDeath(1 - r.winnerSide);
+      state.disp = { A: b.A.hp, B: b.B.hp };
       CA.Arena.setHp(0, b.A.hp); CA.Arena.setHp(1, b.B.hp);
       renderHUD();
       logLine(r.winnerSide === 0 ? 'win' : 'lose', '<b>' + esc(r.winner.name) + '</b>' + part(r.winner.name,'이/가') + ' 승리했다 — ' + r.turns + '턴.');
@@ -3480,6 +3510,9 @@ CA.Arena = (function(){
     CA.Arena.setSpeed(state.speed);
     CA.Arena.setSkip(false);
     CA.Arena.setFighters(b.A.w, b.B.w);
+    state.disp = { A: b.A.hp, B: b.B.hp };
+    state.dispTurn = 1;
+    CA.Arena.setHp(0, b.A.hp); CA.Arena.setHp(1, b.B.hp);
     renderHUD();
     CA.Arena.resize();
     // intro lines
