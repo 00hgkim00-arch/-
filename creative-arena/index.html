@@ -3860,6 +3860,7 @@ CA.Arena = (function(){
       var q = new URLSearchParams(location.search);
       var t = q.get('text');
       if(t){ $('soloText').value = t.slice(0,300); updateCount('soloText'); renderPreview('soloText'); }
+      if(t && q.get('auto')) setTimeout(function(){ startSolo(); }, 400);
       var m = q.get('mode');
       if(m === 'duel') setMode('duel');
       if(q.get('p1')){ $('p1Text').value = q.get('p1').slice(0,300); updateCount('p1Text'); renderPreview('p1Text'); setMode('duel'); }
