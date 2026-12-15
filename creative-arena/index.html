@@ -344,6 +344,10 @@
   .rstat b{display:block;font-size:15px;font-weight:900;color:#ffe9b0;font-variant-numeric:tabular-nums}
   .rstat span{display:block;font-size:9.4px;font-weight:700;color:#9c92bb;margin-top:1px}
   .res-foot{padding:0 16px 18px;display:grid;gap:8px}
+  @media (max-width:430px){
+    .res-body .rrow{display:grid;grid-template-columns:1fr 1fr}
+    .rstat{min-width:0}
+  }
   .res-foot .rrow{gap:7px}
   .res-foot .btn{flex:1;min-width:120px}
   .res-note{font-size:9.6px;color:#6f6588;text-align:center;line-height:1.6}
