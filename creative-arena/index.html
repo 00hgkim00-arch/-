@@ -1119,7 +1119,7 @@ var CA = (function(){
     if(usedNames[ultName]) ultName = ultName + ' II';
     skills.push({
       name: ultName, kind:'strike', power: 2.45 + t*0.07, cd:5, status: el2 ? 'dual' : 'none',
-      fx:'explosion', desc: el.noun + '의 힘을 한 점에 모아 내리친다.',
+      fx:'explosion', desc: (a.weapon === 'none' ? '온몸' : el.noun) + '의 힘을 한 점에 모아 내리친다.',
       src:'ultimate'
     });
     // third slot fallback for warriors without a gimmick
@@ -1294,8 +1294,10 @@ var CA = (function(){
 
     // 3) numbers + loser's best try
     var third = ctx.turns + '턴 만에 끝났고, ' + wB + '의 남은 체력은 ' + Math.round(ctx.winnerHpPct) + '%.';
-    if(ctx.loserMvp && ctx.loserMvp.name){
-      third += ' ' + lJ + ' <b>' + esc(ctx.loserMvp.name) + '</b>로 ' + fmt(ctx.loserMvp.damage) + ' 피해까지는 냈지만 거기까지였다.';
+    if(ctx.loserMvp && ctx.loserMvp.name && ctx.loserMvp.damage > 0){
+      third += ' ' + lJ + ' <b>' + esc(ctx.loserMvp.name) + '</b>' + part(ctx.loserMvp.name, '으로/로') + ' ' + fmt(ctx.loserMvp.damage) + ' 피해까지는 냈지만 거기까지였다.';
+    } else if(ctx.loserMvp && ctx.loserMvp.damage === 0){
+      third += ' ' + lJ + ' 한 대도 제대로 넣지 못했다.';
     }
     out.push(third);
 
@@ -3540,7 +3542,8 @@ CA.Arena = (function(){
       $('resNext').textContent = '🔄 재대결';
     }
 
-    $('resMvp').innerHTML = esc(r.mvp.name) + ' <span style="font-size:11px;color:#a79dc4">· ' + fmt(r.mvp.damage) + ' 피해 / ' + (r.mvp.uses||0) + '회</span>' +
+    var mvpName = (r.mvp.name === '기본 공격') ? '기본 공격 (스킬 없이)' : r.mvp.name;
+    $('resMvp').innerHTML = esc(mvpName) + ' <span style="font-size:11px;color:#a79dc4">· ' + fmt(r.mvp.damage) + ' 피해 / ' + (r.mvp.uses||0) + '회</span>' +
       '<span class="d">' + esc(r.mvp.desc || '') + '</span>';
     $('resMoment').innerHTML = decisiveHTML(r.decisive);
     $('rsTurns').textContent = r.turns;
@@ -3575,11 +3578,7 @@ CA.Arena = (function(){
     }
 
     // buttons
-    if(isSolo){
-      $('resRematch').style.display = 'none';
-    } else {
-      $('resRematch').style.display = '';
-    }
+    $('resRematch').style.display = 'none';
     $('res').classList.add('show');
     $('res').scrollTop = 0;
   }
