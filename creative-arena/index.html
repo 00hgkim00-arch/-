@@ -1663,7 +1663,7 @@ var CA = (function(){
     return {
       tier: f.tier, element: f.element, element2: f.element2 || null,
       gimmicks: (f.gimmicks || []).map(function(g){ return { id:g.id, name:g.name, wit:g.wit, strength:g.strength || 1 }; }),
-      bonus: f.bonus || 0, name: f.name, core: null, title: f.title,
+      bonus: f.bonus || 0, name: f.name, core: null, title: f.title, titleCustom: false,
       skillNames: {}, statMul: { hp:1, atk:1, def:1, spd:1 }, log: []
     };
   }
@@ -1796,6 +1796,7 @@ var CA = (function(){
     if(nmD.title && nmD.title !== spec.title){
       changes.push({ k:'name', text:'칭호 “' + spec.title + '” → “' + nmD.title + '”' });
       spec.title = nmD.title;
+      spec.titleCustom = true;
     }
     if(nmD.name && nmD.name !== spec.name){
       changes.push({ k:'name', text:'이름 “' + spec.name + '” → “' + nmD.name + '”' });
@@ -1833,10 +1834,12 @@ var CA = (function(){
 
     var nf = fighterFromAnalysis(a, {
       salt: f.salt || '',
-      name: spec.name, title: spec.title,
+      name: spec.name, title: spec.titleCustom ? spec.title : null,
       skillNames: spec.skillNames, statMul: spec.statMul,
       appealLog: spec.log, ap: spec
     });
+    spec.name = nf.name;
+    spec.title = nf.title;
 
     if(absStats){
       ['hp','atk','def','spd'].forEach(function(k){
