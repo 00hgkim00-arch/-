@@ -425,7 +425,7 @@ const FACTIONS = {
     key: 'arth', name: '절지동물', en: 'ARTHROPOD CORPS', emblem: '🦀',
     tagline: '무난 · 균형 · 유연한 전술',
     desc: '긴 사거리와 범위 포격, 수리까지 갖춘 올라운더 진영. 조합 싸움에 강하다.',
-    pros: ['긴 사거리 거미 사수 · 포격 전갈 전차', '공병 딱정벌레가 건물·유닛 수리', '벌루닝 거미·날개거미로 공중 장악'],
+    pros: ['긴 사거리 거미 사수 · 포격 전갈 전차', '공병 전갈이 건물·유닛 수리', '벌루닝 거미·날개거미로 공중 장악'],
     cons: ['특출난 강점이 없어 물량·정예에 밀릴 수 있음', '전갈 전차는 대공 불가'],
     color: '#4f97ff', color2: '#ff8a3d', css: 'rgba(79,151,255,.45)',
     colors: { p: '#4f97ff', s: '#ff8a3d', d: '#223447', k: '#0c1622', a: '#cfe6ff' },
@@ -534,8 +534,8 @@ const UNITS = {
 
   // ---------- ARTHROPOD ----------
   engineer: {
-    faction: 'arth', name: '공병 딱정벌레', icon: '🪲', role: '일꾼 · 수리', art: 'engineer',
-    desc: '채취·건설 담당. 아군 건물·유닛을 수리한다', cost: { n: 55, e: 0 }, supply: 1, time: 9.5,
+    faction: 'arth', name: '공병 전갈', icon: '🦂', role: '일꾼 · 수리', art: 'engineerScorpion',
+    desc: '앞 집게와 말린 꼬리를 가진 일꾼. 채취·건설과 아군 건물·유닛 수리를 담당', cost: { n: 55, e: 0 }, supply: 1, time: 9.5,
     hp: 52, armor: 1, dmg: 5, range: 26, cd: 1.0, speed: 116, radius: 9, worker: true, repair: true, cls: 'light',
     isAir: false, canHitAir: false, canHitGround: true, vision: 140
   },
@@ -1896,6 +1896,52 @@ Object.assign(UART, {
     // fangs
     pfill(ctx, [[r * 0.72, -r * 0.2], [r * 1.12, -r * 0.1], [r * 0.74, -r * 0.02]], '#eaf6ff', '#0a1524', r * 0.07);
     pfill(ctx, [[r * 0.72, r * 0.2], [r * 1.12, r * 0.1], [r * 0.74, r * 0.02]], '#eaf6ff', '#0a1524', r * 0.07);
+  }
+});
+
+// =====================================================================
+//  ARTHROPOD WORKER — 공병 전갈 (앞 집게 + 말린 꼬리, 정찰/수리 일꾼)
+// =====================================================================
+Object.assign(UART, {
+  engineerScorpion(ctx, r, c, t, ph) {
+    // 6 walking legs
+    ctx.strokeStyle = '#0d1a2a'; ctx.lineWidth = r * 0.18; ctx.lineCap = 'round';
+    for (let i = -1; i <= 1; i++) for (const sd of [-1, 1]) {
+      const s = Math.sin(t * 13 + ph + i * 1.3 + sd) * r * 0.22;
+      ctx.beginPath(); ctx.moveTo(i * r * 0.28, sd * r * 0.5);
+      ctx.lineTo(i * r * 0.34 + s, sd * r * 0.96); ctx.lineTo(i * r * 0.34 + s * 1.2, sd * r * 1.28); ctx.stroke();
+    }
+    // curled tail over the back (segments) + glowing stinger
+    const segs = [[-r * 0.72, 0, r * 0.26], [-r * 1.05, r * 0.24, r * 0.23], [-r * 1.2, r * 0.55, r * 0.21], [-r * 1.05, r * 0.82, r * 0.19]];
+    for (const [sx, sy, sr] of segs) fell(ctx, sx, sy, sr, sr, '#3f70c4', 0, '#0a1524', r * 0.1);
+    const gl = 0.6 + 0.4 * Math.sin(t * 6 + ph);
+    pfill(ctx, [[-r * 0.86, r * 0.84], [-r * 0.62, r * 1.22], [-r * 1.02, r * 1.02]], c.s, '#5a2a08', r * 0.08);
+    fell(ctx, -r * 0.86, r * 0.94, r * 0.1, r * 0.1, `rgba(255,235,170,${gl})`);
+    // abdomen
+    fell(ctx, -r * 0.42, 0, r * 0.62, r * 0.5, grad(ctx, -r * 0.5, -r * 0.25, r * 0.08, -r * 0.4, 0, r * 0.7, '#79b6ff', '#234f9c'), 0, '#0a1524', r * 0.14);
+    // armor plate lines
+    ctx.strokeStyle = 'rgba(207,230,255,.45)'; ctx.lineWidth = r * 0.09;
+    for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(-r * (0.62 - i * 0.26), -r * 0.4); ctx.quadraticCurveTo(-r * (0.5 - i * 0.26), 0, -r * (0.62 - i * 0.26), r * 0.4); ctx.stroke(); }
+    // cog emblem (engineer) on back
+    ctx.save(); ctx.translate(-r * 0.42, 0); ctx.rotate(t * 1.2 + ph);
+    for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i / 8 * TAU); fell(ctx, r * 0.2, 0, r * 0.08, r * 0.08, '#e8f4ff'); ctx.restore(); }
+    ctx.restore();
+    fell(ctx, -r * 0.42, 0, r * 0.13, r * 0.13, '#cfe6ff', 0, '#0a1524', r * 0.05);
+    // cephalothorax
+    fell(ctx, r * 0.22, 0, r * 0.42, r * 0.4, grad(ctx, r * 0.2, -r * 0.18, r * 0.04, r * 0.22, 0, r * 0.46, '#7ab2f8', '#244a90'), 0, '#0a1524', r * 0.12);
+    // eyes
+    fell(ctx, r * 0.46, -r * 0.17, r * 0.09, r * 0.1, '#ffb347'); fell(ctx, r * 0.46, r * 0.17, r * 0.09, r * 0.1, '#ffb347');
+    // front pincers (two claws, pinching)
+    for (const sd of [-1, 1]) {
+      const pinch = 0.14 + 0.14 * Math.sin(t * 4 + ph + sd);
+      ctx.strokeStyle = '#3f6fc2'; ctx.lineWidth = r * 0.26; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(r * 0.34, sd * r * 0.42); ctx.lineTo(r * 0.74, sd * r * 0.7); ctx.stroke();
+      ctx.save(); ctx.translate(r * 0.86, sd * r * 0.72); ctx.rotate(sd * pinch);
+      fell(ctx, 0, 0, r * 0.34, r * 0.27, grad(ctx, 0, -r * 0.1, r * 0.04, 0, 0, r * 0.42, '#8cc0ff', '#2d5db0'), 0, '#0a1524', r * 0.11);
+      pfill(ctx, [[r * 0.18, -r * 0.2], [r * 0.76, -r * 0.14], [r * 0.38, 0]], c.s, '#5a2a08', r * 0.08);
+      pfill(ctx, [[r * 0.18, r * 0.2], [r * 0.76, r * 0.14], [r * 0.38, 0]], c.s, '#5a2a08', r * 0.08);
+      ctx.restore();
+    }
   }
 });
 
