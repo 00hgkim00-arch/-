@@ -1,0 +1,3559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EvoRL Lab — 관절·근육 강화학습 진화 시뮬레이터 (오프라인)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #090e1a;
+      --bg-stage: #0b1120;
+      --bg-panel: rgba(2, 6, 23, 0.92);
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-soft: rgba(51, 65, 85, 0.8);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --sky: #38bdf8;
+      --sky-dark: #0284c7;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --indigo: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 12px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      overflow: hidden;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 0 16px; }
+      .brand-sub { display: block; }
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: flex;
+      align-items: center;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+    }
+
+    .mode-btn.active-editor {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .mode-btn.active-train {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .preset-select {
+      background: #0f172a;
+      border: 1px solid var(--border-soft);
+      color: #e2e8f0;
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 6px 8px;
+      outline: none;
+    }
+
+    .preset-select:focus {
+      border-color: var(--sky);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: #ffffff;
+      border-color: #334155;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .stage-section {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+      background: var(--bg-stage);
+    }
+
+    .side-panel {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace { flex-direction: row; }
+      .stage-section { min-height: calc(100vh - 56px); }
+      .side-panel {
+        width: 350px;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+      }
+    }
+
+    .side-inner {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Canvas Wrapper & Floating HUD */
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-overlay {
+      pointer-events: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-card {
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-card.amber-border {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hud-label.amber { color: var(--amber); }
+
+    .hud-val {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .hud-val.sky { color: var(--sky); }
+    .hud-val.amber { color: #fcd34d; }
+    .hud-val.emerald { color: var(--emerald); }
+    .hud-val.rose { color: var(--rose); }
+
+    .timer-card {
+      min-width: 135px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      transition: width 0.08s linear;
+    }
+
+    .editor-hint-card {
+      max-width: 560px;
+      font-size: 13px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .counts-card {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    @media (min-width: 640px) {
+      .counts-card { display: flex; }
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      border-top: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.96);
+      padding: 10px 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #1e293b;
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .dot-joint { width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; display: inline-block; }
+    .bar-bone { width: 14px; height: 4px; border-radius: 3px; background: #e2e8f0; display: inline-block; }
+    .bar-muscle { width: 14px; height: 6px; border-radius: 3px; background: #f43f5e; display: inline-block; }
+
+    .btn-secondary {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(136, 19, 55, 0.45);
+      border-color: #9f1239;
+      color: #fda4af;
+    }
+
+    .btn-cta {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #10b981, #14b8a6);
+      color: #020617;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+      transition: all 0.15s ease;
+    }
+
+    .btn-cta:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-play {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn-play:hover { background: #0ea5e9; }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.amber-txt { color: #fcd34d; }
+    .speed-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-reward {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(6, 78, 59, 0.55);
+      color: #6ee7b7;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-reward:hover { background: rgba(6, 95, 70, 0.75); }
+
+    .btn-penalty {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(136, 19, 55, 0.5);
+      color: #fda4af;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-penalty:hover { background: rgba(159, 18, 57, 0.7); }
+
+    .skip-group {
+      display: inline-flex;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 12px;
+      padding: 2px;
+      gap: 4px;
+    }
+
+    .skip-input {
+      width: 56px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .skip-input:focus {
+      border-color: #6366f1;
+    }
+
+    .btn-skip {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-skip:hover { filter: brightness(1.12); }
+    .btn-skip.skipping {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+    }
+
+    /* Side Panel Cards */
+    .panel-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+
+    .badge-reward {
+      background: rgba(6, 78, 59, 0.85);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .badge-penalty {
+      background: rgba(136, 19, 55, 0.85);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .stat-box {
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .stat-box.emerald {
+      background: rgba(6, 78, 59, 0.32);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .stat-box.rose {
+      background: rgba(136, 19, 55, 0.32);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+
+    .stat-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+    .stat-num { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+    .log-box {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 12px;
+      padding: 9px 11px;
+      border: 1px solid rgba(30, 41, 59, 0.85);
+      line-height: 1.5;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 140px;
+      width: 100%;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(30, 41, 59, 0.85);
+      overflow: hidden;
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 3px;
+    }
+
+    /* Sliders & Settings */
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+
+    .terrain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #020617;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .terrain-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .terrain-btn:hover { color: #ffffff; }
+    .terrain-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding-top: 4px;
+    }
+
+    /* Muscle Meters */
+    .muscle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .muscle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muscle-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      width: 48px;
+      flex-shrink: 0;
+    }
+
+    .muscle-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      background: #020617;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .muscle-mid {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: #334155;
+    }
+
+    .muscle-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      transition: all 0.06s linear;
+    }
+
+    .muscle-val {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-muted);
+      width: 40px;
+      text-align: right;
+    }
+
+    /* Saved Models */
+    .btn-save {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-save:hover { background: #6366f1; }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saved-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .saved-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .saved-del {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+    .saved-del:hover { color: #fb7185; }
+
+    .saved-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .saved-btn-restore, .saved-btn-transfer {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .saved-btn-restore {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+    }
+    .saved-btn-restore:hover { background: #0369a1; color: #ffffff; }
+
+    .saved-btn-transfer {
+      background: rgba(49, 46, 129, 0.55);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+    }
+    .saved-btn-transfer:hover { background: #4f46e5; color: #ffffff; }
+
+    /* Feedback & Toast */
+    .feedback-layer {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 94px;
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .feedback-badge {
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      animation: floatUp 1.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .feedback-badge.reward {
+      background: rgba(6, 78, 59, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #6ee7b7;
+    }
+
+    .feedback-badge.penalty {
+      background: rgba(136, 19, 55, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      color: #fda4af;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      15% { opacity: 1; transform: translateY(0px) scale(1); }
+      80% { opacity: 1; transform: translateY(-16px) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+
+    .toast-box {
+      pointer-events: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      z-index: 60;
+      transition: all 0.25s ease;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-inner {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 2px 8px;
+    }
+    .modal-close:hover { color: #ffffff; }
+
+    .modal-option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .modal-option.indigo {
+      background: rgba(79, 70, 229, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+    }
+    .modal-option.indigo:hover { background: rgba(79, 70, 229, 0.32); }
+
+    .modal-option.emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .modal-option.emerald:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .modal-option.slate {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid #334155;
+    }
+    .modal-option.slate:hover { background: #1e293b; }
+
+    .opt-title { font-size: 13px; font-weight: 700; }
+    .opt-desc { font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+
+    .txt-sky { color: #38bdf8; }
+    .txt-emerald { color: #34d399; }
+    .txt-rose { color: #fb7185; }
+    .txt-amber { color: #fcd34d; }
+    .txt-indigo { color: #a5b4fc; }
+    .txt-white { color: #ffffff; }
+
+    /* Custom Scrollbar */
+    .side-panel::-webkit-scrollbar { width: 6px; }
+    .side-panel::-webkit-scrollbar-track { background: transparent; }
+    .side-panel::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="18" r="2.5"></circle>
+            <circle cx="18" cy="18" r="2.5"></circle>
+            <circle cx="12" cy="6" r="2.5"></circle>
+            <path d="M7.5 15.8L10.8 8.2"></path>
+            <path d="M16.5 15.8L13.2 8.2"></path>
+            <path d="M8.5 18h7" stroke="#fb7185" stroke-width="2.5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">EvoRL Lab</h1>
+          <p class="brand-sub">관절·근육 강화학습 시뮬레이터 · 오프라인</p>
+        </div>
+      </div>
+
+      <div class="mode-switcher">
+        <button id="btnModeEditor" type="button" class="mode-btn active-editor">🛠️ 설계실</button>
+        <button id="btnModeTrain" type="button" class="mode-btn">🧠 강화학습</button>
+      </div>
+
+      <div class="header-actions">
+        <select id="presetSelect" aria-label="크리처 프리셋 선택" class="preset-select">
+          <option value="biped">프리셋: 이족 보행기</option>
+          <option value="quadruped">프리셋: 사족 크롤러</option>
+          <option value="hopper">프리셋: 삼각 호퍼</option>
+          <option value="worm">프리셋: 지렁이</option>
+        </select>
+        <button id="btnSound" type="button" title="효과음 켜기/끄기" class="icon-btn">
+          <svg id="iconSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" width="16" height="16" class="hidden txt-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btnHelp" type="button" title="도움말" class="icon-btn">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left / Center Canvas Stage -->
+    <section class="stage-section">
+      <div id="canvasContainer" class="canvas-wrap">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Floating Top HUD (Training Mode) -->
+        <div id="trainHud" class="hud-overlay hidden">
+          <div class="hud-group">
+            <div class="hud-card">
+              <div class="hud-label">세대 (Episode)</div>
+              <div id="hudGen" class="hud-val tabular-nums">1</div>
+            </div>
+            <div class="hud-card">
+              <div class="hud-label">현재 선두 거리</div>
+              <div id="hudDist" class="hud-val sky tabular-nums">0.0 m</div>
+            </div>
+            <div class="hud-card amber-border">
+              <div class="hud-label amber">최고 기록</div>
+              <div id="hudBest" class="hud-val amber tabular-nums">0.0 m</div>
+            </div>
+            <div class="hud-card">
+              <div class="hud-label">최근 보상 / 벌점</div>
+              <div id="hudReward" class="hud-val emerald tabular-nums">0.0</div>
+            </div>
+          </div>
+
+          <div class="hud-card timer-card">
+            <div class="timer-row">
+              <span>남은 시간</span>
+              <span id="hudTime" class="txt-white tabular-nums">60.0s</span>
+            </div>
+            <div class="timer-track">
+              <div id="hudTimeBar" class="timer-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Top Guide Pill (Editor Mode) -->
+        <div id="editorHud" class="hud-overlay">
+          <div class="hud-card editor-hint-card">
+            <div id="editorHint">
+              빈 공간을 클릭해 <strong class="txt-sky">관절</strong>을 배치하거나, 관절끼리 드래그해 <strong class="txt-white">뼈대</strong>와 <strong class="txt-rose">근육</strong>을 연결하세요.
+            </div>
+          </div>
+          <div class="hud-card counts-card">
+            <span>관절 <strong id="countJoints" class="txt-sky">0</strong></span>
+            <span>·</span>
+            <span>뼈대 <strong id="countBones" class="txt-white">0</strong></span>
+            <span>·</span>
+            <span>근육 <strong id="countMuscles" class="txt-rose">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Floating RL Reward/Penalty Notification Layer -->
+        <div id="feedbackLayer" class="feedback-layer"></div>
+
+        <!-- Toast -->
+        <div id="toastBox" class="toast-box">
+          <div id="toastText" class="toast-inner"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="bottom-bar">
+        <!-- Editor Toolbar -->
+        <div id="editorToolbar" class="toolbar">
+          <div class="toolbar-group">
+            <button data-tool="joint" type="button" class="tool-btn active"><span class="dot-joint"></span> 관절</button>
+            <button data-tool="bone" type="button" class="tool-btn"><span class="bar-bone"></span> 뼈대</button>
+            <button data-tool="muscle" type="button" class="tool-btn"><span class="bar-muscle"></span> 근육</button>
+            <button data-tool="move" type="button" class="tool-btn">✋ 이동</button>
+            <button data-tool="delete" type="button" class="tool-btn">🗑️ 삭제</button>
+          </div>
+          <div class="toolbar-group toolbar-right">
+            <button id="btnUndo" type="button" class="btn-secondary">↩ 실행취소</button>
+            <button id="btnClear" type="button" class="btn-secondary btn-danger-soft">초기화</button>
+            <button id="btnStartTrain" type="button" class="btn-cta">▶ 강화학습 시작</button>
+          </div>
+        </div>
+
+        <!-- Training Playback Toolbar -->
+        <div id="trainToolbar" class="toolbar hidden">
+          <div class="toolbar-group">
+            <button id="btnPlayPause" type="button" class="btn-play">⏸ 일시정지</button>
+            <div class="speed-group">
+              <button data-speed="1" type="button" class="speed-btn active">1배</button>
+              <button data-speed="5" type="button" class="speed-btn">5배</button>
+              <button data-speed="10" type="button" class="speed-btn">10배</button>
+              <button data-speed="25" type="button" class="speed-btn">25배</button>
+              <button data-speed="50" type="button" class="speed-btn amber-txt">50배</button>
+              <button data-speed="100" type="button" class="speed-btn amber-txt">⚡100배</button>
+            </div>
+            <button id="btnNextGen" type="button" class="btn-secondary">⏭ 즉시 평가</button>
+            <div class="skip-group" title="입력한 세대 수만큼 고속으로 학습을 건너뜁니다">
+              <input id="inputSkipGens" type="number" min="1" max="500" step="1" value="10" aria-label="건너뛸 세대 수" class="skip-input tabular-nums" />
+              <button id="btnSkipGens" type="button" class="btn-skip">⏩ 세대 건너뛰기</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group toolbar-right">
+            <button id="btnManualReward" type="button" title="현재 선두 움직임에 즉시 보상 부여" class="btn-reward">👍 보상 (+)</button>
+            <button id="btnManualPenalty" type="button" title="현재 선두 움직임에 즉시 벌점 부여" class="btn-penalty">👎 벌점 (-)</button>
+            <button id="btnResetAI" type="button" class="btn-secondary">🔄 AI 초기화</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector / RL Dashboard Panel -->
+    <aside class="side-panel">
+      <div class="side-inner">
+
+        <!-- RL Status & Reward/Penalty Log -->
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">강화학습 (RL) 보상·벌점 상태</h2>
+            <span id="rlStatusBadge" class="badge">대기 중</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box emerald">
+              <div class="stat-label txt-emerald">누적 보상 횟수</div>
+              <div id="statRewardCount" class="stat-num txt-emerald tabular-nums">0</div>
+            </div>
+            <div class="stat-box rose">
+              <div class="stat-label txt-rose">누적 벌점 횟수</div>
+              <div id="statPenaltyCount" class="stat-num txt-rose tabular-nums">0</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(30,41,59,0.85);">
+            <span>🧬 <strong id="statSurvivalText" class="txt-sky">상위 5 생존 · 하위 25 도태</strong></span>
+            <span id="statPrecisionText" class="txt-amber tabular-nums" style="font-weight:700;">변이폭 0.32</span>
+          </div>
+          <div id="rlLogLine" class="log-box">
+            크리처를 설계한 뒤 <strong class="txt-emerald">강화학습 시작</strong>을 누르면 매 세대 <strong>상위 5개체만 자손</strong>을 남기고 나머지는 도태되며 정교하게 진화합니다.
+          </div>
+        </div>
+
+        <!-- Learning Curve Chart -->
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">세대별 이동 거리 그래프</h2>
+            <div class="legend">
+              <span><span class="legend-dot" style="background:#fbbf24"></span>최고</span>
+              <span><span class="legend-dot" style="background:#38bdf8"></span>평균</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Live Muscle Neural Activity -->
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">실시간 근육 신경망 출력</h2>
+            <span style="font-size:10px;color:#94a3b8;">수축(적) ↔ 이완(청)</span>
+          </div>
+          <div id="muscleMeters" class="muscle-list">
+            <div style="text-align:center;padding:8px 0;color:#64748b;">학습 시작 시 각 근육의 AI 제어 신호가 표시됩니다.</div>
+          </div>
+        </div>
+
+        <!-- RL Hyperparameters & Environment Controls -->
+        <div class="panel-card settings-stack">
+          <h2 class="card-title">학습 및 환경 설정</h2>
+
+          <div>
+            <div class="slider-row">
+              <span>세대당 개체 수 (상위 5 생존)</span>
+              <span id="valPopSize" class="txt-sky tabular-nums" style="font-weight:700;">30마리</span>
+            </div>
+            <input id="sliderPopSize" type="range" min="6" max="60" step="2" value="30" />
+          </div>
+
+          <div>
+            <div class="slider-row">
+              <span>학습률 (Learning Rate)</span>
+              <span id="valLR" class="txt-sky tabular-nums" style="font-weight:700;">0.35</span>
+            </div>
+            <input id="sliderLR" type="range" min="0.05" max="0.80" step="0.05" value="0.35" />
+          </div>
+
+          <div>
+            <div class="slider-row">
+              <span>탐험 강도 (Exploration)</span>
+              <span id="valNoise" class="txt-sky tabular-nums" style="font-weight:700;">0.32</span>
+            </div>
+            <input id="sliderNoise" type="range" min="0.05" max="0.80" step="0.03" value="0.32" />
+          </div>
+
+          <div>
+            <div class="slider-row">
+              <span>기록 하락 벌점 강도</span>
+              <span id="valPenalty" class="txt-rose tabular-nums" style="font-weight:700;">1.5x</span>
+            </div>
+            <input id="sliderPenalty" type="range" min="0.5" max="3.0" step="0.25" value="1.5" />
+          </div>
+
+          <div>
+            <div class="slider-row">
+              <span>AI 행동 시간 (에피소드)</span>
+              <span id="valDuration" class="txt-sky tabular-nums" style="font-weight:700;">60초 (1분)</span>
+            </div>
+            <input id="sliderDuration" type="range" min="10" max="120" step="10" value="60" />
+          </div>
+
+          <div style="border-top:1px solid rgba(30,41,59,0.85);padding-top:10px;">
+            <div class="slider-row" style="margin-bottom:6px;">
+              <span style="font-weight:600;">지형 모드 (전이학습 지원)</span>
+              <span id="currentTerrainLabel" class="txt-sky" style="font-size:11px;font-weight:700;">평지</span>
+            </div>
+            <div class="terrain-grid">
+              <button data-terrain="flat" type="button" class="terrain-btn active">평지</button>
+              <button data-terrain="hills" type="button" class="terrain-btn">완만한 언덕</button>
+              <button data-terrain="rough" type="button" class="terrain-btn">울퉁불퉁 험지</button>
+              <button data-terrain="mountain" type="button" class="terrain-btn">가파른 산지</button>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>고스트(탐색 개체) 표시</span>
+            <input id="chkShowGhosts" type="checkbox" checked style="width:16px;height:16px;accent-color:#38bdf8;" />
+          </label>
+        </div>
+
+        <!-- Saved Models / Checkpoints Panel -->
+        <div class="panel-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <h2 class="card-title">저장된 모델 (지형 세팅)</h2>
+            <button id="btnSaveModel" type="button" class="btn-save">💾 현재 모델 저장</button>
+          </div>
+          <div id="savedModelsList" class="saved-list">
+            <div style="text-align:center;padding:8px 0;color:#64748b;font-size:11px;">저장된 모델이 없습니다. 학습 후 저장하거나 다른 지형으로 이동할 때 백업할 수 있습니다.</div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- Terrain Transfer Modal -->
+  <div id="transferModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">지형 이동 및 모델 전환</h3>
+        <button id="btnCloseTransfer" type="button" class="modal-close">✕</button>
+      </div>
+      <p id="transferModalDesc" style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.5;">
+        현재 훈련 중인 AI 모델을 새 지형으로 옮깁니다. 기존 지형 세팅을 저장할지 선택해 주세요.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btnTransferSaveAndMove" type="button" class="modal-option indigo">
+          <div class="opt-title txt-indigo">💾 기존 지형 모델 저장 후 이동</div>
+          <div class="opt-desc">현재 지형·가중치·기록을 저장소에 백업하고, 학습된 AI를 새 지형으로 이식해 이어서 훈련합니다.</div>
+        </button>
+        <button id="btnTransferDirectMove" type="button" class="modal-option emerald">
+          <div class="opt-title txt-emerald">🚀 백업 없이 바로 이동 (새 지형 특화)</div>
+          <div class="opt-desc">별도 저장 없이 현재 AI 가중치를 그대로 가져가 새 지형에 맞게 특화 훈련합니다.</div>
+        </button>
+        <button id="btnTransferFreshStart" type="button" class="modal-option slate">
+          <div class="opt-title txt-white">🔄 새 지형에서 처음부터 초기화 학습</div>
+          <div class="opt-desc">기존 가중치를 비우고 새 지형에서 1세대부터 새롭게 학습합니다.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">EvoRL Lab 사용 가이드</h3>
+        <button id="btnCloseHelp" type="button" class="modal-close">✕</button>
+      </div>
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.6;display:flex;flex-direction:column;gap:8px;">
+        <p style="margin:0;"><strong class="txt-sky">1. 크리처 설계:</strong> 설계실에서 <strong>관절</strong>을 찍고, 관절 사이를 드래그해 단단한 <strong>뼈대</strong>와 수축·이완하는 <strong>근육</strong>을 연결하세요.</p>
+        <p style="margin:0;"><strong class="txt-emerald">2. 강화학습 보상(+)과 벌점(-):</strong> AI 신경망이 근육을 제어해 앞으로 나아갑니다. 이전 기록보다 멀리 가면 <strong class="txt-emerald">보상(+)</strong>으로 정책을 강화하고, 기록이 낮아지면 <strong class="txt-rose">벌점(-)</strong>으로 실패 패턴에서 벗어나도록 학습합니다.</p>
+        <p style="margin:0;"><strong class="txt-amber">3. 배속 및 지형 전이학습:</strong> 기본 <strong>60초(1분)</strong> 행동 시간을 <strong>1배~100배</strong>로 가속할 수 있으며, 훈련된 AI를 험지·산지 등 다른 지형으로 백업 저장 후 이동하거나 바로 특화 훈련할 수 있습니다. 인터넷 없이도 완전히 오프라인으로 동작합니다.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="btnCloseHelp2" type="button" class="btn-play">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. AUDIO SYNTHESIZER (Web Audio API, Safe User-Gesture Init)
+      // =========================================================
+      const Sound = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, duration, type = 'sine', gainVal = 0.08, endFreq = null) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+        click() { this.playTone(520, 0.06, 'triangle', 0.06, 680); },
+        connect() { this.playTone(360, 0.09, 'sine', 0.07, 540); },
+        del() { this.playTone(260, 0.09, 'sawtooth', 0.05, 140); },
+        reward() {
+          this.playTone(523.25, 0.12, 'triangle', 0.09, 659.25);
+          setTimeout(() => this.playTone(783.99, 0.22, 'triangle', 0.09, 1046.5), 90);
+        },
+        penalty() {
+          this.playTone(220, 0.18, 'sawtooth', 0.06, 130);
+        }
+      };
+
+      // =========================================================
+      // 2. CONFIGURATION & GLOBAL STATE
+      // =========================================================
+      const PIXELS_PER_METER = 45;
+      const PHYSICS_DT = 1 / 60;
+      const GRAVITY = 880;
+      const CONSTRAINT_ITERS = 10;
+
+      const state = {
+        mode: 'editor', // 'editor' | 'train'
+        tool: 'joint',  // 'joint' | 'bone' | 'muscle' | 'move' | 'delete'
+        terrain: 'flat', // 'flat' | 'hills' | 'rough' | 'mountain'
+        pendingTerrain: null,
+        savedModels: [],
+        showGhosts: true,
+
+        blueprint: {
+          joints: [],
+          links: []
+        },
+        undoStack: [],
+        nextId: 1,
+
+        pointer: { x: 0, y: 0, down: false, dragJointId: null, startJointId: null, hoverJointId: null, hoverLinkId: null },
+
+        params: {
+          popSize: 30,
+          topSurvivors: 5,
+          learningRate: 0.35,
+          noiseStd: 0.32,
+          penaltyWeight: 1.5,
+          episodeDuration: 60
+        },
+
+        sim: {
+          running: false,
+          speed: 1,
+          generation: 1,
+          elapsed: 0,
+          agents: [],
+          policy: null,
+          bestWeights: null,
+          elitePool: [],
+          effectiveNoise: 0.32,
+          stagnationCount: 0,
+          bestDistance: 0,
+          prevGenBest: 0,
+          rollingBaseline: 0,
+          rewardCount: 0,
+          penaltyCount: 0,
+          lastRewardScore: 0,
+          history: [],
+          cameraX: 0,
+          skipTotal: 0,
+          skipDone: 0,
+          skipStartBest: 0,
+          skipWasRunning: true
+        }
+      };
+
+      // =========================================================
+      // 3. DOM REFERENCES
+      // =========================================================
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvasContainer');
+      const chartCanvas = document.getElementById('chartCanvas');
+      const chartCtx = chartCanvas.getContext('2d');
+
+      const btnModeEditor = document.getElementById('btnModeEditor');
+      const btnModeTrain = document.getElementById('btnModeTrain');
+      const presetSelect = document.getElementById('presetSelect');
+      const btnSound = document.getElementById('btnSound');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const btnHelp = document.getElementById('btnHelp');
+      const helpModal = document.getElementById('helpModal');
+      const btnCloseHelp = document.getElementById('btnCloseHelp');
+      const btnCloseHelp2 = document.getElementById('btnCloseHelp2');
+
+      const editorHud = document.getElementById('editorHud');
+      const trainHud = document.getElementById('trainHud');
+      const editorToolbar = document.getElementById('editorToolbar');
+      const trainToolbar = document.getElementById('trainToolbar');
+      const editorHint = document.getElementById('editorHint');
+
+      const countJoints = document.getElementById('countJoints');
+      const countBones = document.getElementById('countBones');
+      const countMuscles = document.getElementById('countMuscles');
+
+      const hudGen = document.getElementById('hudGen');
+      const hudDist = document.getElementById('hudDist');
+      const hudBest = document.getElementById('hudBest');
+      const hudReward = document.getElementById('hudReward');
+      const hudTime = document.getElementById('hudTime');
+      const hudTimeBar = document.getElementById('hudTimeBar');
+
+      const rlStatusBadge = document.getElementById('rlStatusBadge');
+      const statRewardCount = document.getElementById('statRewardCount');
+      const statPenaltyCount = document.getElementById('statPenaltyCount');
+      const statSurvivalText = document.getElementById('statSurvivalText');
+      const statPrecisionText = document.getElementById('statPrecisionText');
+      const rlLogLine = document.getElementById('rlLogLine');
+      const muscleMeters = document.getElementById('muscleMeters');
+      const feedbackLayer = document.getElementById('feedbackLayer');
+      const toastBox = document.getElementById('toastBox');
+      const toastText = document.getElementById('toastText');
+
+      const btnUndo = document.getElementById('btnUndo');
+      const btnClear = document.getElementById('btnClear');
+      const btnStartTrain = document.getElementById('btnStartTrain');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnNextGen = document.getElementById('btnNextGen');
+      const inputSkipGens = document.getElementById('inputSkipGens');
+      const btnSkipGens = document.getElementById('btnSkipGens');
+      const btnManualReward = document.getElementById('btnManualReward');
+      const btnManualPenalty = document.getElementById('btnManualPenalty');
+      const btnResetAI = document.getElementById('btnResetAI');
+
+      const sliderPopSize = document.getElementById('sliderPopSize');
+      const sliderLR = document.getElementById('sliderLR');
+      const sliderNoise = document.getElementById('sliderNoise');
+      const sliderPenalty = document.getElementById('sliderPenalty');
+      const sliderDuration = document.getElementById('sliderDuration');
+      const valPopSize = document.getElementById('valPopSize');
+      const valLR = document.getElementById('valLR');
+      const valNoise = document.getElementById('valNoise');
+      const valPenalty = document.getElementById('valPenalty');
+      const valDuration = document.getElementById('valDuration');
+      const chkShowGhosts = document.getElementById('chkShowGhosts');
+      const currentTerrainLabel = document.getElementById('currentTerrainLabel');
+      const btnSaveModel = document.getElementById('btnSaveModel');
+      const savedModelsList = document.getElementById('savedModelsList');
+      const transferModal = document.getElementById('transferModal');
+      const transferModalDesc = document.getElementById('transferModalDesc');
+      const btnCloseTransfer = document.getElementById('btnCloseTransfer');
+      const btnTransferSaveAndMove = document.getElementById('btnTransferSaveAndMove');
+      const btnTransferDirectMove = document.getElementById('btnTransferDirectMove');
+      const btnTransferFreshStart = document.getElementById('btnTransferFreshStart');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastBox.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove('show');
+        }, 2200);
+      }
+
+      function showFeedbackBadge(text, isReward) {
+        const el = document.createElement('div');
+        el.className = `feedback-badge ${isReward ? 'reward' : 'penalty'}`;
+        el.textContent = text;
+        feedbackLayer.innerHTML = '';
+        feedbackLayer.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1750);
+      }
+
+      // =========================================================
+      // 4. TERRAIN & COORDINATE HELPERS
+      // =========================================================
+      let viewW = 800;
+      let viewH = 500;
+
+      function getGroundBaseY() {
+        return Math.max(260, viewH - 95);
+      }
+
+      const TERRAIN_INFO = {
+        flat: { name: '평지', color: '#38bdf8' },
+        hills: { name: '완만한 언덕', color: '#34d399' },
+        rough: { name: '울퉁불퉁 험지', color: '#f59e0b' },
+        mountain: { name: '가파른 산지', color: '#a78bfa' }
+      };
+
+      function getGroundY(worldX) {
+        const base = getGroundBaseY();
+        if (state.terrain === 'flat') return base;
+        if (worldX < 95) return base;
+        const d = worldX - 95;
+        const fade = Math.min(1, d / 130);
+
+        if (state.terrain === 'hills') {
+          const t = d * 0.0065;
+          return base - fade * (Math.sin(t) * 24 + Math.sin(t * 2.1) * 10);
+        }
+        if (state.terrain === 'rough') {
+          const b1 = Math.sin(d * 0.032) * 16;
+          const b2 = Math.sin(d * 0.071 + 1.3) * 10;
+          const b3 = Math.cos(d * 0.125 + 0.4) * 6;
+          const b4 = Math.sin(d * 0.011) * 18;
+          return base - fade * (b1 + b2 + b3 + b4);
+        }
+        if (state.terrain === 'mountain') {
+          const cycle = d * 0.0095;
+          const ridge = Math.sin(cycle) * 78 + Math.sin(cycle * 2.0 - 0.7) * 24;
+          return base - fade * (ridge + 22);
+        }
+        return base;
+      }
+
+      function editorOrigin() {
+        return {
+          x: viewW * 0.5,
+          y: getGroundBaseY() - 120
+        };
+      }
+
+      function worldToEditorScreen(bx, by) {
+        const o = editorOrigin();
+        return { x: o.x + bx, y: o.y + by };
+      }
+
+      function editorScreenToWorld(sx, sy) {
+        const o = editorOrigin();
+        return { x: sx - o.x, y: sy - o.y };
+      }
+
+      // =========================================================
+      // 5. PRESET CREATURES
+      // =========================================================
+      const PRESETS = {
+        biped: {
+          joints: [
+            { x: 0, y: -55 },
+            { x: -45, y: 15 },
+            { x: 45, y: 15 },
+            { x: -60, y: 85 },
+            { x: 60, y: 85 }
+          ],
+          links: [
+            { a: 0, b: 1, type: 'bone' },
+            { a: 0, b: 2, type: 'bone' },
+            { a: 1, b: 3, type: 'bone' },
+            { a: 2, b: 4, type: 'bone' },
+            { a: 1, b: 2, type: 'muscle' },
+            { a: 0, b: 3, type: 'muscle' },
+            { a: 0, b: 4, type: 'muscle' }
+          ]
+        },
+        quadruped: {
+          joints: [
+            { x: -55, y: -25 },
+            { x: 55, y: -25 },
+            { x: 0, y: -65 },
+            { x: -75, y: 65 },
+            { x: 75, y: 65 }
+          ],
+          links: [
+            { a: 0, b: 2, type: 'bone' },
+            { a: 1, b: 2, type: 'bone' },
+            { a: 0, b: 3, type: 'bone' },
+            { a: 1, b: 4, type: 'bone' },
+            { a: 0, b: 1, type: 'muscle' },
+            { a: 2, b: 3, type: 'muscle' },
+            { a: 2, b: 4, type: 'muscle' },
+            { a: 3, b: 4, type: 'muscle' }
+          ]
+        },
+        hopper: {
+          joints: [
+            { x: 0, y: -70 },
+            { x: -55, y: 35 },
+            { x: 55, y: 35 },
+            { x: 0, y: 5 }
+          ],
+          links: [
+            { a: 0, b: 1, type: 'bone' },
+            { a: 0, b: 2, type: 'bone' },
+            { a: 0, b: 3, type: 'muscle' },
+            { a: 1, b: 3, type: 'muscle' },
+            { a: 2, b: 3, type: 'muscle' },
+            { a: 1, b: 2, type: 'muscle' }
+          ]
+        },
+        worm: {
+          joints: [
+            { x: -90, y: 55 },
+            { x: -30, y: 5 },
+            { x: 30, y: 55 },
+            { x: 90, y: 15 }
+          ],
+          links: [
+            { a: 0, b: 1, type: 'bone' },
+            { a: 1, b: 2, type: 'bone' },
+            { a: 2, b: 3, type: 'bone' },
+            { a: 0, b: 2, type: 'muscle' },
+            { a: 1, b: 3, type: 'muscle' }
+          ]
+        }
+      };
+
+      function saveUndo() {
+        state.undoStack.push(JSON.stringify(state.blueprint));
+        if (state.undoStack.length > 30) state.undoStack.shift();
+      }
+
+      function loadPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        saveUndo();
+        state.blueprint.joints = [];
+        state.blueprint.links = [];
+        state.nextId = 1;
+
+        const idMap = [];
+        for (const j of p.joints) {
+          const id = state.nextId++;
+          idMap.push(id);
+          state.blueprint.joints.push({ id, x: j.x, y: j.y, radius: 10, friction: 0.88 });
+        }
+        for (const l of p.links) {
+          state.blueprint.links.push({
+            id: state.nextId++,
+            a: idMap[l.a],
+            b: idMap[l.b],
+            type: l.type
+          });
+        }
+        updateBlueprintCounts();
+        if (state.mode === 'train') resetRLTraining();
+        showToast(`프리셋 "${presetSelect.options[presetSelect.selectedIndex].text.replace('프리셋: ', '')}" 불러옴`);
+      }
+
+      function updateBlueprintCounts() {
+        const bones = state.blueprint.links.filter(l => l.type === 'bone').length;
+        const muscles = state.blueprint.links.filter(l => l.type === 'muscle').length;
+        countJoints.textContent = state.blueprint.joints.length;
+        countBones.textContent = bones;
+        countMuscles.textContent = muscles;
+      }
+
+      // =========================================================
+      // 6. NEURAL POLICY & REINFORCEMENT LEARNING ENGINE
+      // =========================================================
+      function randn() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function createPolicy(numMuscles) {
+        const inputSize = 7 + numMuscles;
+        const hiddenSize = 10;
+        const outputSize = numMuscles;
+        const totalWeights = (inputSize * hiddenSize) + hiddenSize + (hiddenSize * outputSize) + outputSize;
+        const weights = new Float32Array(totalWeights);
+        const scale = 0.45;
+        for (let i = 0; i < totalWeights; i++) {
+          weights[i] = randn() * scale;
+        }
+        const hiddenBuf = new Float32Array(hiddenSize);
+        return { inputSize, hiddenSize, outputSize, weights, hiddenBuf };
+      }
+
+      function forwardPolicy(policy, weights, inputs, outputs) {
+        const { inputSize, hiddenSize, outputSize, hiddenBuf } = policy;
+        let idx = 0;
+
+        for (let h = 0; h < hiddenSize; h++) {
+          let sum = 0;
+          for (let i = 0; i < inputSize; i++) {
+            sum += inputs[i] * weights[idx++];
+          }
+          sum += weights[idx++];
+          hiddenBuf[h] = Math.tanh(sum);
+        }
+
+        for (let o = 0; o < outputSize; o++) {
+          let sum = 0;
+          for (let h = 0; h < hiddenSize; h++) {
+            sum += hiddenBuf[h] * weights[idx++];
+          }
+          sum += weights[idx++];
+          outputs[o] = Math.tanh(sum);
+        }
+      }
+
+      // =========================================================
+      // 7. 2D VERLET PHYSICS CREATURE INSTANCE
+      // =========================================================
+      function computeCenterOfMass(nodes) {
+        let sx = 0, sy = 0;
+        const n = nodes.length || 1;
+        for (let i = 0; i < n; i++) {
+          sx += nodes[i].x;
+          sy += nodes[i].y;
+        }
+        return { x: sx / n, y: sy / n };
+      }
+
+      function createAgent(weights, noiseVec, isElite = false) {
+        const bp = state.blueprint;
+        let maxY = -Infinity;
+        let avgX = 0;
+        for (const j of bp.joints) {
+          if (j.y > maxY) maxY = j.y;
+          avgX += j.x;
+        }
+        avgX /= Math.max(1, bp.joints.length);
+        const startGroundY = getGroundY(0);
+        const yOffset = (startGroundY - 16) - maxY;
+
+        const idToIdx = new Map();
+        const nodes = bp.joints.map((j, idx) => {
+          idToIdx.set(j.id, idx);
+          const x = j.x - avgX;
+          const y = j.y + yOffset;
+          return { x, y, oldX: x, oldY: y, radius: j.radius || 10, grounded: false };
+        });
+
+        const links = [];
+        const muscleIndices = [];
+        bp.links.forEach((l) => {
+          const a = idToIdx.get(l.a);
+          const b = idToIdx.get(l.b);
+          if (a === undefined || b === undefined) return;
+          const restLen = Math.max(16, Math.hypot(nodes[b].x - nodes[a].x, nodes[b].y - nodes[a].y));
+          const linkObj = { a, b, type: l.type, restLen, targetLen: restLen, activation: 0 };
+          if (l.type === 'muscle') muscleIndices.push(links.length);
+          links.push(linkObj);
+        });
+
+        const startCom = computeCenterOfMass(nodes);
+        return {
+          nodes,
+          links,
+          muscleIndices,
+          weights,
+          noiseVec,
+          isElite,
+          startComX: startCom.x,
+          comX: startCom.x,
+          comY: startCom.y,
+          maxDistPx: 0,
+          distanceMeters: 0,
+          energyUsed: 0,
+          groundPushSteps: 0,
+          outputs: new Float32Array(muscleIndices.length),
+          inputs: new Float32Array(7 + muscleIndices.length)
+        };
+      }
+
+      function stepAgentPhysics(agent, simTime) {
+        const nodes = agent.nodes;
+        const links = agent.links;
+        const numMuscles = agent.muscleIndices.length;
+
+        const prevComX = agent.comX;
+        const com = computeCenterOfMass(nodes);
+        const vx = (com.x - prevComX) / PHYSICS_DT;
+
+        let groundedCount = 0;
+        let tiltSum = 0;
+        for (let i = 0; i < nodes.length; i++) {
+          if (nodes[i].grounded) groundedCount++;
+          tiltSum += (nodes[i].x - com.x) * (nodes[i].y - com.y);
+        }
+
+        const omega = 5.2;
+        const inp = agent.inputs;
+        inp[0] = Math.sin(simTime * omega);
+        inp[1] = Math.cos(simTime * omega);
+        inp[2] = Math.sin(simTime * omega * 2.0);
+        inp[3] = Math.cos(simTime * omega * 2.0);
+        inp[4] = Math.tanh(vx / 180);
+        inp[5] = Math.tanh(tiltSum / 4000);
+        inp[6] = groundedCount / Math.max(1, nodes.length);
+
+        for (let m = 0; m < numMuscles; m++) {
+          const lk = links[agent.muscleIndices[m]];
+          const na = nodes[lk.a];
+          const nb = nodes[lk.b];
+          const curLen = Math.hypot(nb.x - na.x, nb.y - na.y);
+          inp[7 + m] = Math.max(-1, Math.min(1, (curLen - lk.restLen) / (lk.restLen * 0.4)));
+        }
+
+        forwardPolicy(state.sim.policy, agent.weights, inp, agent.outputs);
+
+        for (let m = 0; m < numMuscles; m++) {
+          const lk = links[agent.muscleIndices[m]];
+          const act = agent.outputs[m];
+          lk.activation = lk.activation * 0.72 + act * 0.28;
+          lk.targetLen = lk.restLen * (1.0 + lk.activation * 0.36);
+          agent.energyUsed += Math.abs(lk.activation) * PHYSICS_DT;
+        }
+
+        const damping = 0.992;
+        for (let i = 0; i < nodes.length; i++) {
+          const p = nodes[i];
+          let dx = (p.x - p.oldX) * damping;
+          let dy = (p.y - p.oldY) * damping;
+          const maxVel = 24;
+          dx = Math.max(-maxVel, Math.min(maxVel, dx));
+          dy = Math.max(-maxVel, Math.min(maxVel, dy));
+          p.oldX = p.x;
+          p.oldY = p.y;
+          p.x += dx;
+          p.y += dy + GRAVITY * PHYSICS_DT * PHYSICS_DT;
+          p.grounded = false;
+        }
+
+        for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
+          for (let i = 0; i < links.length; i++) {
+            const lk = links[i];
+            const a = nodes[lk.a];
+            const b = nodes[lk.b];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            const target = lk.type === 'bone' ? lk.restLen : lk.targetLen;
+            const stiffness = lk.type === 'bone' ? 0.96 : 0.32;
+            const diff = ((dist - target) / dist) * 0.5 * stiffness;
+            const ox = dx * diff;
+            const oy = dy * diff;
+            a.x += ox;
+            a.y += oy;
+            b.x -= ox;
+            b.y -= oy;
+          }
+
+          for (let i = 0; i < nodes.length; i++) {
+            const p = nodes[i];
+            const gY = getGroundY(p.x) - p.radius;
+            if (p.y > gY) {
+              p.y = gY;
+              p.grounded = true;
+              const vxStep = p.x - p.oldX;
+              const frictionFactor = 0.72;
+              p.oldX = p.x - vxStep * (1 - frictionFactor);
+              if (p.oldY < p.y) p.oldY = p.y;
+            }
+          }
+        }
+
+        const newCom = computeCenterOfMass(nodes);
+        agent.comX = newCom.x;
+        agent.comY = newCom.y;
+        const distPx = agent.comX - agent.startComX;
+        if (distPx > agent.maxDistPx) agent.maxDistPx = distPx;
+        agent.distanceMeters = distPx / PIXELS_PER_METER;
+        if (groundedCount > 0 && vx > 8) agent.groundPushSteps++;
+      }
+
+      // Ultra-fast zero-allocation physics step for instant generation skipping
+      function stepAgentPhysicsFast(agent, simTime, dt, stepIdx) {
+        const nodes = agent.nodes;
+        const nLen = nodes.length;
+        const links = agent.links;
+        const lLen = links.length;
+        const mIndices = agent.muscleIndices;
+        const numMuscles = mIndices.length;
+
+        let cx = 0, cy = 0;
+        for (let i = 0; i < nLen; i++) {
+          cx += nodes[i].x;
+          cy += nodes[i].y;
+        }
+        cx /= nLen;
+        cy /= nLen;
+
+        // Evaluate neural policy every 3rd fast tick (~10Hz CPG, matches muscle smoothing)
+        if ((stepIdx % 3) === 0) {
+          const vx = (cx - agent.comX) / dt;
+          let groundedCount = 0;
+          let tiltSum = 0;
+          for (let i = 0; i < nLen; i++) {
+            const p = nodes[i];
+            if (p.grounded) groundedCount++;
+            tiltSum += (p.x - cx) * (p.y - cy);
+          }
+
+          const omega = 5.2;
+          const inp = agent.inputs;
+          inp[0] = Math.sin(simTime * omega);
+          inp[1] = Math.cos(simTime * omega);
+          inp[2] = Math.sin(simTime * omega * 2.0);
+          inp[3] = Math.cos(simTime * omega * 2.0);
+          inp[4] = Math.tanh(vx / 180);
+          inp[5] = Math.tanh(tiltSum / 4000);
+          inp[6] = groundedCount / nLen;
+
+          for (let m = 0; m < numMuscles; m++) {
+            const lk = links[mIndices[m]];
+            const na = nodes[lk.a];
+            const nb = nodes[lk.b];
+            const curLen = Math.hypot(nb.x - na.x, nb.y - na.y);
+            let stretch = (curLen - lk.restLen) / (lk.restLen * 0.4);
+            if (stretch > 1) stretch = 1;
+            else if (stretch < -1) stretch = -1;
+            inp[7 + m] = stretch;
+          }
+
+          forwardPolicy(state.sim.policy, agent.weights, inp, agent.outputs);
+        }
+
+        for (let m = 0; m < numMuscles; m++) {
+          const lk = links[mIndices[m]];
+          lk.activation = lk.activation * 0.58 + agent.outputs[m] * 0.42;
+          lk.targetLen = lk.restLen * (1.0 + lk.activation * 0.36);
+        }
+
+        const gravDt2 = GRAVITY * dt * dt;
+        const damping = 0.985;
+        for (let i = 0; i < nLen; i++) {
+          const p = nodes[i];
+          let dx = (p.x - p.oldX) * damping;
+          let dy = (p.y - p.oldY) * damping;
+          if (dx > 36) dx = 36; else if (dx < -36) dx = -36;
+          if (dy > 36) dy = 36; else if (dy < -36) dy = -36;
+          p.oldX = p.x;
+          p.oldY = p.y;
+          p.x += dx;
+          p.y += dy + gravDt2;
+          p.grounded = false;
+        }
+
+        // 5 solver iterations at dt=1/30 keeps bones rigid and muscles crisp
+        for (let iter = 0; iter < 5; iter++) {
+          for (let i = 0; i < lLen; i++) {
+            const lk = links[i];
+            const a = nodes[lk.a];
+            const b = nodes[lk.b];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            const target = lk.type === 'bone' ? lk.restLen : lk.targetLen;
+            const stiffness = lk.type === 'bone' ? 0.96 : 0.36;
+            const diff = ((dist - target) / dist) * 0.5 * stiffness;
+            const ox = dx * diff;
+            const oy = dy * diff;
+            a.x += ox;
+            a.y += oy;
+            b.x -= ox;
+            b.y -= oy;
+          }
+          for (let i = 0; i < nLen; i++) {
+            const p = nodes[i];
+            const gY = getGroundY(p.x) - p.radius;
+            if (p.y > gY) {
+              p.y = gY;
+              p.grounded = true;
+              const vxStep = p.x - p.oldX;
+              p.oldX = p.x - vxStep * 0.28;
+              if (p.oldY < p.y) p.oldY = p.y;
+            }
+          }
+        }
+
+        let ncx = 0, ncy = 0;
+        for (let i = 0; i < nLen; i++) {
+          ncx += nodes[i].x;
+          ncy += nodes[i].y;
+        }
+        agent.comX = ncx / nLen;
+        agent.comY = ncy / nLen;
+        const distPx = agent.comX - agent.startComX;
+        if (distPx > agent.maxDistPx) agent.maxDistPx = distPx;
+        agent.distanceMeters = distPx / PIXELS_PER_METER;
+      }
+
+      // =========================================================
+      // 8. RL EPISODE MANAGEMENT (REWARD & PENALTY UPDATE)
+      // =========================================================
+      function resetRLTraining() {
+        const numMuscles = state.blueprint.links.filter(l => l.type === 'muscle').length;
+        if (state.blueprint.joints.length < 2 || numMuscles < 1) {
+          showToast('관절 2개 이상, 근육 1개 이상이 필요합니다.');
+          return false;
+        }
+        state.sim.policy = createPolicy(numMuscles);
+        state.sim.bestWeights = new Float32Array(state.sim.policy.weights);
+        state.sim.elitePool = [];
+        state.sim.effectiveNoise = state.params.noiseStd;
+        state.sim.stagnationCount = 0;
+        state.sim.generation = 1;
+        state.sim.elapsed = 0;
+        state.sim.bestDistance = 0;
+        state.sim.prevGenBest = 0;
+        state.sim.rollingBaseline = 0;
+        state.sim.rewardCount = 0;
+        state.sim.penaltyCount = 0;
+        state.sim.lastRewardScore = 0;
+        state.sim.history = [];
+        state.sim.cameraX = 0;
+
+        spawnGeneration();
+        updateRLDashboard();
+        drawChart();
+        return true;
+      }
+
+      function pickRankWeightedParent(pool) {
+        // Higher-ranked survivors among the Top 10 have higher probability of leaving offspring
+        const n = pool.length;
+        const totalWeight = (n * (n + 1)) / 2;
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < n; i++) {
+          r -= (n - i);
+          if (r <= 0) return pool[i];
+        }
+        return pool[0];
+      }
+
+      function spawnGeneration(skipUI = false) {
+        const popSize = state.params.popSize;
+        const baseW = state.sim.policy.weights;
+        const wLen = baseW.length;
+        const pool = state.sim.elitePool;
+
+        // Progressive refinement: mutation amplitude smoothly tightens over generations for finer motor control
+        const genDecay = 1 / (1 + (state.sim.generation - 1) * 0.032);
+        const stagBoost = state.sim.stagnationCount >= 4 ? Math.min(1.55, 1 + (state.sim.stagnationCount - 3) * 0.12) : 1.0;
+        const effStd = Math.max(0.035, state.params.noiseStd * Math.max(0.18, genDecay) * stagBoost);
+        state.sim.effectiveNoise = effStd;
+
+        const agents = [];
+
+        // Agent 0: All-time Champion (exact elite preservation, zero noise)
+        const champW = new Float32Array(state.sim.bestWeights || baseW);
+        agents.push(createAgent(champW, new Float32Array(wLen), true));
+
+        if (pool && pool.length >= 2) {
+          // Top-10 Truncation Selection: ONLY the top 10 survivors reproduce; all others are culled!
+          // Keep #1 and #2 from elitePool with ultra-fine micro-refinement
+          const fineKeep = Math.min(3, pool.length, popSize - 1);
+          for (let i = 0; i < fineKeep; i++) {
+            const parentW = pool[i];
+            const noise = new Float32Array(wLen);
+            const w = new Float32Array(wLen);
+            const microStd = effStd * 0.25;
+            for (let k = 0; k < wLen; k++) {
+              const eps = randn();
+              noise[k] = eps;
+              w[k] = Math.max(-4.5, Math.min(4.5, parentW[k] + eps * microStd));
+            }
+            agents.push(createAgent(w, noise, i === 0));
+          }
+
+          // Remaining offspring: Crossover between two Top-10 parents + refined mutation
+          for (let i = agents.length; i < popSize; i++) {
+            const pA = pickRankWeightedParent(pool);
+            const pB = pickRankWeightedParent(pool);
+            const noise = new Float32Array(wLen);
+            const w = new Float32Array(wLen);
+            // Mix of fine-tuning children (75%) and broader explorers (25%) for continuous refinement without local-optima lock
+            const childStd = (i % 4 === 0) ? effStd * 1.45 : effStd * 0.72;
+            const blend = 0.3 + Math.random() * 0.4;
+            for (let k = 0; k < wLen; k++) {
+              const baseGene = (Math.random() < 0.5) ? (pA[k] * blend + pB[k] * (1 - blend)) : pA[k];
+              // Sparse mutation on later generations keeps good gait genes intact while refining specific muscles
+              const mutateMask = (state.sim.generation > 5 && Math.random() < 0.25) ? 0.25 : 1.0;
+              const eps = randn() * mutateMask;
+              noise[k] = eps;
+              w[k] = Math.max(-4.5, Math.min(4.5, baseGene + eps * childStd));
+            }
+            agents.push(createAgent(w, noise, false));
+          }
+        } else {
+          // Generation 1 initial diverse population around policy
+          for (let i = 1; i < popSize; i++) {
+            const noise = new Float32Array(wLen);
+            const w = new Float32Array(wLen);
+            const isMirrored = (i % 2 === 0 && i - 1 >= 1);
+            const prevNoise = isMirrored ? agents[i - 1].noiseVec : null;
+            for (let k = 0; k < wLen; k++) {
+              const eps = isMirrored ? -prevNoise[k] : randn();
+              noise[k] = eps;
+              w[k] = Math.max(-4.5, Math.min(4.5, baseW[k] + eps * effStd));
+            }
+            agents.push(createAgent(w, noise, false));
+          }
+        }
+
+        state.sim.agents = agents;
+        state.sim.elapsed = 0;
+        state.sim.cameraX = 0;
+        if (!skipUI) buildMuscleMeters();
+      }
+
+      function evaluateAndLearn(silent = false, skipUI = false) {
+        const agents = state.sim.agents;
+        if (!agents.length) return;
+
+        const scores = agents.map(a => {
+          const dist = a.distanceMeters;
+          const peakBonus = (a.maxDistPx / PIXELS_PER_METER) * 0.25;
+          const dirPenalty = dist < 0 ? dist * 0.5 : 0;
+          return dist + peakBonus + dirPenalty;
+        });
+
+        // Rank all agents descending by fitness score -> Top 10 survive, rest are culled
+        const rankedIndices = agents.map((_, idx) => idx).sort((a, b) => scores[b] - scores[a]);
+        const surviveCount = Math.min(state.params.topSurvivors, agents.length);
+        const culledCount = Math.max(0, agents.length - surviveCount);
+        const bestIdx = rankedIndices[0];
+
+        let sumDist = 0;
+        for (let i = 0; i < agents.length; i++) sumDist += agents[i].distanceMeters;
+
+        const genBestDist = agents[bestIdx].distanceMeters;
+        const genAvgDist = sumDist / agents.length;
+        const prevBest = state.sim.bestDistance;
+        const prevGenBest = state.sim.prevGenBest;
+
+        // Build Top-10 Elite Survivor Pool (only these 10 leave offspring; remaining are culled)
+        const nextElitePool = [];
+        for (let r = 0; r < surviveCount; r++) {
+          nextElitePool.push(new Float32Array(agents[rankedIndices[r]].weights));
+        }
+        state.sim.elitePool = nextElitePool;
+
+        // RL Policy Update: pull mean policy strongly toward the rank-weighted Top 10 survivors,
+        // and apply penalty push-away from culled low-performing agents
+        const baseW = state.sim.policy.weights;
+        const lr = state.params.learningRate;
+        const penaltyMult = state.params.penaltyWeight;
+
+        const survivorCentroid = new Float32Array(baseW.length);
+        let weightSum = 0;
+        for (let r = 0; r < surviveCount; r++) {
+          const wRank = (surviveCount - r); // Rank 1 gets weight 10, ..., Rank 10 gets weight 1
+          weightSum += wRank;
+          const sw = nextElitePool[r];
+          for (let k = 0; k < baseW.length; k++) {
+            survivorCentroid[k] += sw[k] * wRank;
+          }
+        }
+        for (let k = 0; k < baseW.length; k++) {
+          survivorCentroid[k] /= Math.max(1, weightSum);
+          baseW[k] = baseW[k] * (1 - lr) + survivorCentroid[k] * lr;
+        }
+
+        // Apply penalty repulsion from culled bottom performers if any dropped below baseline
+        if (culledCount > 0) {
+          const repelStep = (lr * 0.08 * penaltyMult) / culledCount;
+          for (let r = surviveCount; r < agents.length; r++) {
+            const ag = agents[rankedIndices[r]];
+            if (ag.distanceMeters < state.sim.rollingBaseline) {
+              const aw = ag.weights;
+              for (let k = 0; k < baseW.length; k++) {
+                baseW[k] -= repelStep * (aw[k] - baseW[k]);
+              }
+            }
+          }
+        }
+
+        for (let k = 0; k < baseW.length; k++) {
+          baseW[k] = Math.max(-4.5, Math.min(4.5, baseW[k]));
+        }
+
+        let rewardSignal = 0;
+        const isNewRecord = genBestDist > prevBest + 0.08;
+        const improvedOverPrevGen = genBestDist > prevGenBest + 0.05;
+
+        if (isNewRecord) {
+          state.sim.stagnationCount = 0;
+          state.sim.bestDistance = genBestDist;
+          state.sim.bestWeights = new Float32Array(agents[bestIdx].weights);
+          for (let k = 0; k < baseW.length; k++) {
+            baseW[k] = baseW[k] * 0.65 + agents[bestIdx].weights[k] * 0.35;
+          }
+          rewardSignal = +(genBestDist - prevBest).toFixed(2);
+          state.sim.rewardCount++;
+          state.sim.lastRewardScore = rewardSignal;
+          rlStatusBadge.textContent = '보상 획득 (+R)';
+          rlStatusBadge.className = 'badge badge-reward';
+          rlLogLine.innerHTML = `<strong class="txt-emerald">🏆 신기록 보상 (+${rewardSignal.toFixed(1)}m)!</strong> 최고 <strong class="txt-white">${genBestDist.toFixed(1)}m</strong> 달성. 상위 ${surviveCount}개체만 자손을 남기고 하위 ${culledCount}개체는 도태되었습니다.`;
+          if (!silent && state.sim.speed < 50) {
+            showFeedbackBadge(`🏆 보상 +${rewardSignal.toFixed(1)}m! 상위 ${surviveCount}개체 진화 (${genBestDist.toFixed(1)}m)`, true);
+            Sound.reward();
+          }
+        } else if (improvedOverPrevGen) {
+          state.sim.stagnationCount = Math.max(0, state.sim.stagnationCount - 1);
+          rewardSignal = +(genBestDist - prevGenBest).toFixed(2);
+          state.sim.rewardCount++;
+          state.sim.lastRewardScore = rewardSignal;
+          rlStatusBadge.textContent = '향상 보상 (+R)';
+          rlStatusBadge.className = 'badge badge-reward';
+          rlLogLine.innerHTML = `<strong class="txt-emerald">✅ 보상 지급 (+${rewardSignal.toFixed(1)}m)</strong> 상위 ${surviveCount}개체 유전자를 교배·정밀화하고 하위 ${culledCount}개체를 도태했습니다.`;
+          if (!silent && state.sim.speed < 50) {
+            showFeedbackBadge(`✅ 보상! 직전 대비 +${rewardSignal.toFixed(1)}m 향상`, true);
+            Sound.reward();
+          }
+        } else {
+          state.sim.stagnationCount++;
+          const drop = Math.max(0.1, (prevGenBest - genBestDist));
+          rewardSignal = -+(drop * penaltyMult).toFixed(2);
+          state.sim.penaltyCount++;
+          state.sim.lastRewardScore = rewardSignal;
+          if (state.sim.bestWeights) {
+            for (let k = 0; k < baseW.length; k++) {
+              baseW[k] = baseW[k] * 0.78 + state.sim.bestWeights[k] * 0.22;
+            }
+          }
+          rlStatusBadge.textContent = '기록 하락 벌점 (-P)';
+          rlStatusBadge.className = 'badge badge-penalty';
+          rlLogLine.innerHTML = `<strong class="txt-rose">⚠️ 벌점 부여 (${rewardSignal.toFixed(1)})</strong> 하위 ${culledCount}개체를 도태하고 상위 ${surviveCount}개체 기반으로 더 정교한 동작을 탐색합니다.`;
+          if (!silent && state.sim.speed < 50) {
+            showFeedbackBadge(`⚠️ 벌점 ${rewardSignal.toFixed(1)} (하위 ${culledCount}개체 도태)`, false);
+            Sound.penalty();
+          }
+        }
+
+        state.sim.prevGenBest = genBestDist;
+        state.sim.rollingBaseline = state.sim.rollingBaseline * 0.6 + genAvgDist * 0.4;
+
+        state.sim.history.push({ gen: state.sim.generation, best: genBestDist, avg: genAvgDist, rewardSignal });
+        if (state.sim.history.length > 80) state.sim.history.shift();
+
+        state.sim.generation++;
+        spawnGeneration(skipUI);
+        if (!skipUI) {
+          updateRLDashboard();
+          drawChart();
+        }
+      }
+
+      function applyManualFeedback(isReward) {
+        if (state.mode !== 'train' || !state.sim.agents.length) return;
+        let leader = state.sim.agents[0];
+        for (const a of state.sim.agents) {
+          if (a.distanceMeters > leader.distanceMeters) leader = a;
+        }
+        const baseW = state.sim.policy.weights;
+        const alpha = isReward ? 0.35 : -0.25 * state.params.penaltyWeight;
+        for (let k = 0; k < baseW.length; k++) {
+          baseW[k] = Math.max(-4.5, Math.min(4.5, baseW[k] + alpha * leader.noiseVec[k]));
+        }
+        if (isReward) {
+          state.sim.rewardCount++;
+          state.sim.bestWeights = new Float32Array(leader.weights);
+          showFeedbackBadge('👍 사용자 수동 보상! 현재 동작을 강화합니다', true);
+          rlLogLine.innerHTML = `<strong class="txt-emerald">👍 수동 보상 적용:</strong> 현재 선두 개체의 근육 움직임을 즉시 정책에 반영했습니다.`;
+          Sound.reward();
+        } else {
+          state.sim.penaltyCount++;
+          showFeedbackBadge('👎 사용자 수동 벌점! 현재 동작을 억제합니다', false);
+          rlLogLine.innerHTML = `<strong class="txt-rose">👎 수동 벌점 적용:</strong> 현재 선두 개체의 움직임에서 멀어지도록 가중치를 수정했습니다.`;
+          Sound.penalty();
+        }
+        updateRLDashboard();
+      }
+
+      function updateRLDashboard() {
+        hudGen.textContent = state.sim.generation;
+        hudBest.textContent = `${state.sim.bestDistance.toFixed(1)} m`;
+        statRewardCount.textContent = state.sim.rewardCount;
+        statPenaltyCount.textContent = state.sim.penaltyCount;
+        const r = state.sim.lastRewardScore;
+        hudReward.textContent = r >= 0 ? `+${r.toFixed(1)}` : `${r.toFixed(1)}`;
+        hudReward.className = `hud-val tabular-nums ${r >= 0 ? 'emerald' : 'rose'}`;
+        if (statSurvivalText) {
+          const surv = Math.min(state.params.topSurvivors, state.params.popSize);
+          const cull = Math.max(0, state.params.popSize - surv);
+          statSurvivalText.textContent = `상위 ${surv} 생존 · 하위 ${cull} 도태`;
+        }
+        if (statPrecisionText) {
+          statPrecisionText.textContent = `변이폭 ${state.sim.effectiveNoise.toFixed(2)}`;
+        }
+      }
+
+      function buildMuscleMeters() {
+        const muscles = state.blueprint.links.filter(l => l.type === 'muscle');
+        if (!muscles.length) {
+          muscleMeters.innerHTML = '<div style="text-align:center;padding:8px 0;color:#64748b;">근육이 없습니다.</div>';
+          return;
+        }
+        muscleMeters.innerHTML = muscles.map((_, idx) => `
+          <div class="muscle-item">
+            <span class="muscle-name">근육 #${idx + 1}</span>
+            <div class="muscle-track">
+              <div class="muscle-mid"></div>
+              <div id="mBar_${idx}" class="muscle-fill" style="left:50%;width:0%;background:#f43f5e;"></div>
+            </div>
+            <span id="mVal_${idx}" class="muscle-val tabular-nums">0.00</span>
+          </div>
+        `).join('');
+      }
+
+      function updateMuscleMeters(leader) {
+        if (!leader) return;
+        const mIndices = leader.muscleIndices;
+        for (let i = 0; i < mIndices.length; i++) {
+          const act = leader.links[mIndices[i]].activation;
+          const bar = document.getElementById(`mBar_${i}`);
+          const val = document.getElementById(`mVal_${i}`);
+          if (!bar || !val) continue;
+          const pct = Math.min(50, Math.abs(act) * 50);
+          if (act < 0) {
+            bar.style.left = `${50 - pct}%`;
+            bar.style.width = `${pct}%`;
+            bar.style.backgroundColor = '#f43f5e';
+          } else {
+            bar.style.left = '50%';
+            bar.style.width = `${pct}%`;
+            bar.style.backgroundColor = '#38bdf8';
+          }
+          val.textContent = (act >= 0 ? '+' : '') + act.toFixed(2);
+        }
+      }
+
+      // =========================================================
+      // 9. LEARNING CURVE CHART RENDERER
+      // =========================================================
+      function drawChart() {
+        const rect = chartCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(80, Math.floor(rect.height));
+        if (chartCanvas.width !== w * dpr || chartCanvas.height !== h * dpr) {
+          chartCanvas.width = w * dpr;
+          chartCanvas.height = h * dpr;
+        }
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        chartCtx.clearRect(0, 0, w, h);
+
+        const hist = state.sim.history;
+        const padL = 32, padR = 10, padT = 12, padB = 20;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        chartCtx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 3; i++) {
+          const y = padT + (plotH * i) / 3;
+          chartCtx.beginPath();
+          chartCtx.moveTo(padL, y);
+          chartCtx.lineTo(w - padR, y);
+          chartCtx.stroke();
+        }
+
+        if (!hist.length) {
+          chartCtx.fillStyle = '#64748b';
+          chartCtx.font = '11px system-ui, sans-serif';
+          chartCtx.textAlign = 'center';
+          chartCtx.fillText('1세대 완료 후 그래프가 그려집니다', w / 2, h / 2 + 4);
+          return;
+        }
+
+        let maxVal = 5;
+        let minVal = 0;
+        for (const item of hist) {
+          if (item.best > maxVal) maxVal = item.best;
+          if (item.avg < minVal) minVal = item.avg;
+        }
+        maxVal = Math.ceil(maxVal * 1.15);
+        minVal = Math.floor(Math.min(0, minVal));
+        const range = Math.max(1, maxVal - minVal);
+
+        const xOf = (i) => padL + (hist.length === 1 ? plotW / 2 : (i / (hist.length - 1)) * plotW);
+        const yOf = (v) => padT + plotH - ((v - minVal) / range) * plotH;
+
+        chartCtx.fillStyle = '#94a3b8';
+        chartCtx.font = '10px system-ui, sans-serif';
+        chartCtx.textAlign = 'right';
+        chartCtx.fillText(`${maxVal}m`, padL - 5, padT + 4);
+        chartCtx.fillText(`${Math.round((maxVal + minVal) / 2)}m`, padL - 5, padT + plotH / 2 + 3);
+        chartCtx.fillText(`${minVal}m`, padL - 5, padT + plotH + 3);
+
+        chartCtx.strokeStyle = '#38bdf8';
+        chartCtx.lineWidth = 1.8;
+        chartCtx.beginPath();
+        hist.forEach((d, i) => {
+          const x = xOf(i), y = yOf(d.avg);
+          if (i === 0) chartCtx.moveTo(x, y); else chartCtx.lineTo(x, y);
+        });
+        chartCtx.stroke();
+
+        chartCtx.strokeStyle = '#fbbf24';
+        chartCtx.lineWidth = 2.4;
+        chartCtx.beginPath();
+        hist.forEach((d, i) => {
+          const x = xOf(i), y = yOf(d.best);
+          if (i === 0) chartCtx.moveTo(x, y); else chartCtx.lineTo(x, y);
+        });
+        chartCtx.stroke();
+
+        hist.forEach((d, i) => {
+          const x = xOf(i), y = yOf(d.best);
+          chartCtx.fillStyle = d.rewardSignal >= 0 ? '#10b981' : '#f43f5e';
+          chartCtx.beginPath();
+          chartCtx.arc(x, y, 2.8, 0, Math.PI * 2);
+          chartCtx.fill();
+        });
+
+        chartCtx.fillStyle = '#64748b';
+        chartCtx.textAlign = 'right';
+        chartCtx.fillText(`세대 ${hist[hist.length - 1].gen}`, w - padR, h - 4);
+      }
+
+      // =========================================================
+      // 10. MAIN CANVAS RENDERING
+      // =========================================================
+      function resizeCanvas() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(300, Math.floor(rect.width));
+        viewH = Math.max(300, Math.floor(rect.height));
+        canvas.width = viewW * dpr;
+        canvas.height = viewH * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawChart();
+      }
+
+      function drawBackgroundGrid(camX) {
+        const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+        grad.addColorStop(0, '#070c18');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const gridStep = PIXELS_PER_METER;
+        const offsetX = ((-camX) % gridStep + gridStep) % gridStep;
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = offsetX; x < viewW; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, viewH);
+        }
+        for (let y = 0; y < viewH; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(viewW, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawGround(camX, showDistanceMarkers) {
+        const step = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, viewH);
+        for (let sx = 0; sx <= viewW + step; sx += step) {
+          const wx = sx + camX;
+          ctx.lineTo(sx, getGroundY(wx));
+        }
+        ctx.lineTo(viewW, viewH);
+        ctx.closePath();
+
+        const gGrad = ctx.createLinearGradient(0, getGroundBaseY() - 30, 0, viewH);
+        gGrad.addColorStop(0, '#1e293b');
+        gGrad.addColorStop(1, '#090e1a');
+        ctx.fillStyle = gGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let sx = 0; sx <= viewW + step; sx += step) {
+          const wx = sx + camX;
+          const gy = getGroundY(wx);
+          if (sx === 0) ctx.moveTo(sx, gy);
+          else ctx.lineTo(sx, gy);
+        }
+        ctx.strokeStyle = (TERRAIN_INFO[state.terrain] && TERRAIN_INFO[state.terrain].color) || '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        if (showDistanceMarkers) {
+          const startM = Math.floor(camX / PIXELS_PER_METER) - 2;
+          const endM = Math.ceil((camX + viewW) / PIXELS_PER_METER) + 2;
+          ctx.font = '600 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          for (let m = startM; m <= endM; m++) {
+            if (m % 2 !== 0) continue;
+            const wx = m * PIXELS_PER_METER;
+            const sx = wx - camX;
+            const gy = getGroundY(wx);
+            ctx.strokeStyle = m === 0 ? '#94a3b8' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = m === 0 ? 2 : 1;
+            ctx.beginPath();
+            ctx.moveTo(sx, gy);
+            ctx.lineTo(sx, gy + 10);
+            ctx.stroke();
+
+            ctx.fillStyle = m === 0 ? '#e2e8f0' : '#64748b';
+            ctx.fillText(`${m}m`, sx, gy + 24);
+          }
+
+          if (state.sim.bestDistance > 0.2) {
+            const bx = state.sim.bestDistance * PIXELS_PER_METER;
+            const sx = bx - camX;
+            if (sx > -40 && sx < viewW + 40) {
+              const gy = getGroundY(bx);
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(sx, gy);
+              ctx.lineTo(sx, gy - 68);
+              ctx.stroke();
+
+              ctx.fillStyle = '#fbbf24';
+              ctx.beginPath();
+              ctx.moveTo(sx, gy - 68);
+              ctx.lineTo(sx + 48, gy - 58);
+              ctx.lineTo(sx, gy - 46);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = '#fef3c7';
+              ctx.font = '700 11px system-ui, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText(`최고 ${state.sim.bestDistance.toFixed(1)}m`, sx + 6, gy - 74);
+            }
+          }
+        }
+      }
+
+      function drawMuscleSpring(x1, y1, x2, y2, activation, alpha, isHighlight) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        const px = -dy / dist;
+        const py = dx / dist;
+
+        let color;
+        if (activation < -0.05) color = `rgba(244, 63, 94, ${alpha})`;
+        else if (activation > 0.05) color = `rgba(56, 189, 248, ${alpha})`;
+        else color = `rgba(251, 113, 133, ${alpha * 0.9})`;
+
+        const coils = 7;
+        const amp = isHighlight ? 6.5 : 5;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isHighlight ? 3.2 : 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let i = 1; i < coils; i++) {
+          const t = i / coils;
+          const side = (i % 2 === 0 ? 1 : -1) * amp;
+          ctx.lineTo(x1 + dx * t + px * side, y1 + dy * t + py * side);
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawAgent(agent, camX, isLeader, inTop10 = false) {
+        const alpha = isLeader ? 1.0 : (inTop10 ? 0.30 : 0.10);
+        const nodes = agent.nodes;
+        const links = agent.links;
+
+        for (let i = 0; i < links.length; i++) {
+          const lk = links[i];
+          if (lk.type !== 'muscle') continue;
+          const a = nodes[lk.a], b = nodes[lk.b];
+          drawMuscleSpring(a.x - camX, a.y, b.x - camX, b.y, lk.activation, alpha, isLeader);
+        }
+
+        for (let i = 0; i < links.length; i++) {
+          const lk = links[i];
+          if (lk.type !== 'bone') continue;
+          const a = nodes[lk.a], b = nodes[lk.b];
+          ctx.strokeStyle = isLeader ? '#e2e8f0' : `rgba(203, 213, 225, ${alpha})`;
+          ctx.lineWidth = isLeader ? 6 : 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(a.x - camX, a.y);
+          ctx.lineTo(b.x - camX, b.y);
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          const p = nodes[i];
+          const sx = p.x - camX;
+          ctx.beginPath();
+          ctx.arc(sx, p.y, p.radius, 0, Math.PI * 2);
+          if (isLeader) {
+            ctx.fillStyle = p.grounded ? '#10b981' : '#38bdf8';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = `rgba(148, 163, 184, ${alpha})`;
+            ctx.fill();
+          }
+        }
+
+        if (isLeader) {
+          const sx = agent.comX - camX;
+          const sy = agent.comY - 68;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.strokeStyle = agent.isElite ? '#fbbf24' : '#38bdf8';
+          ctx.lineWidth = 1.5;
+          const label = `${agent.distanceMeters.toFixed(1)}m`;
+          ctx.font = '700 11px system-ui, sans-serif';
+          const tw = ctx.measureText(label).width + 14;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(sx - tw / 2, sy - 11, tw, 22, 8);
+          else ctx.rect(sx - tw / 2, sy - 11, tw, 22);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = agent.isElite ? '#fde68a' : '#e0f2fe';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, sx, sy + 4);
+        }
+      }
+
+      function renderEditor() {
+        drawBackgroundGrid(0);
+        drawGround(0, false);
+
+        const bp = state.blueprint;
+        const jointMap = new Map();
+        bp.joints.forEach(j => jointMap.set(j.id, j));
+
+        const origin = editorOrigin();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(origin.x, 40);
+        ctx.lineTo(origin.x, getGroundBaseY());
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (state.pointer.down && state.pointer.startJointId && (state.tool === 'bone' || state.tool === 'muscle')) {
+          const sj = jointMap.get(state.pointer.startJointId);
+          if (sj) {
+            const sPos = worldToEditorScreen(sj.x, sj.y);
+            if (state.tool === 'bone') {
+              ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
+              ctx.lineWidth = 5;
+              ctx.setLineDash([8, 6]);
+              ctx.beginPath();
+              ctx.moveTo(sPos.x, sPos.y);
+              ctx.lineTo(state.pointer.x, state.pointer.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            } else {
+              drawMuscleSpring(sPos.x, sPos.y, state.pointer.x, state.pointer.y, -0.3, 0.8, true);
+            }
+          }
+        }
+
+        for (const lk of bp.links) {
+          if (lk.type !== 'muscle') continue;
+          const ja = jointMap.get(lk.a), jb = jointMap.get(lk.b);
+          if (!ja || !jb) continue;
+          const pa = worldToEditorScreen(ja.x, ja.y);
+          const pb = worldToEditorScreen(jb.x, jb.y);
+          const isHover = state.tool === 'delete' && state.pointer.hoverLinkId === lk.id;
+          drawMuscleSpring(pa.x, pa.y, pb.x, pb.y, isHover ? -1 : 0, isHover ? 1 : 0.9, true);
+          if (isHover) {
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+          }
+        }
+
+        for (const lk of bp.links) {
+          if (lk.type !== 'bone') continue;
+          const ja = jointMap.get(lk.a), jb = jointMap.get(lk.b);
+          if (!ja || !jb) continue;
+          const pa = worldToEditorScreen(ja.x, ja.y);
+          const pb = worldToEditorScreen(jb.x, jb.y);
+          const isHover = state.tool === 'delete' && state.pointer.hoverLinkId === lk.id;
+          ctx.strokeStyle = isHover ? '#ef4444' : '#e2e8f0';
+          ctx.lineWidth = isHover ? 8 : 6.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+        }
+
+        for (const j of bp.joints) {
+          const pos = worldToEditorScreen(j.x, j.y);
+          const isHover = state.pointer.hoverJointId === j.id;
+          const isStart = state.pointer.startJointId === j.id;
+
+          if (isHover || isStart) {
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, j.radius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = state.tool === 'delete' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, j.radius, 0, Math.PI * 2);
+          ctx.fillStyle = (state.tool === 'delete' && isHover) ? '#ef4444' : (isStart ? '#fbbf24' : '#38bdf8');
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+        }
+      }
+
+      function renderSimulation() {
+        const agents = state.sim.agents;
+        if (!agents.length) return;
+
+        let leaderIdx = 0;
+        for (let i = 1; i < agents.length; i++) {
+          if (agents[i].distanceMeters > agents[leaderIdx].distanceMeters) leaderIdx = i;
+        }
+        const leader = agents[leaderIdx];
+
+        const targetCamX = leader.comX - viewW * 0.36;
+        state.sim.cameraX += (targetCamX - state.sim.cameraX) * 0.1;
+
+        drawBackgroundGrid(state.sim.cameraX);
+        drawGround(state.sim.cameraX, true);
+
+        if (state.showGhosts) {
+          // Determine live Top-10 threshold so surviving candidates stand out slightly from culled ones
+          const sortedDists = agents.map(a => a.distanceMeters).sort((a, b) => b - a);
+          const top10Cutoff = sortedDists[Math.min(state.params.topSurvivors - 1, sortedDists.length - 1)] ?? -Infinity;
+          for (let i = 0; i < agents.length; i++) {
+            if (i === leaderIdx) continue;
+            const inTop10 = agents[i].distanceMeters >= top10Cutoff;
+            drawAgent(agents[i], state.sim.cameraX, false, inTop10);
+          }
+        }
+
+        drawAgent(leader, state.sim.cameraX, true);
+
+        hudDist.textContent = `${leader.distanceMeters.toFixed(1)} m`;
+        const remain = Math.max(0, state.params.episodeDuration - state.sim.elapsed);
+        hudTime.textContent = `${remain.toFixed(1)}s`;
+        hudTimeBar.style.width = `${(remain / state.params.episodeDuration) * 100}%`;
+        updateMuscleMeters(leader);
+      }
+
+      // =========================================================
+      // 11. MAIN ANIMATION LOOP
+      // =========================================================
+      let rafId = null;
+
+      function cancelGenerationSkip(showCancelToast = false) {
+        if (state.sim.skipTotal > 0) {
+          const done = state.sim.skipDone;
+          state.sim.skipTotal = 0;
+          state.sim.skipDone = 0;
+          btnSkipGens.textContent = '⏩ 세대 건너뛰기';
+          btnSkipGens.classList.remove('skipping');
+          inputSkipGens.disabled = false;
+          if (showCancelToast) {
+            showToast(`건너뛰기 중지됨 (${done}세대 완료)`);
+          }
+        }
+      }
+
+      function tick() {
+        if (state.mode === 'editor') {
+          renderEditor();
+        } else if (state.sim.skipTotal > 0) {
+          // Ultra-fast instant burst (up to 180ms per burst so 1~30+ gens finish instantaneously)
+          const burstStart = performance.now();
+          const fastDt = 1 / 30;
+          const epDur = state.params.episodeDuration;
+          // For 60s episodes, 20s of steady cyclic gait is sufficient to evaluate periodic locomotion during instant skip,
+          // scaling distance proportionally when episodeDuration > 20s so results are instant yet faithful.
+          const evalDur = Math.min(epDur, 20);
+          const distScale = epDur / evalDur;
+
+          while (state.sim.skipDone < state.sim.skipTotal && (performance.now() - burstStart) < 180) {
+            const agents = state.sim.agents;
+            const aLen = agents.length;
+            let t = state.sim.elapsed;
+            let stepIdx = 0;
+            while (t < evalDur) {
+              t += fastDt;
+              for (let i = 0; i < aLen; i++) {
+                stepAgentPhysicsFast(agents[i], t, fastDt, stepIdx);
+              }
+              stepIdx++;
+            }
+            if (distScale > 1.01) {
+              for (let i = 0; i < aLen; i++) {
+                agents[i].distanceMeters *= distScale;
+                agents[i].maxDistPx *= distScale;
+              }
+            }
+            state.sim.elapsed = epDur;
+            evaluateAndLearn(true, true);
+            state.sim.skipDone++;
+          }
+
+          if (state.sim.skipDone >= state.sim.skipTotal) {
+            const totalSkipped = state.sim.skipTotal;
+            const prevBest = state.sim.skipStartBest;
+            const newBest = state.sim.bestDistance;
+            const resumeRunning = state.sim.skipWasRunning;
+            state.sim.skipTotal = 0;
+            state.sim.skipDone = 0;
+            state.sim.running = resumeRunning;
+            btnPlayPause.textContent = state.sim.running ? '⏸ 일시정지' : '▶ 계속 학습';
+            btnSkipGens.textContent = '⏩ 세대 건너뛰기';
+            btnSkipGens.classList.remove('skipping');
+            inputSkipGens.disabled = false;
+
+            buildMuscleMeters();
+            updateRLDashboard();
+            drawChart();
+
+            const gain = newBest - prevBest;
+            const gainStr = gain > 0.05 ? ` (+${gain.toFixed(1)}m 향상)` : '';
+            rlLogLine.innerHTML = `<strong class="txt-indigo">⚡ ${totalSkipped}세대 즉시 건너뛰기 완료!</strong> 현재 <strong class="txt-white">${state.sim.generation}세대</strong>, 최고 기록 <strong class="txt-amber">${newBest.toFixed(1)}m</strong>${gainStr}.`;
+            showFeedbackBadge(`⚡ ${totalSkipped}세대 즉시 완료! 최고 ${newBest.toFixed(1)}m${gainStr}`, gain >= 0);
+            showToast(`${totalSkipped}세대 즉시 건너뛰기 완료 (최고 ${newBest.toFixed(1)}m)`);
+            Sound.reward();
+          } else {
+            updateRLDashboard();
+            drawChart();
+            btnSkipGens.textContent = `⏹ ${state.sim.skipDone}/${state.sim.skipTotal} 중지`;
+          }
+          renderSimulation();
+        } else {
+          if (state.sim.running) {
+            const stepsPerFrame = Math.max(1, Number(state.sim.speed) || 1);
+            for (let s = 0; s < stepsPerFrame; s++) {
+              state.sim.elapsed += PHYSICS_DT;
+              for (let i = 0; i < state.sim.agents.length; i++) {
+                stepAgentPhysics(state.sim.agents[i], state.sim.elapsed);
+              }
+              if (state.sim.elapsed >= state.params.episodeDuration) {
+                evaluateAndLearn(false);
+                if (state.sim.speed < 50) break;
+              }
+            }
+          }
+          renderSimulation();
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // =========================================================
+      // 12. EDITOR POINTER INTERACTION
+      // =========================================================
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function findJointAt(sx, sy, hitRadius = 18) {
+        for (const j of state.blueprint.joints) {
+          const p = worldToEditorScreen(j.x, j.y);
+          if (Math.hypot(p.x - sx, p.y - sy) <= hitRadius) return j;
+        }
+        return null;
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function findLinkAt(sx, sy, hitDist = 11) {
+        const jointMap = new Map();
+        state.blueprint.joints.forEach(j => jointMap.set(j.id, j));
+        for (const lk of state.blueprint.links) {
+          const ja = jointMap.get(lk.a), jb = jointMap.get(lk.b);
+          if (!ja || !jb) continue;
+          const pa = worldToEditorScreen(ja.x, ja.y);
+          const pb = worldToEditorScreen(jb.x, jb.y);
+          if (distToSegment(sx, sy, pa.x, pa.y, pb.x, pb.y) <= hitDist) return lk;
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.mode !== 'editor') return;
+        Sound.init();
+        const pt = getCanvasPoint(e);
+        state.pointer.x = pt.x;
+        state.pointer.y = pt.y;
+        state.pointer.down = true;
+
+        const hitJoint = findJointAt(pt.x, pt.y);
+
+        if (state.tool === 'joint') {
+          if (hitJoint) {
+            saveUndo();
+            state.pointer.dragJointId = hitJoint.id;
+          } else {
+            const maxScreenY = getGroundBaseY() - 14;
+            const wPos = editorScreenToWorld(pt.x, Math.min(pt.y, maxScreenY));
+            saveUndo();
+            state.blueprint.joints.push({ id: state.nextId++, x: wPos.x, y: wPos.y, radius: 10, friction: 0.88 });
+            updateBlueprintCounts();
+            Sound.click();
+          }
+        } else if (state.tool === 'bone' || state.tool === 'muscle') {
+          if (hitJoint) state.pointer.startJointId = hitJoint.id;
+        } else if (state.tool === 'move') {
+          if (hitJoint) {
+            saveUndo();
+            state.pointer.dragJointId = hitJoint.id;
+          }
+        } else if (state.tool === 'delete') {
+          if (hitJoint) {
+            saveUndo();
+            state.blueprint.joints = state.blueprint.joints.filter(j => j.id !== hitJoint.id);
+            state.blueprint.links = state.blueprint.links.filter(l => l.a !== hitJoint.id && l.b !== hitJoint.id);
+            updateBlueprintCounts();
+            Sound.del();
+          } else {
+            const hitLink = findLinkAt(pt.x, pt.y);
+            if (hitLink) {
+              saveUndo();
+              state.blueprint.links = state.blueprint.links.filter(l => l.id !== hitLink.id);
+              updateBlueprintCounts();
+              Sound.del();
+            }
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.mode !== 'editor') return;
+        const pt = getCanvasPoint(e);
+        state.pointer.x = pt.x;
+        state.pointer.y = pt.y;
+
+        const hitJoint = findJointAt(pt.x, pt.y);
+        state.pointer.hoverJointId = hitJoint ? hitJoint.id : null;
+        if (!hitJoint && state.tool === 'delete') {
+          const hitLink = findLinkAt(pt.x, pt.y);
+          state.pointer.hoverLinkId = hitLink ? hitLink.id : null;
+        } else {
+          state.pointer.hoverLinkId = null;
+        }
+
+        if (state.pointer.down && state.pointer.dragJointId) {
+          const j = state.blueprint.joints.find(item => item.id === state.pointer.dragJointId);
+          if (j) {
+            const maxScreenY = getGroundBaseY() - 14;
+            const wPos = editorScreenToWorld(pt.x, Math.min(pt.y, maxScreenY));
+            j.x = wPos.x;
+            j.y = wPos.y;
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (state.mode !== 'editor' || !state.pointer.down) return;
+        const pt = getCanvasPoint(e);
+        if ((state.tool === 'bone' || state.tool === 'muscle') && state.pointer.startJointId) {
+          const endJoint = findJointAt(pt.x, pt.y, 22);
+          if (endJoint && endJoint.id !== state.pointer.startJointId) {
+            const a = state.pointer.startJointId;
+            const b = endJoint.id;
+            const existing = state.blueprint.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+            saveUndo();
+            if (existing) existing.type = state.tool;
+            else state.blueprint.links.push({ id: state.nextId++, a, b, type: state.tool });
+            updateBlueprintCounts();
+            Sound.connect();
+          }
+        }
+        state.pointer.down = false;
+        state.pointer.dragJointId = null;
+        state.pointer.startJointId = null;
+      });
+
+      // =========================================================
+      // 13. UI CONTROLS, TERRAIN TRANSFER & SAVED MODELS
+      // =========================================================
+      function switchMode(newMode) {
+        if (newMode === 'train') {
+          const numMuscles = state.blueprint.links.filter(l => l.type === 'muscle').length;
+          if (state.blueprint.joints.length < 2 || numMuscles < 1) {
+            showToast('학습을 시작하려면 최소 관절 2개와 근육 1개를 연결하세요.');
+            return;
+          }
+          state.mode = 'train';
+          btnModeEditor.className = 'mode-btn';
+          btnModeTrain.className = 'mode-btn active-train';
+          editorHud.classList.add('hidden');
+          editorToolbar.classList.add('hidden');
+          trainHud.classList.remove('hidden');
+          trainToolbar.classList.remove('hidden');
+
+          resetRLTraining();
+          state.sim.running = true;
+          btnPlayPause.textContent = '⏸ 일시정지';
+        } else {
+          cancelGenerationSkip(false);
+          state.mode = 'editor';
+          state.sim.running = false;
+          btnModeEditor.className = 'mode-btn active-editor';
+          btnModeTrain.className = 'mode-btn';
+          editorHud.classList.remove('hidden');
+          editorToolbar.classList.remove('hidden');
+          trainHud.classList.add('hidden');
+          trainToolbar.classList.add('hidden');
+        }
+      }
+
+      btnModeEditor.addEventListener('click', () => switchMode('editor'));
+      btnModeTrain.addEventListener('click', () => switchMode('train'));
+      btnStartTrain.addEventListener('click', () => { Sound.click(); switchMode('train'); });
+
+      const toolHints = {
+        joint: '빈 공간을 클릭해 <strong class="txt-sky">관절</strong>을 배치하세요. 기존 관절을 드래그해 이동할 수도 있습니다.',
+        bone: '한 관절에서 다른 관절로 드래그해 단단한 <strong class="txt-white">뼈대</strong>를 연결하세요.',
+        muscle: '관절 사이를 드래그해 AI가 수축·이완하는 <strong class="txt-rose">근육</strong>을 연결하세요.',
+        move: '관절을 드래그해 크리처의 자세와 비율을 미세 조정하세요.',
+        delete: '삭제할 관절, 뼈대, 또는 근육을 클릭하세요.'
+      };
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.tool = btn.dataset.tool;
+          editorHint.innerHTML = toolHints[state.tool] || '';
+          Sound.click();
+        });
+      });
+
+      btnUndo.addEventListener('click', () => {
+        if (!state.undoStack.length) {
+          showToast('되돌릴 작업이 없습니다.');
+          return;
+        }
+        state.blueprint = JSON.parse(state.undoStack.pop());
+        updateBlueprintCounts();
+        Sound.click();
+      });
+
+      btnClear.addEventListener('click', () => {
+        if (!state.blueprint.joints.length) return;
+        saveUndo();
+        state.blueprint.joints = [];
+        state.blueprint.links = [];
+        updateBlueprintCounts();
+        Sound.del();
+        showToast('설계도를 초기화했습니다.');
+      });
+
+      presetSelect.addEventListener('change', (e) => loadPreset(e.target.value));
+
+      btnPlayPause.addEventListener('click', () => {
+        state.sim.running = !state.sim.running;
+        btnPlayPause.textContent = state.sim.running ? '⏸ 일시정지' : '▶ 계속 학습';
+        Sound.click();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.sim.speed = Number(btn.dataset.speed) || 1;
+          Sound.click();
+        });
+      });
+
+      btnNextGen.addEventListener('click', () => {
+        if (state.mode !== 'train') return;
+        cancelGenerationSkip(false);
+        evaluateAndLearn(false);
+      });
+
+      btnSkipGens.addEventListener('click', () => {
+        if (state.mode !== 'train') return;
+        if (state.sim.skipTotal > 0) {
+          cancelGenerationSkip(true);
+          Sound.click();
+          return;
+        }
+        const raw = parseInt(inputSkipGens.value, 10);
+        if (isNaN(raw) || raw < 1) {
+          showToast('1 이상의 세대 수를 입력해 주세요.');
+          inputSkipGens.value = '10';
+          return;
+        }
+        const count = Math.min(500, raw);
+        inputSkipGens.value = String(count);
+        state.sim.skipWasRunning = state.sim.running;
+        state.sim.skipStartBest = state.sim.bestDistance;
+        state.sim.skipDone = 0;
+        state.sim.skipTotal = count;
+        inputSkipGens.disabled = true;
+        btnSkipGens.classList.add('skipping');
+        btnSkipGens.textContent = `⏹ 0/${count} 중지`;
+        rlLogLine.innerHTML = `<strong class="txt-indigo">⏩ ${count}세대 고속 학습 진행 중...</strong> 완료되면 자동으로 결과가 반영됩니다.`;
+        Sound.click();
+      });
+
+      inputSkipGens.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          btnSkipGens.click();
+        }
+      });
+
+      btnManualReward.addEventListener('click', () => applyManualFeedback(true));
+      btnManualPenalty.addEventListener('click', () => applyManualFeedback(false));
+
+      btnResetAI.addEventListener('click', () => {
+        cancelGenerationSkip(false);
+        resetRLTraining();
+        showToast('AI 신경망 가중치와 기록을 초기화했습니다.');
+        Sound.click();
+      });
+
+      sliderPopSize.addEventListener('input', (e) => {
+        state.params.popSize = Number(e.target.value);
+        valPopSize.textContent = `${state.params.popSize}마리`;
+        updateRLDashboard();
+      });
+      sliderLR.addEventListener('input', (e) => {
+        state.params.learningRate = Number(e.target.value);
+        valLR.textContent = state.params.learningRate.toFixed(2);
+      });
+      sliderNoise.addEventListener('input', (e) => {
+        state.params.noiseStd = Number(e.target.value);
+        valNoise.textContent = state.params.noiseStd.toFixed(2);
+      });
+      sliderPenalty.addEventListener('input', (e) => {
+        state.params.penaltyWeight = Number(e.target.value);
+        valPenalty.textContent = `${state.params.penaltyWeight.toFixed(2)}x`;
+      });
+      sliderDuration.addEventListener('input', (e) => {
+        state.params.episodeDuration = Number(e.target.value);
+        const sec = state.params.episodeDuration;
+        valDuration.textContent = sec === 60 ? '60초 (1분)' : sec === 120 ? '120초 (2분)' : `${sec}초`;
+      });
+
+      const STORAGE_KEY = 'evorl_saved_models_v1';
+
+      function persistSavedModels() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedModels));
+        } catch (_) {}
+      }
+
+      function loadPersistedModels() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.savedModels = parsed;
+          }
+        } catch (_) {}
+        renderSavedModels();
+      }
+
+      function updateTerrainButtonsUI() {
+        document.querySelectorAll('.terrain-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.terrain === state.terrain);
+        });
+        if (currentTerrainLabel && TERRAIN_INFO[state.terrain]) {
+          currentTerrainLabel.textContent = TERRAIN_INFO[state.terrain].name;
+        }
+      }
+
+      function saveCurrentModelSnapshot(customLabel = null) {
+        if (!state.sim.policy) {
+          showToast('먼저 강화학습을 시작해 AI 모델을 생성하세요.');
+          return false;
+        }
+        const tInfo = TERRAIN_INFO[state.terrain] || { name: state.terrain };
+        const snap = {
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: customLabel || `${tInfo.name} 모델`,
+          terrain: state.terrain,
+          terrainName: tInfo.name,
+          generation: state.sim.generation,
+          bestDistance: Number(state.sim.bestDistance.toFixed(1)),
+          blueprint: JSON.parse(JSON.stringify(state.blueprint)),
+          policyMeta: {
+            inputSize: state.sim.policy.inputSize,
+            hiddenSize: state.sim.policy.hiddenSize,
+            outputSize: state.sim.policy.outputSize
+          },
+          weights: Array.from(state.sim.policy.weights),
+          bestWeights: Array.from(state.sim.bestWeights || state.sim.policy.weights),
+          savedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        };
+        state.savedModels.unshift(snap);
+        if (state.savedModels.length > 12) state.savedModels.pop();
+        persistSavedModels();
+        renderSavedModels();
+        showToast(`"${snap.name}" (${snap.bestDistance}m) 저장 완료!`);
+        Sound.connect();
+        return true;
+      }
+
+      function loadSavedModelSnapshot(modelId, keepCurrentTerrain = false) {
+        const snap = state.savedModels.find(m => m.id === modelId);
+        if (!snap) return;
+
+        state.blueprint = JSON.parse(JSON.stringify(snap.blueprint));
+        let maxId = 0;
+        state.blueprint.joints.forEach(j => { if (j.id > maxId) maxId = j.id; });
+        state.blueprint.links.forEach(l => { if (l.id > maxId) maxId = l.id; });
+        state.nextId = maxId + 1;
+        updateBlueprintCounts();
+
+        if (!keepCurrentTerrain && TERRAIN_INFO[snap.terrain]) {
+          state.terrain = snap.terrain;
+          updateTerrainButtonsUI();
+        }
+
+        if (state.mode !== 'train') {
+          state.mode = 'train';
+          btnModeEditor.className = 'mode-btn';
+          btnModeTrain.className = 'mode-btn active-train';
+          editorHud.classList.add('hidden');
+          editorToolbar.classList.add('hidden');
+          trainHud.classList.remove('hidden');
+          trainToolbar.classList.remove('hidden');
+        }
+
+        state.sim.policy = {
+          inputSize: snap.policyMeta.inputSize,
+          hiddenSize: snap.policyMeta.hiddenSize,
+          outputSize: snap.policyMeta.outputSize,
+          weights: new Float32Array(snap.weights),
+          hiddenBuf: new Float32Array(snap.policyMeta.hiddenSize)
+        };
+        state.sim.bestWeights = new Float32Array(snap.bestWeights);
+        state.sim.elitePool = [new Float32Array(snap.bestWeights), new Float32Array(snap.weights)];
+        state.sim.stagnationCount = 0;
+        state.sim.generation = keepCurrentTerrain ? 1 : snap.generation;
+        state.sim.bestDistance = keepCurrentTerrain ? 0 : snap.bestDistance;
+        state.sim.prevGenBest = keepCurrentTerrain ? 0 : snap.bestDistance;
+        state.sim.rollingBaseline = keepCurrentTerrain ? 0 : snap.bestDistance * 0.7;
+        state.sim.history = [];
+        state.sim.running = true;
+        btnPlayPause.textContent = '⏸ 일시정지';
+
+        spawnGeneration();
+        updateRLDashboard();
+        drawChart();
+
+        const destName = TERRAIN_INFO[state.terrain].name;
+        rlLogLine.innerHTML = keepCurrentTerrain
+          ? `<strong class="txt-indigo">🧬 모델 이식 완료:</strong> "${snap.name}"의 신경망을 현재 지형(<strong class="txt-white">${destName}</strong>)에 적용해 특화 학습을 시작합니다.`
+          : `<strong class="txt-sky">📂 모델 불러오기 완료:</strong> "${snap.name}" (${snap.terrainName}, 최고 ${snap.bestDistance}m) 상태를 복원했습니다.`;
+        showToast(keepCurrentTerrain ? `현재 지형(${destName})에 모델 이식됨` : `"${snap.name}" 복원됨`);
+        Sound.reward();
+      }
+
+      function renderSavedModels() {
+        if (!state.savedModels.length) {
+          savedModelsList.innerHTML = '<div style="text-align:center;padding:8px 0;color:#64748b;font-size:11px;">저장된 모델이 없습니다. 학습 후 저장하거나 다른 지형으로 이동할 때 백업할 수 있습니다.</div>';
+          return;
+        }
+        savedModelsList.innerHTML = state.savedModels.map(m => `
+          <div class="saved-item">
+            <div class="saved-top">
+              <div>
+                <div class="saved-name">${m.name}</div>
+                <div class="saved-meta">지형: ${m.terrainName} · ${m.generation}세대 · 최고 <strong class="txt-amber">${m.bestDistance}m</strong> · ${m.savedAt}</div>
+              </div>
+              <button data-del-model="${m.id}" type="button" title="삭제" class="saved-del">✕</button>
+            </div>
+            <div class="saved-btns">
+              <button data-load-model="${m.id}" type="button" class="saved-btn-restore">원래 지형으로 복원</button>
+              <button data-transfer-model="${m.id}" type="button" class="saved-btn-transfer">현재 지형에 이식</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      savedModelsList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-model]');
+        if (delBtn) {
+          const id = delBtn.dataset.delModel;
+          state.savedModels = state.savedModels.filter(m => m.id !== id);
+          persistSavedModels();
+          renderSavedModels();
+          Sound.del();
+          return;
+        }
+        const loadBtn = e.target.closest('[data-load-model]');
+        if (loadBtn) {
+          loadSavedModelSnapshot(loadBtn.dataset.loadModel, false);
+          return;
+        }
+        const transBtn = e.target.closest('[data-transfer-model]');
+        if (transBtn) {
+          loadSavedModelSnapshot(transBtn.dataset.transferModel, true);
+        }
+      });
+
+      btnSaveModel.addEventListener('click', () => saveCurrentModelSnapshot());
+
+      function executeTerrainSwitch(targetTerrain, mode) {
+        const prevTerrainName = TERRAIN_INFO[state.terrain].name;
+        const nextTerrainName = TERRAIN_INFO[targetTerrain].name;
+
+        if (mode === 'save_and_transfer') {
+          saveCurrentModelSnapshot(`${prevTerrainName} 백업 (${state.sim.bestDistance.toFixed(1)}m)`);
+        }
+
+        state.terrain = targetTerrain;
+        updateTerrainButtonsUI();
+
+        if (state.mode === 'train') {
+          if (mode === 'fresh') {
+            resetRLTraining();
+            rlLogLine.innerHTML = `<strong class="txt-sky">🗺️ 지형 변경 (${nextTerrainName}):</strong> AI 가중치를 초기화하고 1세대부터 새롭게 학습합니다.`;
+          } else {
+            state.sim.bestDistance = 0;
+            state.sim.prevGenBest = 0;
+            state.sim.rollingBaseline = 0;
+            state.sim.history = [];
+            spawnGeneration();
+            updateRLDashboard();
+            drawChart();
+            rlLogLine.innerHTML = mode === 'save_and_transfer'
+              ? `<strong class="txt-indigo">💾 백업 후 이식 완료:</strong> 기존(${prevTerrainName}) 모델을 저장하고, 훈련된 AI를 <strong class="txt-white">${nextTerrainName}</strong>에 특화 훈련합니다.`
+              : `<strong class="txt-emerald">🚀 백업 없이 바로 이식:</strong> 기존 AI 가중치를 유지한 채 <strong class="txt-white">${nextTerrainName}</strong> 특화 훈련으로 전환했습니다.`;
+          }
+        }
+        transferModal.classList.add('hidden');
+        state.pendingTerrain = null;
+        Sound.click();
+      }
+
+      document.querySelectorAll('.terrain-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTerrain = btn.dataset.terrain;
+          if (targetTerrain === state.terrain) return;
+
+          const hasTrainedModel = state.mode === 'train' && state.sim.policy && (state.sim.generation > 1 || state.sim.elapsed > 1.5);
+          if (hasTrainedModel) {
+            state.pendingTerrain = targetTerrain;
+            const fromName = TERRAIN_INFO[state.terrain].name;
+            const toName = TERRAIN_INFO[targetTerrain].name;
+            transferModalDesc.innerHTML = `현재 <strong class="txt-sky">${fromName}</strong>에서 훈련 중인 AI(최고 <strong class="txt-amber">${state.sim.bestDistance.toFixed(1)}m</strong>)를 <strong class="txt-emerald">${toName}</strong> 지형으로 이동합니다. 어떻게 진행할까요?`;
+            transferModal.classList.remove('hidden');
+            Sound.click();
+          } else {
+            executeTerrainSwitch(targetTerrain, 'direct_transfer');
+          }
+        });
+      });
+
+      btnCloseTransfer.addEventListener('click', () => {
+        transferModal.classList.add('hidden');
+        state.pendingTerrain = null;
+      });
+      transferModal.addEventListener('click', (e) => {
+        if (e.target === transferModal) {
+          transferModal.classList.add('hidden');
+          state.pendingTerrain = null;
+        }
+      });
+      btnTransferSaveAndMove.addEventListener('click', () => {
+        if (state.pendingTerrain) executeTerrainSwitch(state.pendingTerrain, 'save_and_transfer');
+      });
+      btnTransferDirectMove.addEventListener('click', () => {
+        if (state.pendingTerrain) executeTerrainSwitch(state.pendingTerrain, 'direct_transfer');
+      });
+      btnTransferFreshStart.addEventListener('click', () => {
+        if (state.pendingTerrain) executeTerrainSwitch(state.pendingTerrain, 'fresh');
+      });
+
+      chkShowGhosts.addEventListener('change', (e) => {
+        state.showGhosts = e.target.checked;
+      });
+
+      btnSound.addEventListener('click', () => {
+        Sound.muted = !Sound.muted;
+        iconSoundOn.classList.toggle('hidden', Sound.muted);
+        iconSoundOff.classList.toggle('hidden', !Sound.muted);
+        if (!Sound.muted) Sound.click();
+      });
+
+      btnHelp.addEventListener('click', () => helpModal.classList.remove('hidden'));
+      btnCloseHelp.addEventListener('click', () => helpModal.classList.add('hidden'));
+      btnCloseHelp2.addEventListener('click', () => helpModal.classList.add('hidden'));
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) helpModal.classList.add('hidden');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === ' ' && state.mode === 'train') {
+          e.preventDefault();
+          btnPlayPause.click();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && state.mode === 'editor') {
+          e.preventDefault();
+          btnUndo.click();
+        }
+      });
+
+      // =========================================================
+      // 14. INITIALIZATION
+      // =========================================================
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = () => {
+        resizeCanvas();
+        loadPreset('biped');
+        loadPersistedModels();
+        updateTerrainButtonsUI();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
