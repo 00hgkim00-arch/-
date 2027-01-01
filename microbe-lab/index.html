@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>미생물 연구관찰실 · 격리 검사실</title>
+<meta name="description" content="1인칭 2D 레트로 격리 검사실. 한 화면에서 현미경·샘플 투입구·반송구·미생물 도감 모니터·정체불명의 버튼·근무수칙 체크보드를 클릭해 확대해 보는 1차 프로토타입." />
+<meta name="theme-color" content="#0b0d08" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AC%3C/text%3E%3C/svg%3E" />
+<link rel="preload" as="image" href="assets/booth-front.webp" />
+<style>
+  :root{
+    --ink:#f3ecd8;
+    --ink-dim:#bcb49a;
+    --amber:#f2b65f;
+    --amber-hi:#ffd38a;
+    --amber-deep:#8a5a1d;
+    --line:rgba(242,182,95,.24);
+    --glass:rgba(14,16,12,.88);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{
+    background:#070905;
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit}
+  #app{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,#23271b 0%,#10130d 55%,#070905 100%);
+  }
+
+  /* ---------- 상단 바 ---------- */
+  .bar{
+    position:relative; z-index:30; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 16px;
+    background:linear-gradient(180deg,rgba(8,9,6,.95),rgba(8,9,6,.66));
+    border-bottom:1px solid rgba(242,182,95,.12);
+  }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; min-width:0;
+    padding:7px 13px; border-radius:999px;
+    background:rgba(24,26,18,.86); border:1px solid var(--line);
+    font-size:12.5px; font-weight:700; letter-spacing:.01em; color:#f0e6cd;
+    white-space:nowrap;
+  }
+  .badge .bdot{width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .badge i{font-style:normal;opacity:.5;margin:0 1px}
+  .bar-r{display:flex; align-items:center; gap:7px; flex:0 0 auto}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 12px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(22,24,16,.86);
+    color:#efe4c9; font-size:12.5px; font-weight:700; line-height:1;
+    text-decoration:none; cursor:pointer; white-space:nowrap;
+    transition:background .18s, border-color .18s, color .18s, box-shadow .18s;
+  }
+  .chip:hover{background:rgba(46,46,28,.92); border-color:rgba(242,182,95,.5)}
+  .chip:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,#9a6a25,#5c3f14);
+    border-color:rgba(242,182,95,.85); color:#fff5e0;
+    box-shadow:0 0 16px rgba(242,182,95,.3);
+  }
+  .chip .ci{font-size:13px;line-height:1;opacity:.9}
+
+  /* ---------- 무대 ---------- */
+  .stage{
+    position:relative; flex:1 1 auto; min-height:0; overflow:hidden;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .ambient{
+    position:absolute; inset:-40px; pointer-events:none;
+    background:url("assets/booth-front.webp") center/cover no-repeat;
+    filter:blur(26px) saturate(1.02) brightness(.5);
+    transform:scale(1.16); opacity:.9;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:8;
+    opacity:0; transition:opacity .5s ease;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(6,6,3,0) 0%,rgba(6,6,3,0) 30%,rgba(6,6,3,.5) 82%);
+  }
+  #app.is-selected .stage::after{opacity:1}
+
+  .scene{
+    position:absolute; left:0; top:0; transform-origin:0 0;
+    transition:transform .62s cubic-bezier(.2,.78,.2,1), top .5s cubic-bezier(.2,.78,.2,1), left .5s cubic-bezier(.2,.78,.2,1);
+    will-change:transform; cursor:default;
+  }
+  .scene.no-anim,.scene.dragging{transition:none}
+  .scene img.room{
+    display:block; width:100%; height:100%;
+    pointer-events:none; user-select:none; -webkit-user-drag:none;
+  }
+  #app.is-zoomed .scene{cursor:grab}
+  #app.is-zoomed .scene.dragging{cursor:grabbing}
+
+  /* 클릭 영역 (일러스트 좌표 % 기준) */
+  .hotspots{position:absolute; inset:0}
+  .hotspot{
+    position:absolute; margin:0; padding:0; border:0; background:transparent;
+    border-radius:16px; cursor:pointer;
+    transition:background .18s ease, box-shadow .18s ease;
+  }
+  .hotspot:hover,.hotspot:focus-visible,.hotspot.hov,.hotspot.on{
+    background:rgba(242,182,95,.10);
+    box-shadow:inset 0 0 0 1.5px rgba(242,182,95,.95), 0 0 20px rgba(242,182,95,.28);
+  }
+  .hotspot:focus-visible{outline:none}
+  #app.is-zoomed .hotspot.on:not(:hover):not(.hov):not(:focus-visible){
+    background:transparent;
+    box-shadow:none;
+  }
+
+  /* 위치 표시 (펄스 점) */
+  .marks{position:absolute; inset:0; pointer-events:none}
+  .mark{position:absolute; width:0; height:0; opacity:0; transition:opacity .28s ease}
+  #app.show-marks .mark{opacity:1}
+  .mark i{
+    position:absolute; left:0; top:0; width:12px; height:12px; margin:-6px 0 0 -6px;
+    border-radius:50%; background:var(--amber-hi);
+    box-shadow:0 0 0 3px rgba(12,12,7,.68), 0 0 12px rgba(242,182,95,.95);
+    transform:scale(calc(1 / var(--k,1)));
+  }
+  .mark i::after{
+    content:""; position:absolute; inset:-7px; border-radius:50%;
+    border:2px solid rgba(242,182,95,.8);
+    animation:ping 2s ease-out infinite;
+  }
+  @keyframes ping{
+    0%{transform:scale(.55);opacity:.95}
+    100%{transform:scale(1.9);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mark i::after{animation:none;opacity:.5}
+    .scene{transition-duration:.01s}
+  }
+
+  /* 호버 라벨 */
+  .tip{
+    position:absolute; z-index:14; left:0; top:0; pointer-events:none;
+    padding:7px 11px; border-radius:10px;
+    background:rgba(16,14,8,.95); border:1px solid rgba(242,182,95,.55);
+    color:#fff3dc; font-size:12.5px; font-weight:700; white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.45);
+    opacity:0; transform:translate(-50%,-100%); transition:opacity .14s ease;
+  }
+  .tip.below{transform:translate(-50%,0)}
+  .tip.show{opacity:1}
+
+  .hint{
+    position:absolute; left:50%; bottom:86px; z-index:9; transform:translateX(-50%);
+    width:max-content; max-width:min(720px, calc(100% - 36px));
+    padding:9px 14px; border-radius:12px; text-align:center;
+    background:rgba(13,13,8,.72); border:1px solid rgba(242,182,95,.16);
+    color:#b6ac92; font-size:12px; line-height:1.5;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .hint b{color:#f0e2c4; font-weight:700}
+  #app.is-selected .hint{opacity:0; transform:translate(-50%, 6px); pointer-events:none}
+
+  /* ---------- 콘솔(패널 + 도크) ---------- */
+  .console{display:contents}
+
+  .panel{
+    position:absolute; z-index:26; top:74px; right:18px; width:340px;
+    padding:18px 18px 15px; border-radius:20px;
+    background:linear-gradient(180deg,rgba(27,27,18,.94),rgba(13,13,8,.96));
+    border:1px solid rgba(242,182,95,.3);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,240,210,.06);
+    backdrop-filter:blur(16px) saturate(1.1); -webkit-backdrop-filter:blur(16px) saturate(1.1);
+    opacity:0; visibility:hidden; transform:translateX(22px); pointer-events:none;
+    transition:opacity .3s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s linear .32s;
+  }
+  #app.is-selected .panel{
+    opacity:1; visibility:visible; transform:none; pointer-events:auto;
+    transition:opacity .3s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s;
+  }
+  .p-default{display:none}
+  .p-default b{display:block; font-size:13px; color:#f2e6cb; margin-bottom:4px}
+  .p-default p{margin:0; font-size:12px; line-height:1.55; color:var(--ink-dim)}
+
+  .p-top{display:flex; align-items:center; gap:11px}
+  .p-ico{
+    flex:0 0 auto; width:42px; height:42px; display:grid; place-items:center;
+    border-radius:14px; font-size:21px;
+    background:rgba(242,182,95,.10); border:1px solid rgba(242,182,95,.32);
+  }
+  .p-titles{flex:1 1 auto; min-width:0}
+  .p-en{display:block; font-size:9.5px; font-weight:800; letter-spacing:.16em; color:#c79a52}
+  .p-titles h2{margin:1px 0 0; font-size:16.5px; font-weight:800; letter-spacing:-.01em; color:#fff7e6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .back{
+    flex:0 0 auto; padding:8px 11px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(242,182,95,.6);
+    background:linear-gradient(180deg,#9c6c24,#674616);
+    color:#fff6e6; font-size:11.5px; font-weight:800; white-space:nowrap;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .back:hover{filter:brightness(1.12)}
+  .back:active{transform:translateY(1px)}
+  .back:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+
+  .p-meta{display:flex; align-items:center; justify-content:space-between; margin:14px 0 0; font-size:10.5px; font-weight:700; color:#a08a5e; letter-spacing:.04em}
+  .p-meta span:last-child{color:#d8a859}
+
+  .p-desc{margin:8px 0 0; font-size:12.5px; line-height:1.6; color:#ded3b8}
+
+  .p-note{
+    margin:13px 0 0; padding:11px 12px 12px; border-radius:14px;
+    background:linear-gradient(180deg,rgba(242,182,95,.10),rgba(242,182,95,.04));
+    border:1px dashed rgba(242,182,95,.42);
+  }
+  .p-tag{
+    display:inline-block; margin-bottom:6px; padding:3px 8px; border-radius:999px;
+    background:rgba(242,182,95,.16); color:#f4c987;
+    font-size:10px; font-weight:800; letter-spacing:.04em;
+  }
+  .p-note p{margin:0; font-size:12.5px; line-height:1.6; color:#f4ead3; font-weight:600}
+
+  .p-slot{
+    margin:11px 0 0; padding:9px 12px 10px; border-radius:12px;
+    background:rgba(8,8,5,.6); border:1px solid rgba(242,182,95,.16);
+  }
+  .p-slot span{display:block; font-size:10.5px; font-weight:700; color:#a89a78; letter-spacing:.02em}
+  .p-slot b{display:block; margin-top:3px; font-size:12.5px; color:#f0e2c2; font-weight:700}
+  .p-foot{margin:12px 0 0; font-size:10.5px; line-height:1.5; color:#8a8064}
+
+  /* 도크(기구 탭) */
+  .dock{
+    position:absolute; z-index:27; left:50%; bottom:18px; transform:translateX(-50%);
+    display:flex; gap:6px; padding:7px; border-radius:20px;
+    background:rgba(12,13,8,.86); border:1px solid var(--line);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+    box-shadow:0 14px 40px rgba(0,0,0,.5);
+    max-width:calc(100% - 24px);
+  }
+  .tab{
+    display:flex; align-items:center; gap:7px;
+    padding:9px 12px; border-radius:14px;
+    border:1px solid transparent; background:transparent;
+    color:#d8ccb1; font-size:12.5px; font-weight:700; white-space:nowrap; cursor:pointer;
+    transition:background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .tab .ti{font-size:15px; line-height:1}
+  .tl-short{display:none}
+  .tab:hover{background:rgba(242,182,95,.10); color:#fff3dc}
+  .tab:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .tab.on{
+    background:linear-gradient(180deg,#8a6224,#583c12);
+    border-color:rgba(242,182,95,.72); color:#fff6e6;
+    box-shadow:0 0 18px rgba(242,182,95,.24);
+  }
+
+  /* ---------- 모바일(세로 화면) ---------- */
+  @media (max-width:760px){
+    .bar{padding:8px 10px; gap:6px}
+    .badge{font-size:11.5px; padding:6px 10px; gap:6px}
+    .chip{font-size:11.5px; padding:6px 9px; gap:4px}
+    .chip .ci{font-size:12px}
+
+    .stage{flex:0 0 auto; aspect-ratio:1344/756}
+    #app.is-selected .stage{flex:1 1 auto; aspect-ratio:auto}
+    .console{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; justify-content:space-between}
+    #app.is-selected .console{flex:0 0 auto; justify-content:flex-start}
+    .hint{display:none}
+
+    .panel{
+      position:static; width:auto; margin:8px 10px 8px; padding:13px 14px 12px;
+      border-radius:18px; flex:0 0 auto; overflow:auto;
+      opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:none;
+      box-shadow:0 10px 26px rgba(0,0,0,.4);
+    }
+    #app.is-selected .panel{max-height:41vh}
+    .p-tiny{margin:10px 2px 0; font-size:10.5px; line-height:1.5; color:#8f8567}
+    #app:not(.is-selected) .p-detail{display:none}
+    #app:not(.is-selected) .p-default{display:block}
+    #app.is-selected .p-default{display:none}
+
+    .idx{display:flex; flex-direction:column; gap:6px; margin-top:11px}
+    .idx-row{
+      display:flex; align-items:center; gap:10px; width:100%;
+      padding:12px 11px; border-radius:12px; text-align:left; cursor:pointer;
+      border:1px solid rgba(242,182,95,.16); background:rgba(8,8,5,.45);
+      color:#f0e6cd; font-size:12.5px; font-weight:700;
+    }
+    .idx-row:active{background:rgba(242,182,95,.12)}
+    .idx-row:focus-visible{outline:2px solid var(--amber); outline-offset:1px}
+    .idx-row .ii{flex:0 0 auto; width:22px; text-align:center; font-size:17px; line-height:1}
+    .idx-row .in{flex:0 0 auto}
+    .idx-row .ir{margin-left:auto; font-size:10.5px; font-weight:600; color:#a99b7a; text-align:right}
+    .idx-row .ia{flex:0 0 auto; color:#c79a52; font-size:14px; line-height:1}
+
+    .p-ico{width:36px;height:36px;font-size:18px;border-radius:12px}
+    .p-titles h2{font-size:15px}
+    .p-meta{margin-top:10px}
+    .p-desc{font-size:12px; margin-top:6px}
+    .p-note{margin-top:10px; padding:9px 11px 10px}
+    .p-note p{font-size:12px}
+    .p-slot{margin-top:9px; padding:8px 11px}
+    .p-foot{margin-top:9px}
+
+    .dock{
+      position:static; left:auto; bottom:auto; transform:none;
+      margin:0 10px env(safe-area-inset-bottom,0px);
+      max-width:none; padding:5px; gap:3px; border-radius:16px;
+      justify-content:stretch;
+    }
+    .tab{
+      flex:1 1 0; min-width:0; flex-direction:column; gap:2px;
+      padding:6px 2px; font-size:10.5px; border-radius:12px; text-align:center;
+    }
+    .tab .ti{font-size:16px}
+    .tab .tl{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+    .tl-short{display:none}
+    .tab .tl-full{display:none}
+    .tab .tl-short{display:block}
+  }
+  @media (max-width:360px){
+    .badge i, .badge .face{display:none}
+  }
+  noscript{position:fixed; inset:0; display:grid; place-items:center; background:#070905; z-index:99; padding:24px; text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="badge" title="미생물 연구관찰실 정면">
+      <span class="bdot" aria-hidden="true"></span>
+      <span>미생물 연구관찰실</span><i aria-hidden="true">·</i><span class="face">정면</span>
+    </div>
+    <div class="bar-r">
+      <button id="btnMarks" class="chip" type="button" aria-pressed="false" title="클릭 가능한 기구 위치를 점으로 표시">
+        <span class="ci" aria-hidden="true">◎</span><span>위치 표시</span>
+      </button>
+      <a class="chip" href="../" title="욍욍이 비서실 본부로">본부</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" aria-label="미생물 연구관찰실 격리 검사실 정면">
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="scene" id="scene">
+      <img class="room" id="roomImg" src="assets/booth-front.webp" width="1344" height="756" alt="1인칭 2D 레트로 격리 검사실 정면 일러스트: 책상 위 빈티지 현미경과 안전 커버가 덮인 붉은 버튼, 왼쪽 벽 철제 샘플 투입구, 오른쪽 벽 반송 슈트와 경고등, 앞벽의 근무수칙 체크보드와 미생물 도감 CRT 모니터" draggable="false" />
+      <div class="hotspots" id="hotspots"></div>
+      <div class="marks" id="marks" aria-hidden="true"></div>
+    </div>
+    <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
+    <p class="hint" id="hint"><b>기구를 클릭</b>하면 그 자리로 확대돼요. 아래 탭으로 6개 설비를 바로 오가고, <b>ESC</b>로 방 전체로 돌아와요.</p>
+  </main>
+
+  <div class="console" id="console">
+    <aside class="panel" id="panel" aria-live="polite">
+      <!-- 모바일 기본 안내 카드 -->
+      <div class="p-default">
+        <b>한 화면 워크스페이스</b>
+        <p>기구를 누르거나 아래 설비 목록을 누르면 그 자리로 부드럽게 확대돼요. 아래 탭으로도 바로 오갈 수 있어요.</p>
+        <div class="idx" id="idx"></div>
+        <p class="p-tiny">근무수칙 내용 · 버튼 기능 · 미생물 도감 목록 · 통과·반송 판정 규칙은 아직 정하기 전이에요.</p>
+      </div>
+      <!-- 기구 선택 시 상세 카드 -->
+      <div class="p-detail">
+        <div class="p-top">
+          <span class="p-ico" id="pIco" aria-hidden="true">🔬</span>
+          <div class="p-titles">
+            <span class="p-en" id="pEn">MICROSCOPE</span>
+            <h2 id="pName">현미경</h2>
+          </div>
+          <button class="back" id="btnBack" type="button">← 방 전체로</button>
+        </div>
+        <div class="p-meta"><span>확대 보기</span><span id="pCount">1 / 6</span></div>
+        <p class="p-desc" id="pDesc"></p>
+        <div class="p-note">
+          <span class="p-tag">다음 단계 자리</span>
+          <p>아직 세부 내용과 기능은 정하기 전이에요. 다음 단계에서 채울 자리예요.</p>
+        </div>
+        <div class="p-slot"><span>이 자리에 들어갈 것</span><b id="pSlot"></b></div>
+        <p class="p-foot">근무수칙 내용 · 버튼 기능 · 미생물 도감 목록 · 통과·반송 판정 규칙은 아직 정하기 전이라, 지금은 자리 안내만 있어요.</p>
+      </div>
+    </aside>
+
+    <nav class="dock" id="dock" aria-label="기구 빠른 이동"></nav>
+  </div>
+</div>
+
+<noscript>이 화면은 JavaScript가 필요해요.</noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     방 데이터 — 정면 1방향 단일 화면 워크스페이스 (레트로 격리 검사실)
+     · 6개 설비는 모두 이 한 화면 안에 있고, 클릭하면 같은 화면 위에서
+       부드럽게 확대(포커스)되며 우측/하단 패널에 안내가 뜬다.
+     · regions 좌표는 일러스트(1344×756) 기준 퍼센트(%).
+     · 근무수칙 내용, 버튼 기능, 미생물 도감 목록, 통과·반송 판정 규칙은
+       아직 정해지지 않아서 화면에는 자리 안내만 둔다.
+     · 나중에 기능을 붙일 때는 각 설비 항목에 view(기능 화면)만 연결하면 된다.
+     ============================================================ */
+  const ROOMS = {
+    front: {
+      id: 'front',
+      name: '미생물 연구관찰실',
+      facing: '정면',
+      image: 'assets/booth-front.webp',
+      size: [1344, 756],
+      instruments: [
+        {
+          id: 'microscope', name: '현미경', en: 'MICROSCOPE', icon: '🔬', tab: '현미경', tabShort: '현미경', role: '빈티지 광학 현미경',
+          desc: '책상 왼쪽 가운데의 묵직한 빈티지 광학 현미경. 두 개의 접안렌즈와 재물대가 정면으로 보여요.',
+          slot: '표본을 확대해 보는 화면',
+          marker: [40.2, 66.0],
+          regions: [
+            { x: 39.81, y: 45.77, w: 8.71, h: 16.40 },
+            { x: 31.99, y: 58.20, w: 16.44, h: 27.51 }
+          ]
+        },
+        {
+          id: 'intake', name: '샘플 투입구', en: 'SAMPLE INTAKE', icon: '📥', tab: '투입구', tabShort: '투입구', role: '샘플이 나오는 곳',
+          desc: '왼쪽 벽에 달린 두꺼운 철제 샘플 투입구. 셔터 아래로 어두운 배출구가 열려 있어요.',
+          slot: '샘플을 받는 동작·화면',
+          marker: [13.0, 52.4],
+          regions: [{ x: 5.95, y: 26.19, w: 14.14, h: 52.51 }]
+        },
+        {
+          id: 'return', name: '샘플 반송구', en: 'SAMPLE RETURN', icon: '📤', tab: '반송구', tabShort: '반송구', role: '샘플을 다시 보내는 곳',
+          desc: '오른쪽 벽의 경사진 샘플 반송 슈트. 붉은 줄무늬와 호박빛 경고등, 아래쪽 화살표 각인이 붙어 있어요.',
+          slot: '샘플을 되돌려 보내는 동작·화면',
+          marker: [85.6, 63.5],
+          regions: [
+            { x: 84.67, y: 25.93, w: 8.71, h: 21.16 },
+            { x: 75.74, y: 47.35, w: 19.64, h: 33.33 }
+          ]
+        },
+        {
+          id: 'monitor', name: '미생물 도감 모니터', en: 'MICROBE INDEX', icon: '🖥️', tab: '도감 모니터', tabShort: '도감', role: '미생물 도감 CRT',
+          desc: '앞벽 선반 위의 낡은 CRT 브라운관 모니터. 초록빛 화면에 미생물 실루엣이 격자로 떠 있어요.',
+          slot: '미생물 도감 목록 화면',
+          marker: [65.0, 40.2],
+          regions: [{ x: 55.80, y: 27.51, w: 18.45, h: 25.40 }]
+        },
+        {
+          id: 'button', name: '정체불명의 버튼', en: 'UNKNOWN BUTTON', icon: '🔴', tab: '버튼', tabShort: '버튼', role: '안전 커버 붉은 버튼',
+          desc: '책상 오른쪽 모서리의 무거운 산업용 버튼. 투명 안전 커버가 덮인 커다란 빨간 버튼이고, 라벨은 없어요.',
+          slot: '버튼의 기능 (아직 정하기 전)',
+          marker: [72.7, 81.2],
+          regions: [{ x: 66.22, y: 71.83, w: 13.02, h: 18.65 }]
+        },
+        {
+          id: 'rules', name: '근무수칙 체크보드', en: 'WORK RULES', icon: '📋', tab: '체크보드', tabShort: '체크보드', role: '근무수칙 체크리스트',
+          desc: '앞벽에 걸린 금속 클립보드. 빈 줄과 체크박스만 있는 근무수칙 체크보드예요.',
+          slot: '근무수칙 내용과 체크 항목',
+          marker: [35.7, 38.5],
+          regions: [{ x: 31.62, y: 27.12, w: 8.18, h: 22.88 }]
+        }
+      ]
+    }
+  };
+
+  /* 일부 설비는 클릭 영역이 겹칠 때 우선순위를 둔다 (예: 버튼 상자가 반송 슈트 앞을 가림) */
+  const Z_ORDER = { button: 3, return: 2, monitor: 1 };
+
+  const ROOM = ROOMS.front;
+  const IMG_W = ROOM.size[0], IMG_H = ROOM.size[1];
+  const LIST = ROOM.instruments;
+  const BY_ID = {};
+  LIST.forEach(function(ins){ BY_ID[ins.id] = ins; });
+
+  const app = document.getElementById('app');
+  const stage = document.getElementById('stage');
+  const scene = document.getElementById('scene');
+  const hotLayer = document.getElementById('hotspots');
+  const marksLayer = document.getElementById('marks');
+  const tip = document.getElementById('tip');
+  const panel = document.getElementById('panel');
+  const dock = document.getElementById('dock');
+  const idx = document.getElementById('idx');
+  const btnMarks = document.getElementById('btnMarks');
+  const btnBack = document.getElementById('btnBack');
+  const pIco = document.getElementById('pIco');
+  const pEn = document.getElementById('pEn');
+  const pName = document.getElementById('pName');
+  const pCount = document.getElementById('pCount');
+  const pDesc = document.getElementById('pDesc');
+  const pSlot = document.getElementById('pSlot');
+  const baseTitle = document.title;
+
+  /* ---------- 상태 ---------- */
+  let base = { vw: 0, vh: 0, w0: 0, h0: 0, ox: 0, oy: 0 };
+  let view = { k: 1, tx: 0, ty: 0 };
+  let current = null;         // 선택된 설비 id
+  let isMobile = false;
+  let lastDragEnd = 0;
+
+  /* ---------- 돔 구성 ---------- */
+  function buildDom(){
+    const frag = document.createDocumentFragment();
+    LIST.forEach(function(ins){
+      ins.regions.forEach(function(r){
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hotspot';
+        b.dataset.id = ins.id;
+        b.setAttribute('aria-label', ins.name + ' 확대해서 보기');
+        b.style.left = r.x + '%';
+        b.style.top = r.y + '%';
+        b.style.width = r.w + '%';
+        b.style.height = r.h + '%';
+        if (Z_ORDER[ins.id]) b.style.zIndex = Z_ORDER[ins.id];
+        b.addEventListener('pointerenter', function(e){
+          setHover(ins.id);
+          if (e.pointerType === 'mouse') showTip(ins, r);
+        });
+        b.addEventListener('pointerleave', function(){ setHover(null); hideTip(); });
+        frag.appendChild(b);
+      });
+    });
+    hotLayer.appendChild(frag);
+
+    const mfrag = document.createDocumentFragment();
+    LIST.forEach(function(ins){
+      const m = document.createElement('span');
+      m.className = 'mark';
+      m.style.left = ins.marker[0] + '%';
+      m.style.top = ins.marker[1] + '%';
+      m.appendChild(document.createElement('i'));
+      mfrag.appendChild(m);
+    });
+    marksLayer.appendChild(mfrag);
+
+    const dfrag = document.createDocumentFragment();
+    LIST.forEach(function(ins){
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'tab';
+      t.dataset.id = ins.id;
+      t.setAttribute('aria-pressed', 'false');
+      t.title = ins.name + ' 확대';
+      t.innerHTML = '<span class="ti" aria-hidden="true">' + ins.icon + '</span>' +
+        '<span class="tl tl-full">' + ins.tab + '</span>' +
+        '<span class="tl tl-short">' + (ins.tabShort || ins.tab) + '</span>';
+      t.addEventListener('click', function(){
+        if (current === ins.id) goBack(); else select(ins.id);
+      });
+      dfrag.appendChild(t);
+    });
+    dock.appendChild(dfrag);
+
+    // 모바일 기본 화면의 설비 목록(인덱스)
+    const ifrag = document.createDocumentFragment();
+    LIST.forEach(function(ins){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'idx-row';
+      b.dataset.id = ins.id;
+      b.innerHTML = '<span class="ii" aria-hidden="true">' + ins.icon + '</span>' +
+        '<span class="in">' + ins.name + '</span>' +
+        '<span class="ir">' + ins.role + '</span>' +
+        '<span class="ia" aria-hidden="true">›</span>';
+      b.addEventListener('click', function(){ select(ins.id); });
+      ifrag.appendChild(b);
+    });
+    idx.appendChild(ifrag);
+  }
+
+  /* 같은 설비의 여러 클릭 영역을 한꺼번에 하이라이트 */
+  function setHover(id){
+    Array.prototype.forEach.call(hotLayer.children, function(el){
+      el.classList.toggle('hov', !!id && el.dataset.id === id);
+    });
+  }
+
+  /* ---------- 크기/기준 좌표 ---------- */
+  function measure(){
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    const s = Math.min(vw / IMG_W, vh / IMG_H);
+    const w0 = IMG_W * s, h0 = IMG_H * s;
+    base = { vw: vw, vh: vh, w0: w0, h0: h0, ox: (vw - w0) / 2, oy: (vh - h0) / 2 };
+    scene.style.width = w0 + 'px';
+    scene.style.height = h0 + 'px';
+    scene.style.left = base.ox + 'px';
+    scene.style.top = base.oy + 'px';
+    isMobile = window.matchMedia('(max-width: 760px)').matches;
+  }
+
+  function clampView(v){
+    const vw = base.vw, vh = base.vh, ox = base.ox, oy = base.oy;
+    // 확대 상태(데스크톱)에서는 패널·도크 뒤쪽까지 장면을 밀 수 있어야
+    // 화면 가장자리 설비도 가려지지 않고 보이는 영역 가운데로 온다.
+    const rr = (!isMobile && current) ? ((panel.offsetWidth || 340) + 34) : 0;
+    const rb = (!isMobile && current) ? 84 : 0;
+    const aw = Math.max(160, vw - rr), ah = Math.max(160, vh - rb);
+    const sw = v.k * base.w0, sh = v.k * base.h0;
+    if (sw <= aw) v.tx = (aw - sw) / 2 - ox;
+    else v.tx = Math.min(-ox, Math.max(aw - sw - ox, v.tx));
+    if (sh <= ah) v.ty = (ah - sh) / 2 - oy;
+    else v.ty = Math.min(-oy, Math.max(ah - sh - oy, v.ty));
+    return v;
+  }
+
+  function unionBox(regions){
+    let x0 = 100, y0 = 100, x1 = 0, y1 = 0;
+    regions.forEach(function(r){
+      x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y);
+      x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h);
+    });
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  // 확대했을 때 설비를 놓을 수 있는 화면 영역(패널·도크를 피한 영역)
+  function focusArea(){
+    const vw = base.vw, vh = base.vh;
+    if (isMobile) return { x: 0, y: 6, w: vw, h: Math.max(160, vh - 12) };
+    const pw = (panel.offsetWidth || 340) + 18 + 20;
+    return { x: 0, y: 6, w: Math.max(240, vw - pw), h: Math.max(180, vh - 6 - 82) };
+  }
+
+  function focusViewFor(ins){
+    const bb = unionBox(ins.regions);
+    const fw = (bb.w / 100) * base.w0;
+    const fh = (bb.h / 100) * base.h0;
+    const cx = ((bb.x + bb.w / 2) / 100) * base.w0;
+    const cy = ((bb.y + bb.h / 2) / 100) * base.h0;
+    const a = focusArea();
+    const fW = isMobile ? 0.86 : 0.62;
+    const fH = isMobile ? 0.78 : 0.78;
+    let k = Math.min((a.w * fW) / fw, (a.h * fH) / fh);
+    k = Math.max(1.08, Math.min(isMobile ? 4.4 : 2.7, k));
+    // 화면 좌표 = base.ox + tx + k * 로컬좌표 → 설비 중심이 영역 한가운데 오도록
+    const tx = a.x + a.w / 2 - base.ox - k * cx;
+    const ty = a.y + a.h / 2 - base.oy - k * cy;
+    return clampView({ k: k, tx: tx, ty: ty });
+  }
+
+  function applyView(animate){
+    if (animate === false) scene.classList.add('no-anim');
+    else scene.classList.remove('no-anim');
+    clampView(view);
+    scene.style.transform = 'translate3d(' + view.tx.toFixed(2) + 'px,' + view.ty.toFixed(2) + 'px,0) scale(' + view.k.toFixed(4) + ')';
+    scene.style.setProperty('--k', view.k.toFixed(3));
+    app.classList.toggle('is-zoomed', view.k > 1.02);
+    if (current) {
+      const bb = unionBox(BY_ID[current].regions);
+      const cx = ((bb.x + bb.w / 2) / 100) * base.w0;
+      const cy = ((bb.y + bb.h / 2) / 100) * base.h0;
+      stage.style.setProperty('--fx', (base.ox + view.tx + view.k * cx).toFixed(1) + 'px');
+      stage.style.setProperty('--fy', (base.oy + view.ty + view.k * cy).toFixed(1) + 'px');
+    }
+    if (animate === false) {
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ scene.classList.remove('no-anim'); }); });
+    }
+  }
+
+  /* ---------- 선택 / 복귀 ---------- */
+  function updatePanel(ins){
+    pIco.textContent = ins.icon;
+    pEn.textContent = ins.en;
+    pName.textContent = ins.name;
+    pDesc.textContent = ins.desc;
+    pSlot.textContent = ins.slot;
+    const i = LIST.findIndex(function(x){ return x.id === ins.id; });
+    pCount.textContent = (i + 1) + ' / ' + LIST.length;
+    document.title = ins.name + ' · 미생물 연구관찰실';
+  }
+
+  function updateActive(){
+    Array.prototype.forEach.call(hotLayer.children, function(el){
+      el.classList.toggle('on', el.dataset.id === current);
+    });
+    Array.prototype.forEach.call(dock.children, function(el){
+      const on = el.dataset.id === current;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function syncHash(){
+    try {
+      const url = current ? ('#' + current) : (location.pathname + location.search);
+      history.replaceState(null, '', url);
+    } catch (e) { /* file:// 등에서는 무시 */ }
+  }
+
+  function select(id, instant){
+    const ins = BY_ID[id];
+    if (!ins) return;
+    hideTip();
+    current = id;
+    app.classList.add('is-selected');
+    app.dataset.current = id;
+    updatePanel(ins);
+    updateActive();
+    measure();               // 패널 내용이 바뀌면 무대 높이가 달라질 수 있어 다시 잰다
+    view = focusViewFor(ins);
+    applyView(!instant);
+    syncHash();
+  }
+
+  function goBack(){
+    if (!current) return;
+    hideTip();
+    current = null;
+    app.classList.remove('is-selected');
+    app.dataset.current = '';
+    document.title = baseTitle;
+    updateActive();
+    measure();
+    view = { k: 1, tx: 0, ty: 0 };
+    applyView(true);
+    syncHash();
+  }
+
+  /* ---------- 호버 라벨 ---------- */
+  function showTip(ins, r){
+    const sx = base.ox + view.tx + view.k * ((r.x + r.w / 2) / 100) * base.w0;
+    const syTop = base.oy + view.ty + view.k * (r.y / 100) * base.h0;
+    const syBottom = base.oy + view.ty + view.k * ((r.y + r.h) / 100) * base.h0;
+    tip.textContent = ins.name;
+    const x = Math.min(Math.max(sx, 78), Math.max(78, base.vw - 78));
+    const below = syTop < 52;
+    tip.style.left = x + 'px';
+    tip.style.top = (below ? syBottom + 10 : syTop - 8) + 'px';
+    tip.classList.toggle('below', below);
+    tip.classList.add('show');
+  }
+  function hideTip(){ tip.classList.remove('show'); }
+
+  /* ---------- 포인터: 클릭 + 드래그 팬 ---------- */
+  let drag = null;
+  stage.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const sw = view.k * base.w0, sh = view.k * base.h0;
+    if (sw <= base.vw + 1 && sh <= base.vh + 1) return;   // 전체가 보이면 끌 것이 없음
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false };
+  });
+  stage.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 7) {
+      drag.moved = true;
+      scene.classList.add('dragging');
+      hideTip();
+    }
+    if (drag.moved) {
+      view.tx = drag.tx + dx;
+      view.ty = drag.ty + dy;
+      clampView(view);
+      applyView(false);
+    }
+  });
+  function endDrag(e){
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    if (drag.moved) lastDragEnd = Date.now();
+    drag = null;
+    scene.classList.remove('dragging');
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', function(){ endDrag(); });
+
+  hotLayer.addEventListener('click', function(e){
+    const b = e.target.closest ? e.target.closest('.hotspot') : null;
+    if (!b) return;
+    if (Date.now() - lastDragEnd < 140) return;     // 드래그 끝의 클릭 무시
+    if (b.dataset.id === current) return;
+    select(b.dataset.id);
+  });
+
+  /* ---------- 버튼 ---------- */
+  btnBack.addEventListener('click', goBack);
+
+  function setMarks(on){
+    app.classList.toggle('show-marks', on);
+    btnMarks.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  btnMarks.addEventListener('click', function(){
+    setMarks(!app.classList.contains('show-marks'));
+  });
+
+  /* ---------- 키보드 ---------- */
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (current) { e.preventDefault(); goBack(); }
+      return;
+    }
+    if (!current) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      let i = LIST.findIndex(function(x){ return x.id === current; });
+      i = (i + (e.key === 'ArrowRight' ? 1 : -1) + LIST.length) % LIST.length;
+      select(LIST[i].id);
+    }
+  });
+
+  /* ---------- 리사이즈 ---------- */
+  let rafId = 0;
+  function relayout(){
+    measure();
+    if (current) view = focusViewFor(BY_ID[current]);
+    else view = { k: 1, tx: 0, ty: 0 };
+    applyView(false);
+    hideTip();
+  }
+  window.addEventListener('resize', function(){
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(relayout);
+  });
+  window.addEventListener('orientationchange', function(){
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(function(){ setTimeout(relayout, 120); });
+  });
+
+  /* ---------- 시작 ---------- */
+  buildDom();
+  measure();
+  // 터치 기기는 처음부터 위치 표시를 켜 둔다
+  if (window.matchMedia('(hover: none)').matches) setMarks(true);
+
+  const hashId = decodeURIComponent((location.hash || '').slice(1));
+  if (BY_ID[hashId]) {
+    select(hashId, true);
+  } else {
+    view = { k: 1, tx: 0, ty: 0 };
+    applyView(false);
+  }
+
+  // 이미지 로드 후 한 번 더 정렬
+  window.addEventListener('load', relayout);
+})();
+</script>
+</body>
+</html>
