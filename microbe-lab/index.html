@@ -257,6 +257,168 @@
     box-shadow:0 0 18px rgba(242,182,95,.24);
   }
 
+  /* ---------- CRT 미생물 도감 오버레이 ---------- */
+  .codex{
+    --ph:#7dffb4; --ph-hi:#b6ffd6; --ph-dim:#5cc08d; --ph-line:rgba(125,255,180,.30);
+    position:absolute; z-index:28; top:58px; right:16px; bottom:82px; width:744px;
+    display:flex; flex-direction:column; min-height:0;
+    padding:14px 16px 12px; border-radius:18px;
+    background:radial-gradient(120% 90% at 50% 0%, rgba(14,58,38,.55) 0%, rgba(3,18,12,.96) 58%, rgba(2,10,6,.98) 100%);
+    border:1px solid rgba(125,255,180,.38);
+    box-shadow:0 0 0 1px rgba(125,255,180,.08), 0 26px 64px rgba(0,0,0,.68), 0 0 46px rgba(60,255,150,.10), inset 0 0 70px rgba(60,255,150,.05);
+    color:#cdeede; font-size:12.5px;
+    opacity:0; visibility:hidden; transform:translateY(12px) scale(.985); pointer-events:none;
+    transition:opacity .28s ease, transform .42s cubic-bezier(.2,.8,.2,1), visibility 0s linear .3s;
+    overflow:hidden;
+  }
+  #app.is-codex .codex{
+    opacity:1; visibility:visible; transform:none; pointer-events:auto;
+    transition:opacity .28s ease, transform .42s cubic-bezier(.2,.8,.2,1), visibility 0s;
+  }
+  #app.is-codex .panel{opacity:0; visibility:hidden; pointer-events:none}
+  .cx-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:0 0 auto}
+  .cx-title{display:flex; align-items:center; gap:9px; min-width:0; flex-wrap:wrap}
+  .cx-en{
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:14px; font-weight:800; letter-spacing:.14em; color:var(--ph-hi);
+    text-shadow:0 0 10px rgba(110,255,180,.75), 0 0 24px rgba(60,255,150,.35); white-space:nowrap;
+  }
+  .cx-en::before{content:"▮ "; color:var(--ph); animation:cxBlink 1.6s steps(2,start) infinite}
+  @keyframes cxBlink{to{visibility:hidden}}
+  .cx-draft{
+    display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px;
+    border:1px dashed rgba(255,196,110,.55); background:rgba(255,180,84,.10);
+    color:#ffd699; font-size:10.5px; font-weight:800; letter-spacing:.01em; white-space:nowrap;
+  }
+  .cx-back{
+    flex:0 0 auto; padding:8px 12px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(125,255,180,.55); background:rgba(10,46,30,.85);
+    color:#dcffec; font-size:11.5px; font-weight:800; white-space:nowrap;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .cx-back:hover{filter:brightness(1.2)}
+  .cx-back:active{transform:translateY(1px)}
+  .cx-back:focus-visible{outline:2px solid var(--ph); outline-offset:2px}
+
+  .cx-tabs{display:flex; gap:8px; margin-top:11px; flex:0 0 auto}
+  .cx-tab{
+    flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:9px 10px; border-radius:12px; cursor:pointer;
+    border:1px solid rgba(125,255,180,.22); background:rgba(7,34,22,.62);
+    color:#a7e2c0; font-size:12.5px; font-weight:800; letter-spacing:-.01em; line-height:1.25;
+    transition:background .18s, border-color .18s, color .18s, box-shadow .18s;
+  }
+  .cx-tab .cnt{
+    flex:0 0 auto; display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px;
+    border-radius:999px; background:rgba(0,0,0,.35); border:1px solid currentColor;
+    font-size:10.5px; font-weight:800;
+  }
+  .cx-tab[data-cat="send"]:hover{border-color:rgba(109,255,176,.6); color:#d9ffe9}
+  .cx-tab[data-cat="return"]{color:#e6bd86; border-color:rgba(255,180,84,.26); background:rgba(42,24,8,.55)}
+  .cx-tab[data-cat="return"]:hover{border-color:rgba(255,180,84,.62); color:#ffe3bb}
+  .cx-tab[data-cat="send"][aria-selected="true"]{
+    background:linear-gradient(180deg,rgba(24,128,80,.85),rgba(9,64,40,.9));
+    border-color:#6dffb0; color:#f0fff8; box-shadow:0 0 20px rgba(90,255,160,.30);
+  }
+  .cx-tab[data-cat="return"][aria-selected="true"]{
+    background:linear-gradient(180deg,rgba(152,92,22,.92),rgba(90,46,8,.92));
+    border-color:#ffb454; color:#fff3dc; box-shadow:0 0 20px rgba(255,170,70,.30);
+  }
+  .cx-tab:focus-visible{outline:2px solid var(--ph); outline-offset:2px}
+
+  .cx-body{display:flex; gap:12px; flex:1 1 auto; min-height:0; margin-top:10px}
+  .cx-list{
+    flex:0 0 214px; width:214px; margin:0; padding:0 4px 0 0;
+    display:flex; flex-direction:column; gap:6px; overflow-y:auto; min-height:0;
+  }
+  .cx-item{
+    display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer;
+    padding:9px 10px; border-radius:11px;
+    border:1px solid rgba(125,255,180,.16); background:rgba(6,26,17,.62);
+    color:#bfe6d1; font-size:12.5px; font-weight:700;
+    transition:background .15s, border-color .15s, box-shadow .15s;
+  }
+  .cx-item .ci-code{
+    flex:0 0 auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; font-weight:800;
+    letter-spacing:.04em; color:#7fe9b0; opacity:.9;
+  }
+  .cx-item .ci-name{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .cx-item .ci-short{display:none}
+  .cx-item:hover{border-color:rgba(125,255,180,.5); background:rgba(12,48,31,.72)}
+  .cx-item.on{border-color:#6dffb0; background:linear-gradient(180deg,rgba(20,104,66,.72),rgba(8,52,33,.8)); color:#f2fff9; box-shadow:0 0 14px rgba(90,255,160,.2)}
+  .cx-list[data-cat="return"] .cx-item{border-color:rgba(255,180,84,.18); color:#ecd9bd}
+  .cx-list[data-cat="return"] .cx-item .ci-code{color:#ffb95e}
+  .cx-list[data-cat="return"] .cx-item:hover{border-color:rgba(255,180,84,.55); background:rgba(52,30,8,.65)}
+  .cx-list[data-cat="return"] .cx-item.on{border-color:#ffb454; background:linear-gradient(180deg,rgba(130,78,20,.78),rgba(72,38,8,.85)); color:#fff5e2; box-shadow:0 0 14px rgba(255,170,70,.2)}
+  .cx-item:focus-visible{outline:2px solid var(--ph); outline-offset:1px}
+
+  .cx-detail{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; overflow-y:auto; padding-right:2px}
+  .cx-d-top{display:flex; align-items:baseline; gap:8px; flex:0 0 auto; flex-wrap:wrap}
+  .cx-d-code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; font-weight:800; letter-spacing:.06em; color:#7fe9b0; padding:2px 7px; border-radius:6px; border:1px solid rgba(125,255,180,.4); background:rgba(10,50,32,.6)}
+  .cx-detail[data-cat="return"] .cx-d-code{color:#ffbf6b; border-color:rgba(255,180,84,.5); background:rgba(60,32,8,.55)}
+  .cx-d-name{margin:0; font-size:17px; font-weight:800; letter-spacing:-.01em; color:#f0fff8; text-shadow:0 0 14px rgba(90,255,160,.25)}
+  .cx-detail[data-cat="return"] .cx-d-name{color:#fff4e2; text-shadow:0 0 14px rgba(255,170,70,.22)}
+  .cx-d-latin{font-size:11px; font-weight:600; color:#6fb491; font-style:italic}
+
+  .cx-stage{display:flex; gap:8px; height:228px; margin-top:8px; flex:0 0 auto; min-width:0}
+  .cx-pane{
+    position:relative; flex:1 1 0; min-width:0; border-radius:12px; overflow:hidden;
+    background:#03120b; border:1px solid rgba(125,255,180,.32);
+    box-shadow:inset 0 0 36px rgba(0,0,0,.72), 0 0 0 1px rgba(0,0,0,.4);
+  }
+  .cx-pane[data-kind="return"]{border-color:rgba(255,180,84,.42)}
+  .cx-pane canvas{display:block; width:100%; height:100%}
+  .cx-pane .plabel{
+    position:absolute; left:8px; top:6px; pointer-events:none;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:9.5px; font-weight:800; letter-spacing:.08em;
+    color:#9dffc8; text-shadow:0 0 8px rgba(90,255,160,.7);
+  }
+  .cx-pane[data-kind="return"] .plabel{color:#ffc879; text-shadow:0 0 8px rgba(255,170,70,.65)}
+  .cx-pane .pcap{
+    position:absolute; left:8px; bottom:6px; pointer-events:none; max-width:calc(100% - 16px);
+    padding:2px 7px; border-radius:6px; background:rgba(2,12,7,.72);
+    font-size:11px; font-weight:800; color:#e4fff1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .cx-pane[data-kind="return"] .pcap{color:#ffeed5}
+
+  .cx-facts{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px; flex:0 0 auto}
+  .cx-fact{padding:7px 9px 8px; border-radius:10px; border:1px solid rgba(125,255,180,.16); background:rgba(5,24,15,.66); min-width:0}
+  .cx-fact .fk{display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; letter-spacing:.04em; color:#6fd39a}
+  .cx-fact .fv{margin-top:3px; font-size:12px; line-height:1.45; font-weight:700; color:#e2fff0; word-break:keep-all; overflow-wrap:anywhere}
+  .cx-detail[data-cat="return"] .cx-fact{border-color:rgba(255,180,84,.18); background:rgba(26,15,4,.5)}
+  .cx-detail[data-cat="return"] .cx-fact .fk{color:#e3a659}
+  .cx-detail[data-cat="return"] .cx-fact .fv{color:#fff0da}
+
+  .cx-cmp{
+    margin-top:6px; padding:8px 11px 9px; border-radius:11px; flex:0 0 auto;
+    border:1px dashed rgba(255,180,84,.48); background:linear-gradient(180deg,rgba(255,170,70,.10),rgba(255,170,70,.04));
+  }
+  .cx-cmp[hidden]{display:none}
+  .cx-cmp-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .cx-cmp-title{font-size:11px; font-weight:800; color:#ffc879; letter-spacing:.02em}
+  .cx-cmp-btn{
+    flex:0 0 auto; padding:6px 10px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,180,84,.65); background:rgba(84,46,10,.8);
+    color:#fff0d8; font-size:11px; font-weight:800; white-space:nowrap;
+    transition:filter .15s, box-shadow .15s, background .15s;
+  }
+  .cx-cmp-btn:hover{filter:brightness(1.15)}
+  .cx-cmp-btn[aria-pressed="true"]{background:linear-gradient(180deg,#c98424,#8a5210); border-color:#ffcf8a; color:#fff8ec; box-shadow:0 0 16px rgba(255,170,70,.35)}
+  .cx-cmp-btn:focus-visible{outline:2px solid #ffb454; outline-offset:2px}
+  .cx-cmp-diff{display:flex; flex-wrap:wrap; gap:5px; margin-top:5px}
+  .cx-cmp-diff span{
+    padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.35;
+    background:rgba(255,170,70,.14); border:1px solid rgba(255,180,84,.32); color:#ffe3bb;
+  }
+
+  .cx-send{
+    margin-top:8px; padding:8px 11px; border-radius:11px; flex:0 0 auto;
+    border:1px dashed rgba(125,255,180,.35); background:rgba(12,58,38,.42);
+    font-size:11.5px; font-weight:700; color:#c9ffe1;
+  }
+  .cx-send[hidden]{display:none}
+  .cx-foot{margin-top:4px; font-size:10px; line-height:1.45; color:#6da389; flex:0 0 auto}
+
   /* ---------- 모바일(세로 화면) ---------- */
   @media (max-width:760px){
     .bar{padding:8px 10px; gap:6px}
@@ -321,6 +483,48 @@
     .tab .tl-full{display:none}
     .tab .tl-short{display:block}
   }
+
+  @media (max-width:760px){
+    #app.is-codex .stage{display:none}
+    #app.is-codex .panel{display:none}
+    #app.is-codex .console{flex:0 0 auto; margin-top:auto}
+    .codex{
+      position:fixed; left:0; right:0; top:var(--cxtop,44px); bottom:var(--cxbot,72px);
+      width:auto; max-width:none; border-radius:0; border-left:0; border-right:0; border-bottom:0;
+      padding:9px 12px 10px; display:block; overflow-y:auto; overflow-x:hidden;
+      transform:translateY(8px); opacity:0;
+    }
+    #app.is-codex .codex{transform:none; opacity:1}
+    .cx-title{gap:6px}
+    .cx-en{font-size:11.5px; letter-spacing:.05em}
+    .cx-draft{font-size:9px; padding:2px 6px}
+    .cx-back{padding:5px 8px; font-size:10.5px}
+    .cx-tabs{gap:6px; margin-top:8px}
+    .cx-tab{padding:7px 4px; font-size:10.5px; gap:5px; border-radius:10px}
+    .cx-tab .cnt{min-width:17px; height:17px; font-size:9.5px; padding:0 4px}
+    .cx-body{display:flex; flex-direction:column; gap:8px; margin-top:8px; flex:none; min-height:0}
+    .cx-list{flex:none; width:auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:0; overflow:visible}
+    .cx-item{flex-direction:column; align-items:center; gap:1px; padding:6px 2px 5px; text-align:center; border-radius:9px}
+    .cx-item .ci-code{font-size:9px}
+    .cx-item .ci-name{display:none}
+    .cx-item .ci-short{display:block; font-size:10px; max-width:100%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .cx-detail{overflow:visible; padding-right:0}
+    .cx-d-name{font-size:15px}
+    .cx-d-latin{font-size:10px}
+    .cx-stage{height:190px; margin-top:6px; gap:6px}
+    .cx-pane{border-radius:10px}
+    .cx-pane .plabel{font-size:8.5px; left:6px; top:5px}
+    .cx-pane .pcap{font-size:9.5px; padding:1px 5px; left:6px; bottom:5px}
+    .cx-facts{gap:5px; margin-top:6px}
+    .cx-fact{padding:6px 8px 7px}
+    .cx-fact .fk{font-size:9.5px}
+    .cx-fact .fv{font-size:11px; line-height:1.4}
+    .cx-cmp{margin-top:6px; padding:8px 9px 9px}
+    .cx-cmp-btn{font-size:10.5px; padding:5px 9px}
+    .cx-cmp-diff span{font-size:10px; padding:2px 7px}
+    .cx-send{font-size:11px; padding:7px 9px}
+    .cx-foot{display:none}
+  }
   @media (max-width:360px){
     .badge i, .badge .face{display:none}
   }
@@ -360,7 +564,7 @@
         <b>한 화면 워크스페이스</b>
         <p>기구를 누르거나 아래 설비 목록을 누르면 그 자리로 부드럽게 확대돼요. 아래 탭으로도 바로 오갈 수 있어요.</p>
         <div class="idx" id="idx"></div>
-        <p class="p-tiny">근무수칙 내용 · 버튼 기능 · 미생물 도감 목록 · 통과·반송 판정 규칙은 아직 정하기 전이에요.</p>
+        <p class="p-tiny">근무수칙 내용 · 버튼 기능 · 통과·반송 판정 규칙은 아직 정하기 전이에요. 미생물 도감은 초안(수정 가능)으로 열려 있어요.</p>
       </div>
       <!-- 기구 선택 시 상세 카드 -->
       <div class="p-detail">
@@ -379,12 +583,55 @@
           <p>아직 세부 내용과 기능은 정하기 전이에요. 다음 단계에서 채울 자리예요.</p>
         </div>
         <div class="p-slot"><span>이 자리에 들어갈 것</span><b id="pSlot"></b></div>
-        <p class="p-foot">근무수칙 내용 · 버튼 기능 · 미생물 도감 목록 · 통과·반송 판정 규칙은 아직 정하기 전이라, 지금은 자리 안내만 있어요.</p>
+        <p class="p-foot">근무수칙 내용 · 버튼 기능 · 통과·반송 판정 규칙은 아직 정하기 전이라, 지금은 자리 안내만 있어요.</p>
       </div>
     </aside>
 
     <nav class="dock" id="dock" aria-label="기구 빠른 이동"></nav>
   </div>
+  <section class="codex" id="codex" aria-label="CRT 미생물 도감" aria-hidden="true">
+    <div class="cx-head">
+      <div class="cx-title">
+        <span class="cx-en">CRT MICROBE CODEX</span>
+        <span class="cx-draft">도감 초안 (수정 가능)</span>
+      </div>
+      <button class="cx-back" id="cxBack" type="button">← 방 전체로</button>
+    </div>
+    <div class="cx-tabs" role="tablist" aria-label="도감 카테고리">
+      <button class="cx-tab" id="cxTabSend" type="button" role="tab" data-cat="send" aria-selected="true">
+        <span>구역 담당 미생물 [보낼 것]</span><span class="cnt" id="cxCntSend">5</span>
+      </button>
+      <button class="cx-tab" id="cxTabReturn" type="button" role="tab" data-cat="return" aria-selected="false">
+        <span>오발송 미생물 [반송할 것]</span><span class="cnt" id="cxCntReturn">5</span>
+      </button>
+    </div>
+    <div class="cx-body">
+      <div class="cx-list" id="cxList" role="group" aria-label="미생물 목록" data-cat="send"></div>
+      <div class="cx-detail" id="cxDetail" data-cat="send">
+        <div class="cx-d-top">
+          <span class="cx-d-code" id="cxCode">S-01</span>
+          <h3 class="cx-d-name" id="cxName">유글레나</h3>
+          <span class="cx-d-latin" id="cxLatin">Euglena</span>
+        </div>
+        <div class="cx-stage" id="cxStage"></div>
+        <div class="cx-facts" id="cxFacts">
+          <div class="cx-fact"><div class="fk">편모/섬모</div><div class="fv" id="cxF1"></div></div>
+          <div class="cx-fact"><div class="fk">핵</div><div class="fv" id="cxF2"></div></div>
+          <div class="cx-fact"><div class="fk">세포막</div><div class="fv" id="cxF3"></div></div>
+          <div class="cx-fact"><div class="fk">움직임</div><div class="fv" id="cxF4"></div></div>
+        </div>
+        <div class="cx-cmp" id="cxCmp" hidden>
+          <div class="cx-cmp-head">
+            <span class="cx-cmp-title" id="cxCmpTitle"></span>
+            <button class="cx-cmp-btn" id="cxCmpBtn" type="button" aria-pressed="false"></button>
+          </div>
+          <div class="cx-cmp-diff" id="cxCmpDiff"></div>
+        </div>
+        <div class="cx-send" id="cxSend"></div>
+        <p class="cx-foot">※ 도감 초안 — 종 이름·특징은 코드 상단 MICROBE_CODEX 배열에서 수정할 수 있어요.</p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <noscript>이 화면은 JavaScript가 필요해요.</noscript>
@@ -490,6 +737,790 @@
   const pSlot = document.getElementById('pSlot');
   const baseTitle = document.title;
 
+  /* ============================================================
+     미생물 도감 CRT 모니터 — 2카테고리 도감 (초안 데이터 + 실시간 Canvas)
+     · 데이터는 아래 MICROBE_CODEX 배열 하나만 수정하면 목록·식별표·애니메이션 키에 반영된다.
+     · status 'send'   = 구역 담당 미생물 [보낼 것]
+     · status 'return' = 오발송 미생물 [반송할 것] (compare: 대응 S-*, diff: 차이 포인트)
+     ============================================================ */
+  const MICROBE_CODEX = [
+    {
+      code: 'S-01', status: 'send', name: '유글레나', short: '유글레나', latin: 'Euglena',
+      facts: {
+        flagella: '앞쪽 긴 편모 1개',
+        nucleus: '중앙 원형 핵 1개',
+        membrane: '매끈한 방추형 펠리클(유연)',
+        movement: '직선 전진 + 느린 파동'
+      }
+    },
+    {
+      code: 'S-02', status: 'send', name: '짚신벌레', short: '짚신벌레', latin: 'Paramecium',
+      facts: {
+        flagella: '전신 균일한 짧은 섬모',
+        nucleus: '타원 대핵 1개 + 작은 소핵 1개',
+        membrane: '매끈한 짚신형 경계',
+        movement: '나선 회전 유영'
+      }
+    },
+    {
+      code: 'S-03', status: 'send', name: '아메바', short: '아메바', latin: 'Amoeba',
+      facts: {
+        flagella: '없음 (위족만 사용)',
+        nucleus: '중앙 둥근 핵 1개',
+        membrane: '둥글고 둔한 위족 3~4개',
+        movement: '느린 점성 이동'
+      }
+    },
+    {
+      code: 'S-04', status: 'send', name: '볼복스 군체', short: '볼복스 군체', latin: 'Volvox',
+      facts: {
+        flagella: '외곽 세포당 쌍편모',
+        nucleus: '내부 구형 딸군체 3개(대칭)',
+        membrane: '정원형 이중 외막',
+        movement: '완만한 시계 방향 자전'
+      }
+    },
+    {
+      code: 'S-05', status: 'send', name: '반달말', short: '반달말', latin: 'Closterium',
+      facts: {
+        flagella: '없음',
+        nucleus: '정중앙 투명 띠 + 단일 핵',
+        membrane: '좌우 대칭 초승달형, 양끝 매끈함',
+        movement: '제자리 미세 진동(정지에 가까움)'
+      }
+    },
+    {
+      code: 'X-01', status: 'return', name: '유글레나? (쌍편모형)', short: '유글레나?', latin: 'Euglena? · biflagellate', compare: 'S-01',
+      diff: ['편모가 앞뒤 양쪽에 2개', '핵이 뒤쪽으로 치우침', '갑자기 멈췄다 역진동'],
+      facts: {
+        flagella: '편모가 앞뒤 양쪽에 2개',
+        nucleus: '뒤쪽으로 치우침',
+        membrane: '방추형(거의 동일)',
+        movement: '갑자기 멈췄다 역진동'
+      }
+    },
+    {
+      code: 'X-02', status: 'return', name: '짚신벌레? (쌍핵형)', short: '짚신벌레?', latin: 'Paramecium? · double macronucleus', compare: 'S-02',
+      diff: ['대핵이 2개로 분열된 듯 겹침', '앞쪽 한 면 섬모 비어 있음', '반시계 급회전 떨림'],
+      facts: {
+        flagella: '앞쪽 한 면 섬모 비어 있음',
+        nucleus: '대핵이 2개로 분열된 듯 겹침',
+        membrane: '비교적 매끈함',
+        movement: '반시계 급회전 떨림'
+      }
+    },
+    {
+      code: 'X-03', status: 'return', name: '아메바? (침상형)', short: '아메바?', latin: 'Amoeba? · spiky', compare: 'S-03',
+      diff: ['위족 끝이 바늘처럼 뾰족(침상 6개 이상)', '핵이 2개처럼 깜빡임', '짧게 경련하며 이동'],
+      facts: {
+        flagella: '없음 (위족만 사용)',
+        nucleus: '핵이 2개처럼 깜빡임',
+        membrane: '톱니형 긴장된 경계 · 위족 끝이 바늘처럼 뾰족(침상 6개 이상)',
+        movement: '짧게 경련하며 이동'
+      }
+    },
+    {
+      code: 'X-04', status: 'return', name: '볼복스? (비대칭 군체)', short: '볼복스?', latin: 'Volvox? · asymmetric', compare: 'S-04',
+      diff: ['외막 한쪽이 찌그러짐', '딸군체가 4개 이상으로 한쪽 몰림', '편모가 불규칙하게 끊김', '반시계로 삐걱거리며 자전'],
+      facts: {
+        flagella: '불규칙하게 끊김',
+        nucleus: '딸군체가 4개 이상으로 한쪽 몰림',
+        membrane: '외막 한쪽이 찌그러짐',
+        movement: '반시계로 삐걱거리며 자전'
+      }
+    },
+    {
+      code: 'X-05', status: 'return', name: '반달말? (결절형)', short: '반달말?', latin: 'Closterium? · nodular', compare: 'S-05',
+      diff: ['양끝이 미세하게 갈라져 있음', '중앙 띠가 사라지고 핵이 한쪽 끝에 치우침', '한쪽 곡면이 각짐', '빠른 수평 왕복 떨림'],
+      facts: {
+        flagella: '없음',
+        nucleus: '중앙 띠가 사라지고 핵이 한쪽 끝에 치우침',
+        membrane: '한쪽 곡면이 각짐 · 양끝이 미세하게 갈라져 있음',
+        movement: '빠른 수평 왕복 떨림'
+      }
+    }
+  ];
+
+  const CX_BY_CODE = {};
+  MICROBE_CODEX.forEach(function(m){ CX_BY_CODE[m.code] = m; });
+
+  const cxEl = document.getElementById('codex');
+  const cxList = document.getElementById('cxList');
+  const cxDetail = document.getElementById('cxDetail');
+  const cxStage = document.getElementById('cxStage');
+  const cxCodeEl = document.getElementById('cxCode');
+  const cxNameEl = document.getElementById('cxName');
+  const cxLatinEl = document.getElementById('cxLatin');
+  const cxF1 = document.getElementById('cxF1'), cxF2 = document.getElementById('cxF2');
+  const cxF3 = document.getElementById('cxF3'), cxF4 = document.getElementById('cxF4');
+  const cxCmp = document.getElementById('cxCmp'), cxCmpTitle = document.getElementById('cxCmpTitle');
+  const cxCmpBtn = document.getElementById('cxCmpBtn'), cxCmpDiff = document.getElementById('cxCmpDiff');
+  const cxSend = document.getElementById('cxSend');
+  const cxTabSend = document.getElementById('cxTabSend'), cxTabReturn = document.getElementById('cxTabReturn');
+  const cxBack = document.getElementById('cxBack');
+  document.getElementById('cxCntSend').textContent = MICROBE_CODEX.filter(function(m){ return m.status === 'send'; }).length;
+  document.getElementById('cxCntReturn').textContent = MICROBE_CODEX.filter(function(m){ return m.status === 'return'; }).length;
+
+  let cxCat = 'send';
+  let cxSel = 'S-01';
+  let cxCompare = false;
+  let cxRunning = false, cxRaf = 0, cxT0 = 0;
+  let cxCanvases = [];
+
+  /* ---------- Canvas 유틸 ---------- */
+  const CX_TAU = Math.PI * 2;
+  function cxClamp01(u){ return u < 0 ? 0 : (u > 1 ? 1 : u); }
+  function cxSmooth(u){ u = cxClamp01(u); return u * u * (3 - 2 * u); }
+  function cxTri(u){ u = u - Math.floor(u); return u < 0.5 ? u * 2 : 2 - u * 2; }
+  function cxAngDiff(a, b){
+    let d = (a - b) % CX_TAU;
+    if (d > Math.PI) d -= CX_TAU;
+    if (d < -Math.PI) d += CX_TAU;
+    return d;
+  }
+  function cxFlagellum(ctx, x, y, ang, len, t, amp, waves, speed, phase){
+    const N = 22;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const wob = Math.sin(u * waves * CX_TAU - t * speed + phase) * amp * Math.pow(u, 0.85);
+      const px = x + Math.cos(ang) * len * u - Math.sin(ang) * wob;
+      const py = y + Math.sin(ang) * len * u + Math.cos(ang) * wob;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  function cxNucleus(ctx, x, y, r, alpha){
+    ctx.save();
+    ctx.globalAlpha = (alpha === undefined ? 1 : Math.max(0, Math.min(1, alpha)));
+    ctx.beginPath(); ctx.arc(x, y, r, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill();
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.34, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(190,255,220,0.82)'; ctx.fill();
+    ctx.restore();
+  }
+  function cxSmoothClosed(ctx, pts){
+    const n = pts.length;
+    ctx.beginPath();
+    ctx.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+    for (let i = 0; i < n; i++) {
+      const c = pts[i], nx = pts[(i + 1) % n];
+      ctx.quadraticCurveTo(c[0], c[1], (c[0] + nx[0]) / 2, (c[1] + nx[1]) / 2);
+    }
+    ctx.closePath();
+  }
+  function cxPolyClosed(ctx, pts){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+  function cxSpindle(ctx, L, hw){
+    ctx.beginPath();
+    ctx.moveTo(L * 0.5, 0);
+    ctx.bezierCurveTo(L * 0.28, -hw * 1.12, -L * 0.18, -hw * 1.05, -L * 0.5, 0);
+    ctx.bezierCurveTo(-L * 0.18, hw * 1.05, L * 0.28, hw * 1.12, L * 0.5, 0);
+    ctx.closePath();
+  }
+
+  /* ---------- 종별 그리기 ---------- */
+  const CX_DRAW = {};
+
+  /* S-01 유글레나: 앞쪽 긴 편모 1개 · 중앙 원형 핵 · 매끈 방추형 · 직선 전진 + 느린 파동 */
+  CX_DRAW['S-01'] = function(ctx, W, H, t, s){
+    const L = s * 0.34, hw = L * 0.20;
+    const ang = -0.42, dx = Math.cos(ang), dy = Math.sin(ang);
+    const span = Math.max((H * 0.5 + L * 0.7) / Math.abs(dy), (W * 0.5 + L * 0.7) / Math.abs(dx));
+    const u = ((t * 0.075) % 1 + 1) % 1;
+    const travel = (u - 0.5) * span;
+    const cx = W * 0.5 + dx * travel, cy = H * 0.5 + dy * travel;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang + Math.sin(t * 1.15) * 0.09);
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxSpindle(ctx, L, hw);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    cxFlagellum(ctx, L * 0.49, 0, 0, L * 1.0, t, L * 0.075, 1.5, 5.2, 0);
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, 0, 0, L * 0.12);
+    ctx.restore();
+  };
+
+  /* X-01 유글레나? (쌍편모형): 편모 앞뒤 2개 · 핵 뒤쪽 치우침 · 방추형 · 갑자기 멈췄다 역진동 */
+  CX_DRAW['X-01'] = function(ctx, W, H, t, s){
+    const L = s * 0.34, hw = L * 0.20;
+    const ang = -0.42, dx = Math.cos(ang), dy = Math.sin(ang);
+    const k = s / 230;
+    const P = 4.2, u = ((t % P) + P) % P;
+    let d, rev = 0;
+    if (u < 1.8) d = 34 * u;
+    else if (u < 2.1) d = 34 * 1.8;
+    else if (u < 3.3) { d = 34 * 1.8 - 51 * (u - 2.1); rev = 1; }
+    else d = 0;
+    d *= k;
+    const jx = rev ? Math.sin(t * 58) * L * 0.028 : 0;
+    const jy = rev ? Math.cos(t * 47) * L * 0.02 : 0;
+    const cx = W * 0.5 + dx * (d - 30.6 * k) + jx;
+    const cy = H * 0.5 + dy * (d - 30.6 * k) + jy;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang + (rev ? Math.sin(t * 46) * 0.05 : Math.sin(t * 1.1) * 0.04));
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxSpindle(ctx, L, hw);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    const sp = rev ? 9.0 : 4.4;
+    cxFlagellum(ctx, L * 0.49, 0, 0, L * 0.88, t, L * 0.075, 1.4, sp, 0);
+    cxFlagellum(ctx, -L * 0.49, 0, Math.PI, L * 0.88, t, L * 0.075, 1.4, sp, 1.7);
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, -L * 0.17, 0, L * 0.115);
+    ctx.restore();
+  };
+
+  /* ---------- 짚신벌레 공통 ---------- */
+  function cxParaPerimeter(L, n, roll){
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const th = i / n * CX_TAU;
+      const x = Math.cos(th) * L * 0.5;
+      const taper = 0.84 + 0.16 * (Math.cos(th) * 0.5 + 0.5);
+      const y = Math.sin(th) * L * 0.235 * taper * roll;
+      pts.push([x, y, th]);
+    }
+    return pts;
+  }
+  function cxCilia(ctx, pts, L, t, gapFn, speed){
+    const n = pts.length;
+    const cl = L * 0.085;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], prev = pts[(i + n - 1) % n], next = pts[(i + 1) % n];
+      if (gapFn && gapFn(p)) continue;
+      let tx = next[0] - prev[0], ty = next[1] - prev[1];
+      const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const nx = ty, ny = -tx;
+      const wave = Math.sin(i * 0.55 - t * (speed || 6.5));
+      const len = cl * (0.85 + 0.28 * wave);
+      const bx = p[0] + nx * len + tx * len * 0.28 * wave;
+      const by = p[1] + ny * len + ty * len * 0.28 * wave;
+      ctx.beginPath(); ctx.moveTo(p[0] + nx * L * 0.02, p[1] + ny * L * 0.02); ctx.lineTo(bx, by); ctx.stroke();
+    }
+  }
+
+  /* S-02 짚신벌레: 전신 균일한 짧은 섬모 · 대핵 1 + 소핵 1 · 매끈한 짚신형 경계 · 나선 회전 유영 */
+  CX_DRAW['S-02'] = function(ctx, W, H, t, s){
+    const L = s * 0.40;
+    const Ax = Math.max(0, Math.min(W * 0.26, W * 0.5 - L * 0.5 - 22));
+    const Ay = Math.max(0, Math.min(H * 0.20, H * 0.5 - L * 0.30 - 22));
+    const w = 0.62;
+    const px = W * 0.5 + Ax * Math.cos(t * w);
+    const py = H * 0.5 + Ay * Math.sin(t * w);
+    const hd = Math.atan2(Ay * Math.cos(t * w), -Ax * Math.sin(t * w));
+    const roll = 1 + 0.14 * Math.sin(t * 2.3);
+    const pts = cxParaPerimeter(L, 64, roll);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(hd + 0.16 * Math.sin(t * 1.4));
+    ctx.lineWidth = Math.max(1.1, s * 0.006);
+    cxCilia(ctx, pts, L, t, null, 6.5);
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxPolyClosed(ctx, pts.map(function(p){ return [p[0], p[1]]; }));
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, L * 0.115, L * 0.072, 0, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(L * 0.055, L * 0.062, L * 0.028, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(190,255,220,0.82)'; ctx.fill();
+    ctx.restore();
+  };
+
+  /* X-02 짚신벌레? (쌍핵형): 대핵 2개 겹침 · 앞쪽 한 면 섬모 비어 있음 · 반시계 급회전 떨림 */
+  CX_DRAW['X-02'] = function(ctx, W, H, t, s){
+    const L = s * 0.40;
+    const spin = -t * 2.1 + 0.16 * Math.sin(t * 23);
+    const px = W * 0.5 + Math.sin(t * 21) * 3 + Math.sin(t * 0.9) * W * 0.06;
+    const py = H * 0.5 + Math.cos(t * 17) * 3 + Math.cos(t * 0.7) * H * 0.04;
+    const pts = cxParaPerimeter(L, 64, 1);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(spin);
+    ctx.lineWidth = Math.max(1.1, s * 0.006);
+    cxCilia(ctx, pts, L, t, function(p){
+      return p[0] > L * 0.03 && p[1] < -L * 0.03;   // 앞쪽 한 면 섬모 비어 있음
+    }, 12);
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxPolyClosed(ctx, pts.map(function(p){ return [p[0], p[1]]; }));
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-L * 0.05, -L * 0.018, L * 0.115, L * 0.072, -0.25, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(L * 0.05, L * 0.022, L * 0.115, L * 0.072, 0.25, 0, CX_TAU);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(L * 0.135, L * 0.085, L * 0.026, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(190,255,220,0.82)'; ctx.fill();
+    ctx.restore();
+  };
+
+  /* ---------- 아메바 공통 ---------- */
+  function cxAmoebaPts(cx, cy, s, t, spiky, jx, jy, jitterAmt){
+    const R0 = s * (spiky ? 0.15 : 0.165);
+    const N = 150;
+    const pts = [];
+    const nLobes = spiky ? 7 : 4;
+    const baseA = t * (spiky ? 0.08 : 0.12);
+    const lobes = [];
+    for (let i = 0; i < nLobes; i++) {
+      const a = baseA + i * CX_TAU / nLobes +
+        (spiky ? 0.05 * Math.sin(t * 3.1 + i * 1.7) : 0.30 * Math.sin(t * 0.33 + i * 1.9));
+      let amp = spiky ? 0.62 : 0.42;
+      if (!spiky && i === 3) amp *= 0.5 + 0.5 * Math.sin(t * 0.42 + 1.2);   // 4번째 위족은 서서히 나타났다 사라짐
+      if (spiky) amp *= 0.82 + 0.18 * Math.sin(t * 5.3 + i * 2.1);
+      lobes.push({ a: a, amp: amp });
+    }
+    const halfw = spiky ? 0.17 : 0.62;
+    for (let i = 0; i < N; i++) {
+      const th = i / N * CX_TAU;
+      let best = 0;
+      for (let j = 0; j < lobes.length; j++) {
+        const d = cxAngDiff(th, lobes[j].a);
+        let f;
+        if (spiky) f = Math.max(0, 1 - Math.abs(d) / halfw);
+        else {
+          const u = Math.abs(d) / halfw;
+          f = u < 1 ? Math.pow(Math.cos(u * Math.PI * 0.5), 2) : 0;
+        }
+        if (f * lobes[j].amp > best) best = f * lobes[j].amp;
+      }
+      let r = R0 * (0.74 + best);
+      if (spiky) r += R0 * 0.045 * Math.sin(th * 26 + t * 9) * (0.6 + 0.4 * Math.sin(t * 6));
+      let x = cx + jx + Math.cos(th) * r;
+      let y = cy + jy + Math.sin(th) * r;
+      if (jitterAmt) {
+        x += Math.sin(t * 43 + i) * jitterAmt;
+        y += Math.cos(t * 39 + i * 0.7) * jitterAmt;
+      }
+      pts.push([x, y]);
+    }
+    return { pts: pts, R0: R0 };
+  }
+
+  /* S-03 아메바: 위족만 사용 · 중앙 둥근 핵 1개 · 둥글고 둔한 위족 3~4개 · 느린 점성 이동 */
+  CX_DRAW['S-03'] = function(ctx, W, H, t, s){
+    const dx = Math.sin(t * 0.30) * s * 0.045;
+    const dy = Math.sin(t * 0.23 + 1.0) * s * 0.032;
+    const o = cxAmoebaPts(W * 0.5, H * 0.5, s, t, false, dx, dy, 0);
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    cxSmoothClosed(ctx, o.pts);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, W * 0.5 + dx * 0.35, H * 0.5 + dy * 0.35, o.R0 * 0.24);
+  };
+
+  /* X-03 아메바? (침상형): 침상 6개 이상 뾰족 · 핵 2개처럼 깜빡임 · 톱니형 경계 · 짧게 경련하며 이동 */
+  CX_DRAW['X-03'] = function(ctx, W, H, t, s){
+    const P = 1.35, u = t / P, k0 = Math.floor(u), f = u - k0;
+    const prog = f < 0.24 ? cxSmooth(f / 0.24) : 1;
+    const step = k0 + prog;
+    const tb = cxTri(step / 4 + 0.25);
+    const dx = (tb - 0.5) * s * 0.42;
+    const dy = Math.sin(step * Math.PI * 0.5) * s * 0.13;
+    const jer = f < 0.24 ? 1 : 0;
+    const o = cxAmoebaPts(W * 0.5, H * 0.5, s, t, true, dx, dy, s * (0.0035 + (jer ? 0.006 : 0.0015)));
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    cxPolyClosed(ctx, o.pts);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    const a = 0.5 + 0.5 * Math.sin(t * 4.4), b = 0.5 - 0.5 * Math.sin(t * 4.4);
+    cxNucleus(ctx, W * 0.5 + dx - o.R0 * 0.26, H * 0.5 + dy - o.R0 * 0.08, o.R0 * 0.19, 0.22 + 0.78 * a);
+    cxNucleus(ctx, W * 0.5 + dx + o.R0 * 0.26, H * 0.5 + dy + o.R0 * 0.08, o.R0 * 0.19, 0.22 + 0.78 * b);
+  };
+
+  /* S-04 볼복스 군체: 외곽 세포당 쌍편모 · 내부 딸군체 3개 대칭 · 정원형 이중 외막 · 완만한 시계 방향 자전 */
+  CX_DRAW['S-04'] = function(ctx, W, H, t, s){
+    const R = s * 0.235, cx = W * 0.5, cy = H * 0.5;
+    const rot = t * 0.32;
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, CX_TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.88, 0, CX_TAU); ctx.stroke();
+    const nCells = 16;
+    ctx.lineWidth = Math.max(1, s * 0.0055);
+    for (let i = 0; i < nCells; i++) {
+      const a = rot + i / nCells * CX_TAU;
+      const px = cx + Math.cos(a) * R * 0.94, py = cy + Math.sin(a) * R * 0.94;
+      cxFlagellum(ctx, px, py, a - 0.14, R * 0.24, t, R * 0.035, 0.9, 4.2, i * 0.8);
+      cxFlagellum(ctx, px, py, a + 0.14, R * 0.24, t, R * 0.035, 0.9, 4.2, i * 0.8 + 1.4);
+      ctx.beginPath(); ctx.arc(px, py, R * 0.052, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(170,255,205,0.75)'; ctx.fill();
+    }
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    for (let i = 0; i < 3; i++) {
+      const a = rot + i / 3 * CX_TAU + Math.PI / 2;
+      const px = cx + Math.cos(a) * R * 0.48, py = cy + Math.sin(a) * R * 0.48;
+      const rr = R * 0.18;
+      ctx.beginPath(); ctx.arc(px, py, rr, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(125,255,180,0.14)'; ctx.fill(); ctx.stroke();
+      for (let j = 0; j < 3; j++) {
+        const b = a * 1.6 + j * CX_TAU / 3;
+        ctx.beginPath(); ctx.arc(px + Math.cos(b) * rr * 0.45, py + Math.sin(b) * rr * 0.45, Math.max(1.1, rr * 0.12), 0, CX_TAU);
+        ctx.fillStyle = 'rgba(190,255,220,0.62)'; ctx.fill();
+      }
+    }
+  };
+
+  /* X-04 볼복스? (비대칭 군체): 외막 찌그러짐 · 딸군체 4개 이상 몰림 · 편모 불규칙 끊김 · 반시계 삐걱 자전 */
+  CX_DRAW['X-04'] = function(ctx, W, H, t, s){
+    const R = s * 0.235, cx = W * 0.5, cy = H * 0.5;
+    const rot = -(t * 0.34 + 0.10 * Math.sin(t * 2.7) + 0.035 * Math.sin(t * 13.0));
+    const dent = -0.75;
+    function rim(a){
+      const d = cxAngDiff(a, dent);
+      return R * (1 - 0.17 * Math.exp(-(d * d) / (0.42 * 0.42)));
+    }
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    for (let side = 0; side < 2; side++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = i / 96 * CX_TAU;
+        const rr = rim(a) - side * R * 0.11;
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.lineWidth = Math.max(1, s * 0.0055);
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      const a0 = rot + i / n * CX_TAU;
+      const rr = rim(a0) * 0.94;
+      const px = cx + Math.cos(a0) * rr, py = cy + Math.sin(a0) * rr;
+      const fl = R * (0.13 + 0.10 * ((i * 7) % 4) / 3);
+      if (i % 5 !== 1 && i % 5 !== 3 && i % 4 !== 2) {
+        cxFlagellum(ctx, px, py, a0 - 0.2, fl, t, R * 0.03, 0.55, 3.1, i * 1.3);
+        cxFlagellum(ctx, px, py, a0 + 0.16, fl * 0.7, t, R * 0.03, 0.55, 3.1, i * 1.3 + 1.1);
+      } else if (i % 4 === 2) {
+        ctx.beginPath();
+        ctx.moveTo(px + Math.cos(a0) * 2, py + Math.sin(a0) * 2);
+        ctx.lineTo(px + Math.cos(a0 + 0.3) * R * 0.11, py + Math.sin(a0 + 0.3) * R * 0.11);
+        ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(px, py, R * 0.05, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(170,255,205,0.72)'; ctx.fill();
+    }
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    const daughters = [
+      { off: -0.52, rad: 0.30, size: 0.145 },
+      { off: -0.20, rad: 0.58, size: 0.135 },
+      { off: 0.08, rad: 0.40, size: 0.165 },
+      { off: 0.36, rad: 0.60, size: 0.125 },
+      { off: 0.58, rad: 0.33, size: 0.15 }
+    ];
+    const base = rot + 2.5;
+    daughters.forEach(function(d){
+      const a = base + d.off;
+      const rr = R * d.rad;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      const z = R * d.size;
+      ctx.beginPath(); ctx.arc(px, py, z, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(125,255,180,0.14)'; ctx.fill(); ctx.stroke();
+      for (let j = 0; j < 3; j++) {
+        const b = a * 1.7 + j * CX_TAU / 3;
+        ctx.beginPath(); ctx.arc(px + Math.cos(b) * z * 0.42, py + Math.sin(b) * z * 0.42, Math.max(1, z * 0.14), 0, CX_TAU);
+        ctx.fillStyle = 'rgba(190,255,220,0.62)'; ctx.fill();
+      }
+    });
+  };
+
+  /* ---------- 반달말 공통 ---------- */
+  function cxCrescent(s){
+    const Rc = s * 0.54, phim = 0.62, Wm = s * 0.09;
+    const cy0 = Rc * (1 - Math.cos(phim)) * 0.5;
+    const N = 40;
+    const outer = [], inner = [], cen = [];
+    for (let i = 0; i <= N; i++) {
+      const a = -phim + 2 * phim * i / N;
+      const px = Rc * Math.sin(a), py = Rc - Rc * Math.cos(a) - cy0;
+      const nx = Math.sin(a), ny = -Math.cos(a);
+      const w = Wm * Math.pow(Math.max(0, Math.cos(a / phim * Math.PI * 0.5)), 0.72);
+      cen.push({ x: px, y: py, a: a, w: w, nx: nx, ny: ny });
+      outer.push([px + nx * w, py + ny * w]);
+      inner.push([px - nx * w, py - ny * w]);
+    }
+    return { outer: outer, inner: inner, cen: cen, Rc: Rc, phim: phim, Wm: Wm, N: N };
+  }
+  function cxCenAt(c, a){
+    const u = (a + c.phim) / (2 * c.phim) * c.N;
+    const i = Math.max(0, Math.min(c.N, Math.round(u)));
+    return c.cen[i];
+  }
+
+  /* S-05 반달말: 편모 없음 · 정중앙 투명 띠 + 단일 핵 · 좌우 대칭 초승달형 매끈한 양끝 · 제자리 미세 진동 */
+  CX_DRAW['S-05'] = function(ctx, W, H, t, s){
+    const c = cxCrescent(s);
+    const dx = Math.sin(t * 6.7) * s * 0.004, dy = Math.sin(t * 5.3) * s * 0.003;
+    ctx.save();
+    ctx.translate(W * 0.5 + dx, H * 0.5 + s * 0.042 + dy);
+    ctx.rotate(Math.sin(t * 1.8) * 0.02);
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    const pts = c.outer.concat(c.inner.slice(1, -1).reverse());
+    cxSmoothClosed(ctx, pts);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.save();
+    ctx.lineWidth = Math.max(1.1, s * 0.006);
+    ctx.setLineDash([Math.max(2, s * 0.018), Math.max(2, s * 0.014)]);
+    [-0.15, 0.15].forEach(function(a){
+      const p = cxCenAt(c, a);
+      ctx.beginPath();
+      ctx.moveTo(p.x + p.nx * p.w, p.y + p.ny * p.w);
+      ctx.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w);
+      ctx.stroke();
+    });
+    ctx.restore();
+    const mid = cxCenAt(c, 0);
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, mid.x, mid.y, s * 0.034);
+    ctx.restore();
+  };
+
+  /* X-05 반달말? (결절형): 양끝 갈라짐 · 중앙 띠 없음·핵 치우침 · 한쪽 곡면 각짐 · 빠른 수평 왕복 떨림 */
+  CX_DRAW['X-05'] = function(ctx, W, H, t, s){
+    const c = cxCrescent(s);
+    const dx = Math.sin(t * 15.0) * s * 0.032, dy = Math.sin(t * 11.0) * s * 0.004;
+    ctx.save();
+    ctx.translate(W * 0.5 + dx, H * 0.5 + s * 0.042 + dy);
+    ctx.rotate(Math.sin(t * 15.0 + 0.7) * 0.035);
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    const outer = c.outer;
+    ctx.beginPath();
+    ctx.moveTo(outer[0][0], outer[0][1]);
+    for (let i = 1; i < outer.length - 1; i++) {
+      const mx = (outer[i][0] + outer[i + 1][0]) / 2, my = (outer[i][1] + outer[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(outer[i][0], outer[i][1], mx, my);
+    }
+    ctx.lineTo(outer[outer.length - 1][0], outer[outer.length - 1][1]);
+    [0.28, 0.0, -0.28].forEach(function(a){
+      const p = cxCenAt(c, a);
+      ctx.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.lineWidth = Math.max(1.4, s * 0.0075);
+    [1, -1].forEach(function(sgn){
+      const a = sgn * c.phim;
+      const ang = sgn > 0 ? a : Math.atan2(-Math.sin(c.phim), -Math.cos(c.phim));
+      const cy0 = c.Rc * (1 - Math.cos(c.phim)) * 0.5;
+      const px = c.Rc * Math.sin(a), py = c.Rc - c.Rc * Math.cos(a) - cy0;
+      const el = s * 0.055;
+      [-0.26, 0.26].forEach(function(sp){
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(ang + sp) * el, py + Math.sin(ang + sp) * el);
+        ctx.stroke();
+      });
+    });
+    const nuk = cxCenAt(c, -0.40);
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, nuk.x, nuk.y, s * 0.032);
+    ctx.restore();
+  };
+
+  /* ---------- CRT 현미경 화면 그리기 ---------- */
+  function cxDrawScene(ctx, W, H, t, code){
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.08, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+    g.addColorStop(0, '#0c3320');
+    g.addColorStop(0.65, '#061c11');
+    g.addColorStop(1, '#020c07');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110,255,175,0.075)';
+    ctx.lineWidth = 1;
+    const cell = Math.max(24, Math.round(Math.min(W, H) / 6));
+    for (let x = (W % cell) / 2; x < W; x += cell) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = (H % cell) / 2; y < H; y += cell) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+    const s = Math.min(W, H);
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#82ffb9';
+    ctx.shadowColor = 'rgba(90,255,160,0.9)';
+    ctx.shadowBlur = Math.max(5, s * 0.022);
+    const fn = CX_DRAW[code];
+    if (fn) fn(ctx, W, H, t, s);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.17)';
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(110,255,175,' + (0.018 + 0.012 * Math.sin(t * 31)).toFixed(4) + ')';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(150,255,200,0.45)'; ctx.lineWidth = 1.5;
+    const bk = Math.max(7, s * 0.05), m = 6;
+    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function(c){
+      ctx.beginPath(); ctx.moveTo(c[0] + c[2] * bk, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3] * bk); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /* ---------- 도감 UI ---------- */
+  function cxSetupCanvas(){
+    cxCanvases.forEach(function(o){
+      const r = o.canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+      if (o.w !== w || o.h !== h || o.dpr !== dpr) {
+        o.w = w; o.h = h; o.dpr = dpr;
+        o.canvas.width = Math.round(w * dpr);
+        o.canvas.height = Math.round(h * dpr);
+        o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (o.lastT === undefined) { o.lastT = 0; cxDrawScene(o.ctx, o.w, o.h, 0, o.key); }
+      }
+    });
+  }
+  function cxTick(){
+    if (!cxRunning) return;
+    const t = (performance.now() - cxT0) / 1000;
+    for (let i = 0; i < cxCanvases.length; i++) {
+      const o = cxCanvases[i];
+      if (!o.w || !o.h) continue;
+      cxDrawScene(o.ctx, o.w, o.h, t, o.key);
+    }
+    cxRaf = requestAnimationFrame(cxTick);
+  }
+  function cxBuildPane(key, kind, label, cap){
+    const pane = document.createElement('div');
+    pane.className = 'cx-pane';
+    pane.dataset.kind = kind;
+    pane.dataset.code = key;
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-label', cap + ' 실시간 현미경 애니메이션');
+    pane.appendChild(cv);
+    const lb = document.createElement('span'); lb.className = 'plabel'; lb.textContent = label; pane.appendChild(lb);
+    if (cap) { const cp = document.createElement('span'); cp.className = 'pcap'; cp.textContent = cap; pane.appendChild(cp); }
+    return { pane: pane, canvas: cv };
+  }
+  function cxRenderList(){
+    cxList.dataset.cat = cxCat;
+    cxList.innerHTML = '';
+    MICROBE_CODEX.filter(function(m){ return m.status === cxCat; }).forEach(function(m){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cx-item' + (m.code === cxSel ? ' on' : '');
+      b.dataset.code = m.code;
+      b.setAttribute('aria-pressed', m.code === cxSel ? 'true' : 'false');
+      b.innerHTML = '<span class="ci-code">' + m.code + '</span><span class="ci-name">' + m.name + '</span><span class="ci-short">' + (m.short || m.name) + '</span>';
+      b.addEventListener('click', function(){
+        if (cxSel === m.code) return;
+        cxSel = m.code;
+        cxCompare = false;
+        cxRenderList();
+        cxRenderDetail();
+      });
+      cxList.appendChild(b);
+    });
+  }
+  function cxUpdateTabs(){
+    cxTabSend.setAttribute('aria-selected', cxCat === 'send' ? 'true' : 'false');
+    cxTabReturn.setAttribute('aria-selected', cxCat === 'return' ? 'true' : 'false');
+  }
+  function cxRenderDetail(){
+    const m = CX_BY_CODE[cxSel];
+    if (!m) return;
+    const isRet = m.status === 'return';
+    cxDetail.dataset.cat = m.status;
+    cxList.dataset.cat = cxCat;
+    cxCodeEl.textContent = m.code;
+    cxNameEl.textContent = m.name;
+    cxLatinEl.textContent = m.latin;
+    cxF1.textContent = m.facts.flagella;
+    cxF2.textContent = m.facts.nucleus;
+    cxF3.textContent = m.facts.membrane;
+    cxF4.textContent = m.facts.movement;
+    cxSend.hidden = isRet;
+    if (!isRet) cxSend.textContent = '구역 담당 미생물 [보낼 것] — 이 구역으로 보낼 정상 도감 초안이에요.';
+    if (isRet && m.compare) {
+      const target = CX_BY_CODE[m.compare];
+      cxCmp.hidden = false;
+      cxCmpTitle.textContent = '비교 대상 ' + target.code + ' ' + target.name + ' · 차이 포인트';
+      cxCmpBtn.textContent = cxCompare ? '대조 보기 끄기' : ('정상(' + target.code + ')과 나란히 보기');
+      cxCmpBtn.setAttribute('aria-pressed', cxCompare ? 'true' : 'false');
+      cxCmpDiff.innerHTML = '';
+      m.diff.forEach(function(d){
+        const sp = document.createElement('span'); sp.textContent = d; cxCmpDiff.appendChild(sp);
+      });
+    } else {
+      cxCmp.hidden = true;
+      cxCompare = false;
+    }
+    cxStage.innerHTML = '';
+    cxCanvases = [];
+    const panes = [];
+    if (isRet && m.compare && cxCompare) {
+      const target = CX_BY_CODE[m.compare];
+      panes.push({ key: target.code, kind: 'send', label: '정상 · ' + target.code, cap: target.name });
+      panes.push({ key: m.code, kind: 'return', label: '오발송 · ' + m.code, cap: m.name });
+    } else {
+      panes.push({ key: m.code, kind: m.status, label: (isRet ? '오발송 · ' : '정상 · ') + m.code, cap: m.name + ' · ' + m.latin });
+    }
+    panes.forEach(function(p){
+      const o = cxBuildPane(p.key, p.kind, p.label, p.cap);
+      cxStage.appendChild(o.pane);
+      cxCanvases.push({ canvas: o.canvas, ctx: o.canvas.getContext('2d'), key: p.key, w: 0, h: 0, dpr: 0 });
+    });
+    cxSetupCanvas();
+  }
+  function cxSetCat(cat){
+    if (cxCat === cat) return;
+    cxCat = cat;
+    cxCompare = false;
+    const first = MICROBE_CODEX.find(function(m){ return m.status === cat; });
+    cxSel = first ? first.code : cxSel;
+    cxUpdateTabs();
+    cxRenderList();
+    cxRenderDetail();
+  }
+  function cxCycle(dir){
+    const arr = MICROBE_CODEX.filter(function(m){ return m.status === cxCat; });
+    let i = arr.findIndex(function(m){ return m.code === cxSel; });
+    i = (i + dir + arr.length) % arr.length;
+    if (!arr[i] || arr[i].code === cxSel) return;
+    cxSel = arr[i].code;
+    cxCompare = false;
+    cxRenderList();
+    cxRenderDetail();
+  }
+  function cxResize(){
+    const barEl = document.querySelector('.bar');
+    const b = barEl ? barEl.getBoundingClientRect() : { bottom: 44 };
+    const d = dock.getBoundingClientRect();
+    cxEl.style.setProperty('--cxtop', Math.round(b.bottom) + 'px');
+    cxEl.style.setProperty('--cxbot', Math.max(0, Math.round(window.innerHeight - d.top + 6)) + 'px');
+    cxSetupCanvas();
+  }
+  function cxOpen(){
+    cxEl.setAttribute('aria-hidden', 'false');
+    cxUpdateTabs();
+    cxRenderList();
+    cxRenderDetail();
+    cxResize();
+    if (!cxRunning) {
+      cxRunning = true;
+      cxT0 = performance.now();
+      cxRaf = requestAnimationFrame(cxTick);
+    }
+  }
+  function cxClose(){
+    cxRunning = false;
+    if (cxRaf) cancelAnimationFrame(cxRaf);
+    cxRaf = 0;
+    cxEl.setAttribute('aria-hidden', 'true');
+  }
+  cxTabSend.addEventListener('click', function(){ cxSetCat('send'); });
+  cxTabReturn.addEventListener('click', function(){ cxSetCat('return'); });
+  cxBack.addEventListener('click', function(){ if (current) goBack(); });
+  cxCmpBtn.addEventListener('click', function(){
+    cxCompare = !cxCompare;
+    cxRenderDetail();
+  });
+
   /* ---------- 상태 ---------- */
   let base = { vw: 0, vh: 0, w0: 0, h0: 0, ox: 0, oy: 0 };
   let view = { k: 1, tx: 0, ty: 0 };
@@ -592,7 +1623,7 @@
     const vw = base.vw, vh = base.vh, ox = base.ox, oy = base.oy;
     // 확대 상태(데스크톱)에서는 패널·도크 뒤쪽까지 장면을 밀 수 있어야
     // 화면 가장자리 설비도 가려지지 않고 보이는 영역 가운데로 온다.
-    const rr = (!isMobile && current) ? ((panel.offsetWidth || 340) + 34) : 0;
+    const rr = (!isMobile && current) ? (app.classList.contains('is-codex') ? (cxEl.offsetWidth + 28) : ((panel.offsetWidth || 340) + 34)) : 0;
     const rb = (!isMobile && current) ? 84 : 0;
     const aw = Math.max(160, vw - rr), ah = Math.max(160, vh - rb);
     const sw = v.k * base.w0, sh = v.k * base.h0;
@@ -616,7 +1647,7 @@
   function focusArea(){
     const vw = base.vw, vh = base.vh;
     if (isMobile) return { x: 0, y: 6, w: vw, h: Math.max(160, vh - 12) };
-    const pw = (panel.offsetWidth || 340) + 18 + 20;
+    const pw = app.classList.contains('is-codex') ? (cxEl.offsetWidth + 28 + 10) : ((panel.offsetWidth || 340) + 18 + 20);
     return { x: 0, y: 6, w: Math.max(240, vw - pw), h: Math.max(180, vh - 6 - 82) };
   }
 
@@ -627,8 +1658,9 @@
     const cx = ((bb.x + bb.w / 2) / 100) * base.w0;
     const cy = ((bb.y + bb.h / 2) / 100) * base.h0;
     const a = focusArea();
-    const fW = isMobile ? 0.86 : 0.62;
-    const fH = isMobile ? 0.78 : 0.78;
+    const cxOpenNow = app.classList.contains('is-codex');
+    const fW = isMobile ? 0.86 : (cxOpenNow ? 0.92 : 0.62);
+    const fH = isMobile ? 0.78 : (cxOpenNow ? 0.82 : 0.78);
     let k = Math.min((a.w * fW) / fw, (a.h * fH) / fh);
     k = Math.max(1.08, Math.min(isMobile ? 4.4 : 2.7, k));
     // 화면 좌표 = base.ox + tx + k * 로컬좌표 → 설비 중심이 영역 한가운데 오도록
@@ -693,6 +1725,9 @@
     current = id;
     app.classList.add('is-selected');
     app.dataset.current = id;
+    const wantCodex = (id === 'monitor');
+    app.classList.toggle('is-codex', wantCodex);
+    if (wantCodex) cxOpen(); else cxClose();
     updatePanel(ins);
     updateActive();
     measure();               // 패널 내용이 바뀌면 무대 높이가 달라질 수 있어 다시 잰다
@@ -706,7 +1741,9 @@
     hideTip();
     current = null;
     app.classList.remove('is-selected');
+    app.classList.remove('is-codex');
     app.dataset.current = '';
+    cxClose();
     document.title = baseTitle;
     updateActive();
     measure();
@@ -791,6 +1828,7 @@
     if (!current) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
+      if (app.classList.contains('is-codex')) { cxCycle(e.key === 'ArrowRight' ? 1 : -1); return; }
       let i = LIST.findIndex(function(x){ return x.id === current; });
       i = (i + (e.key === 'ArrowRight' ? 1 : -1) + LIST.length) % LIST.length;
       select(LIST[i].id);
@@ -805,6 +1843,7 @@
     else view = { k: 1, tx: 0, ty: 0 };
     applyView(false);
     hideTip();
+    if (app.classList.contains('is-codex')) cxResize();
   }
   window.addEventListener('resize', function(){
     cancelAnimationFrame(rafId);
