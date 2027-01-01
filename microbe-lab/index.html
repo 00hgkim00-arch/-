@@ -807,6 +807,114 @@
   @media (max-width:360px){
     .badge i, .badge .face{display:none}
   }
+
+  /* ---------- 캠페인 오버레이 (즉시 게임오버 · 해고 통지서 · 일차 정산 · 5일 완주) ---------- */
+  .end-ov{
+    position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center;
+    padding:16px; background:rgba(4,6,3,.82); backdrop-filter:blur(3px);
+    overflow:hidden;
+  }
+  .end-ov[hidden]{display:none}
+  /* 게임오버·정산 중에도 상단 HUD(N일차·k/5)는 가려지지 않게 위에 유지 */
+  #app.has-overlay .hud{z-index:71}
+  .end-card{
+    position:relative; width:min(620px, 100%); max-height:100%;
+    display:flex; flex-direction:column; gap:9px;
+    padding:17px 22px 16px; border-radius:16px; overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 100% at 50% 0%, #2c3320 0%, #191d13 55%, #0e110a 100%);
+    border:1px solid rgba(242,182,95,.42);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 30px 70px rgba(0,0,0,.78), inset 0 0 60px rgba(0,0,0,.35);
+    color:#f0e7cf; font-size:12.5px;
+  }
+  .end-card::before{content:""; position:absolute; inset:6px; border:1px solid rgba(242,182,95,.16); border-radius:11px; pointer-events:none}
+  .end-card > *{position:relative}
+  .end-card[data-kind="instant"]{
+    border-color:rgba(255,90,80,.75);
+    background:radial-gradient(120% 100% at 50% 0%, #3a1512 0%, #1e0c0a 55%, #0d0605 100%);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 30px 70px rgba(0,0,0,.8), 0 0 60px rgba(255,50,40,.20), inset 0 0 70px rgba(255,40,30,.12);
+    animation:endAlarm 1.5s ease-in-out infinite;
+  }
+  @keyframes endAlarm{50%{box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 30px 70px rgba(0,0,0,.8), 0 0 80px rgba(255,50,40,.42), inset 0 0 80px rgba(255,40,30,.2)}}
+  .end-head{display:flex; justify-content:space-between; gap:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:800; letter-spacing:.07em; color:#c9b27d; flex:0 0 auto; flex-wrap:wrap}
+  .end-card[data-kind="instant"] .end-head{color:#ffb0a6}
+  .end-stampwrap{display:flex; justify-content:center; margin:1px 0 0; flex:0 0 auto}
+  .end-stamp{
+    display:inline-block; padding:4px 14px 3px; border:3px solid #ff7a6e; border-radius:6px;
+    color:#ff8f84; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:clamp(17px,4.6vw,26px); font-weight:900; letter-spacing:.1em;
+    transform:rotate(-4deg); opacity:.94; text-shadow:0 0 14px rgba(255,80,70,.45);
+    box-shadow:0 0 0 1px rgba(255,120,110,.25), inset 0 0 12px rgba(255,80,70,.18);
+  }
+  .end-card[data-kind="fired"] .end-stamp{border-color:#f2b65f; color:#ffcf85; text-shadow:0 0 14px rgba(242,182,95,.4); box-shadow:0 0 0 1px rgba(242,182,95,.25), inset 0 0 12px rgba(242,182,95,.15)}
+  .end-card[data-kind="clear"] .end-stamp, .end-card[data-kind="victory"] .end-stamp{border-color:#8dffbd; color:#9dffc8; text-shadow:0 0 14px rgba(90,255,160,.4); box-shadow:0 0 0 1px rgba(125,255,180,.25), inset 0 0 12px rgba(90,255,160,.14)}
+  .end-title{margin:0; text-align:center; font-size:22px; font-weight:900; letter-spacing:-.01em; color:#fff6e2; flex:0 0 auto}
+  .end-lead{margin:0; text-align:center; font-size:12px; line-height:1.5; color:#cdbf9f; flex:0 0 auto; word-break:keep-all}
+  .end-lead b{color:#ffd38a}
+  .end-box{border:1px solid rgba(242,182,95,.24); background:rgba(6,8,5,.5); border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:5px; overflow-y:auto; min-height:0; flex:0 1 auto}
+  .end-card[data-kind="instant"] .end-box{border-color:rgba(255,110,100,.45); background:rgba(30,6,5,.55)}
+  .eb-row{display:flex; gap:9px; font-size:12px; line-height:1.5; flex:0 0 auto}
+  .eb-k{flex:0 0 78px; font-size:10.5px; font-weight:800; letter-spacing:.03em; color:#c7a566}
+  .end-card[data-kind="instant"] .eb-k{color:#ff9f93}
+  .eb-v{flex:1 1 auto; min-width:0; color:#f3ead4; font-weight:600; word-break:keep-all; overflow-wrap:anywhere}
+  .eb-v b{font-family:ui-monospace,Menlo,Consolas,monospace; color:#ffd38a}
+  .eb-v.danger{color:#ff8f84; font-weight:800}
+  .eb-v em{font-style:normal; color:#bfae8a; font-weight:600}
+  .end-reasons{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px; flex:0 0 auto}
+  .end-reasons li{padding:8px 11px; border-radius:9px; border:1px solid rgba(255,120,100,.5); background:rgba(120,24,18,.36); color:#ffd9cf; font-size:12.5px; font-weight:800; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere}
+  .end-reasons li::before{content:"▸ "; color:#ff9a8c}
+  .end-srow{display:flex; align-items:center; gap:7px; padding:5px 7px; border-radius:8px; background:rgba(255,255,255,.035); border:1px solid rgba(242,182,95,.12); font-size:11.5px; line-height:1.3; flex:0 0 auto}
+  .es-no{flex:0 0 auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; font-weight:800; color:#cdb887}
+  .es-code{flex:0 0 auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; font-weight:800; color:#ffd38a; padding:1px 5px; border-radius:5px; border:1px solid rgba(242,182,95,.3)}
+  .es-name{flex:1 1 auto; min-width:0; color:#eee2c6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .es-act{flex:0 1 auto; color:#a99b7a; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:44%}
+  .es-tag{flex:0 0 auto; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:800; white-space:nowrap}
+  .es-tag.ok{background:rgba(90,255,160,.15); color:#8dffbd; border:1px solid rgba(125,255,180,.35)}
+  .es-tag.wrong{background:rgba(255,70,70,.18); color:#ffa196; border:1px solid rgba(255,110,100,.45)}
+  .end-note{margin:0; font-size:11px; line-height:1.5; color:#b3a583; text-align:center; flex:0 0 auto; word-break:keep-all}
+  .end-note b{color:#ffd38a}
+  .end-actions{display:flex; gap:8px; margin-top:2px; flex:0 0 auto}
+  .end-btn{flex:1 1 0; min-width:0; padding:11px 8px; border-radius:11px; cursor:pointer; font-size:12.5px; font-weight:800; line-height:1.25; border:1px solid rgba(242,182,95,.5); color:#fff6e2; transition:filter .15s, transform .1s}
+  .end-btn:hover{filter:brightness(1.15)}
+  .end-btn:active{transform:translateY(1px)}
+  .end-btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .end-btn.primary{background:linear-gradient(180deg,#a3732a,#6b4a16); border-color:rgba(242,182,95,.85)}
+  .end-btn.ghost{background:rgba(16,16,10,.6); border-color:rgba(242,182,95,.28); color:#e2d5b8}
+  .end-card[data-kind="instant"] .end-btn.primary{background:linear-gradient(180deg,#a82424,#661010); border-color:#ff8a8a}
+  .end-card[data-kind="victory"] .end-btn.primary, .end-card[data-kind="clear"] .end-btn.primary{background:linear-gradient(180deg,#1f8a5a,#0d5a38); border-color:#6dffb0}
+  .end-days{display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:6px; overflow-y:auto; min-height:0}
+  .end-day{padding:7px 8px 8px; border-radius:10px; border:1px solid rgba(242,182,95,.18); background:rgba(255,255,255,.03)}
+  .ed-head{display:flex; justify-content:space-between; gap:6px; font-size:10.5px; font-weight:800; color:#e8d9b8; margin-bottom:4px}
+  .ed-head span{color:#a99b7a; font-weight:700}
+  .ed-chips{display:flex; flex-wrap:wrap; gap:3px}
+  .ed-chip{padding:2px 5px; border-radius:5px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:9.5px; font-weight:800; border:1px solid rgba(125,255,180,.3); background:rgba(20,80,52,.35); color:#c9ffe1; white-space:nowrap}
+  .ed-chip.wrong{border-color:rgba(255,110,100,.45); background:rgba(120,24,18,.4); color:#ffc2b8}
+  .end-totals{display:flex; gap:6px; flex:0 0 auto}
+  .end-totals div{flex:1 1 0; text-align:center; padding:6px 4px; border-radius:9px; background:rgba(6,8,5,.5); border:1px solid rgba(242,182,95,.18)}
+  .end-totals b{display:block; font-size:16px; font-weight:900; color:#ffd38a; font-family:ui-monospace,Menlo,Consolas,monospace; line-height:1.2}
+  .end-totals span{font-size:9.5px; font-weight:700; color:#a99b7a}
+
+  @media (max-width:760px){
+    .end-ov{padding:10px}
+    .end-card{padding:13px 14px 12px; gap:7px; border-radius:14px}
+    .end-head{font-size:9px}
+    .end-stamp{font-size:19px; padding:3px 11px 2px; border-width:2px}
+    .end-title{font-size:19px}
+    .end-lead{font-size:11.5px}
+    .eb-k{flex-basis:64px; font-size:10px}
+    .eb-row{font-size:11.5px; gap:7px}
+    .end-srow{font-size:11px; gap:5px; padding:4px 6px}
+    .es-act{max-width:36%}
+    .end-reasons li{font-size:11.5px; padding:7px 9px}
+    .end-note{font-size:10.5px}
+    .end-btn{padding:10px 6px; font-size:11.5px}
+    .end-days{grid-template-columns:1fr 1fr}
+    .end-day{padding:6px 7px 7px}
+    .ed-chip{font-size:9px; padding:1px 4px}
+    .end-totals b{font-size:14px}
+    .hud-pill{font-size:10px; padding:4px 7px; gap:4px}
+    .hud{gap:4px; padding:5px 8px 6px}
+  }
   noscript{position:fixed; inset:0; display:grid; place-items:center; background:#070905; z-index:99; padding:24px; text-align:center}
 </style>
 </head>
@@ -826,6 +934,7 @@
   </header>
 
   <div class="hud" id="hud" aria-label="관찰 상태">
+    <span class="hud-pill" id="hudDay"><span class="hd" aria-hidden="true"></span><span id="hudDayText">1일차 · 0/5</span></span>
     <span class="hud-pill" id="hudSample"><span class="hd" aria-hidden="true"></span><span id="hudSampleText">샘플 대기</span></span>
     <span class="hud-pill" id="hudButton"><span class="hd" aria-hidden="true"></span><span id="hudButtonText">비상 버튼 OFF</span></span>
     <span class="hud-pill" id="hudScore"><span class="hd" aria-hidden="true"></span><span id="hudScoreText">정확 0 · 오판 0</span></span>
@@ -915,6 +1024,8 @@
       </div>
     </div>
   </section>
+
+  <div class="end-ov" id="endOv" role="dialog" aria-modal="true" aria-label="근무 결과" hidden></div>
 </div>
 
 <noscript>이 화면은 JavaScript가 필요해요.</noscript>
@@ -2207,8 +2318,30 @@
   /* ============================================================
      한 판 루프 상태 — 샘플 · 정체불명의 버튼 · 판정
      ============================================================ */
-  let sample = null;          // { no, code }
-  let sampleSeq = 0;
+  /* ---- 5일차 캠페인 상태 ---- */
+  const DAYS_TOTAL = 5;
+  const SAMPLES_PER_DAY = 5;
+  // 일차별 샘플 배분: S(구역 담당) / X(오발송) / U(정체불명) — 매 일차 U 최소 1개
+  const DAY_COMPOSITION = [
+    { S: 2, X: 2, U: 1 },
+    { S: 2, X: 2, U: 1 },
+    { S: 2, X: 1, U: 2 },
+    { S: 1, X: 2, U: 2 },
+    { S: 1, X: 2, U: 2 }
+  ];
+  const POOL_S = MICROBE_CODEX.filter(function(m){ return m.status === 'send'; }).map(function(m){ return m.code; });
+  const POOL_X = MICROBE_CODEX.filter(function(m){ return m.status === 'return'; }).map(function(m){ return m.code; });
+  const POOL_U = UNKNOWN_SPECIES.map(function(m){ return m.code; });
+
+  let day = 1;                // 1..5
+  let dayQueue = [];          // 이번 일차에 나올 샘플 5개 [{code, pattern}]
+  let dayLog = [];            // 이번 일차 판정 기록
+  let campaignLog = [];       // 지난 일차들의 확정 기록
+  let usedByDay = {};         // 일차별 사용한 코드 (직전 일차와 같은 종 피하기)
+  let lastJudgedCode = '';    // 직전 판정 종 (다음 일차 첫 샘플과 겹치지 않게)
+  let statsAtDayStart = { ok: 0, wrong: 0 };
+  let overlay = null;         // 진행 중인 결과 오버레이 (게임오버·정산·클리어)
+  let sample = null;          // { no, code, serialPattern, ... }
   let lastSampleCode = '';
   let stats = { ok: 0, wrong: 0 };
   let result = null;          // 마지막 판정 결과 카드
@@ -2238,7 +2371,52 @@
   };
 
   function on(id, ev, fn){ const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
-  function sampleLabel(s){ return s ? ('#' + String(s.no).padStart(3, '0')) : ''; }
+  function padNo(no){ return '#' + String(no).padStart(3, '0'); }
+  function sampleLabel(s){ return s ? padNo(s.no) : ''; }
+  function escHtml(t){ return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function shuffleArr(arr){
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function pickCodes(pool, n, prevUsed, nowUsed){
+    const avail = pool.filter(function(c){ return !nowUsed[c]; });
+    const fresh = avail.filter(function(c){ return !prevUsed[c]; });
+    const src = shuffleArr((fresh.length >= n ? fresh : avail).slice());
+    const out = [];
+    for (let i = 0; i < n && i < src.length; i++) { out.push(src[i]); nowUsed[src[i]] = true; }
+    return out;
+  }
+  function buildDayQueue(dayNo){
+    const comp = DAY_COMPOSITION[dayNo - 1];
+    const prevUsed = usedByDay[dayNo - 1] || {};
+    const nowUsed = {};
+    const sCodes = pickCodes(POOL_S, comp.S, prevUsed, nowUsed);
+    const xCodes = pickCodes(POOL_X, comp.X, prevUsed, nowUsed);
+    const uCodes = pickCodes(POOL_U, comp.U, prevUsed, nowUsed);
+    const items = [];
+    sCodes.forEach(function(c){ items.push({ code: c, pattern: null }); });
+    xCodes.forEach(function(c){ items.push({ code: c, pattern: null }); });
+    // 정체불명 일련번호 패턴: 1~3일차는 오타/감식 불가, 4~5일차는 위장 일치(serial_match) 1개 포함
+    let uPatterns;
+    if (dayNo <= 3) {
+      uPatterns = shuffleArr(['serial_typo', 'serial_fail']).slice(0, comp.U);
+    } else {
+      uPatterns = shuffleArr(['serial_match', Math.random() < 0.5 ? 'serial_typo' : 'serial_fail']);
+    }
+    uCodes.forEach(function(c, i){ items.push({ code: c, pattern: uPatterns[i] || 'serial_typo' }); });
+    shuffleArr(items);
+    // 직전에 판정한 종이 맨 앞에 오지 않게 자리 바꿈
+    if (lastJudgedCode && items.length > 1 && items[0].code === lastJudgedCode) {
+      for (let j = 1; j < items.length; j++) {
+        if (items[j].code !== lastJudgedCode) { const t = items[0]; items[0] = items[j]; items[j] = t; break; }
+      }
+    }
+    usedByDay[dayNo] = nowUsed;
+    return items;
+  }
   function expectedAction(sp){
     return sp.status === 'send' ? 'send' : (sp.status === 'return' ? 'return' : 'buttonReturn');
   }
@@ -2246,18 +2424,6 @@
     if (sp.status === 'unknown') return sp.reveal;
     if (sp.status === 'return') return '도감 ' + sp.code + ' — ' + sp.diff.join(' · ') + '.';
     return '도감 ' + sp.code + ' — ' + sp.facts.flagella + ' / ' + sp.facts.nucleus + ' / ' + sp.facts.membrane + '.';
-  }
-  function pickSampleCode(){
-    const r = Math.random();
-    const cat = r < 0.35 ? 'send' : (r < 0.70 ? 'return' : 'unknown');
-    let pool;
-    if (cat === 'send') pool = MICROBE_CODEX.filter(function(m){ return m.status === 'send'; });
-    else if (cat === 'return') pool = MICROBE_CODEX.filter(function(m){ return m.status === 'return'; });
-    else pool = UNKNOWN_SPECIES;
-    let cand = pool.filter(function(m){ return m.code !== lastSampleCode; });
-    if (!cand.length) cand = pool;
-    const pick = cand[Math.floor(Math.random() * cand.length)];
-    return pick.code;
   }
   function makeTypoSerial(serial){
     const idxs = [];
@@ -2272,8 +2438,8 @@
     return serial.slice(0, i) + rep + serial.slice(i + 1);
   }
   function makeSample(code, forcePattern){
-    sampleSeq += 1;
     const sp = SPECIES[code];
+    const no = dayLog.length + 1;
     let serialPattern = null, typoSerial = null;
     if (sp.status === 'unknown') {
       serialPattern = (forcePattern && SERIAL_PATTERNS.indexOf(forcePattern) >= 0)
@@ -2283,7 +2449,7 @@
     clearTimeout(scanTimer);
     lastSampleCode = code;
     sample = {
-      no: sampleSeq, code: code,
+      no: no, code: code,
       serialPattern: serialPattern, typoSerial: typoSerial,
       scan: 'unscanned', serial: null
     };
@@ -2295,9 +2461,16 @@
     return sample;
   }
   function receiveSample(forceCode, forcePattern){
+    if (overlay) return null;              // 게임오버·정산 화면 중에는 불가
     if (sample) return sample;             // 이미 보유 중이면 중복 수령 금지
-    const code = (forceCode && SPECIES[forceCode]) ? forceCode : pickSampleCode();
-    makeSample(code, forcePattern);
+    if (dayLog.length >= SAMPLES_PER_DAY) return null;  // 일차 5개 소진 → 정산 먼저
+    if (forceCode && SPECIES[forceCode]) {
+      makeSample(forceCode, forcePattern);
+    } else {
+      const item = dayQueue[dayLog.length];
+      if (!item) return null;
+      makeSample(item.code, item.pattern);
+    }
     refreshAll();
     return sample;
   }
@@ -2382,30 +2555,261 @@
     } catch (e) { /* 무음 환경 무시 */ }
   }
   function judge(action){
-    if (!sample) return;
+    if (!sample || overlay) return;
     const sp = SPECIES[sample.code];
     const exp = expectedAction(sp);
     const ok = action === exp;
+    const no = sample.no;
+    const serialNote = serialReasonOf(sample);
     if (ok) stats.ok += 1; else stats.wrong += 1;
+
+    // 규칙 05 — 해고 / 즉시 게임오버 판정
+    let firedReason = null, memo = null, instant = false;
+    if (sp.status === 'unknown') {
+      if (action !== 'buttonReturn') instant = true;              // 정체불명 오처리 → 즉시 게임오버
+    } else if (sp.status === 'return') {
+      if (action === 'send') firedReason = '샘플 ' + padNo(no) + ' — 오발송(' + sp.code + ') 통과 처리';
+      else if (action === 'buttonReturn') memo = '오판(절차 착오) — 오발송에 버튼+반송 사용';  // 해고 사유 아님
+    } else if (sp.status === 'send') {
+      if (action === 'return') firedReason = '샘플 ' + padNo(no) + ' — 구역 담당(' + sp.code + ') 반송 처리';
+      else if (action === 'buttonReturn') firedReason = '샘플 ' + padNo(no) + ' — 구역 담당(' + sp.code + ') 버튼+반송 처리';
+    }
+
+    let why;
+    if (ok) why = '정확 — ' + RULE_TEXT[exp] + ' 대상이에요. ' + ACTION_LABEL[exp] + ' 처리에 맞아요.';
+    else if (instant) why = '오판 — 이 샘플은 도감에 없는 정체불명이에요. 정체불명은 반드시 버튼+반송으로 처리해야 해요.';
+    else if (memo) why = '오판(절차 착오) — 이 샘플은 ' + RULE_TEXT[exp] + ' 대상이에요. 일반 반송이 맞아요.';
+    else why = '오판 — 이 샘플은 ' + RULE_TEXT[exp] + ' 대상이었어요. (' + ACTION_LABEL[action] + ' 처리함)';
+
     result = {
       ok: ok,
-      no: sample.no,
+      no: no,
       action: action,
       actionLabel: ACTION_LABEL[action],
       code: sp.code,
       name: sp.name,
+      short: sp.short || sp.name,
+      status: sp.status,
       diff: diffLineOf(sp),
-      serialNote: serialReasonOf(sample),
-      why: ok
-        ? ('정확 — ' + RULE_TEXT[exp] + ' 대상이에요. ' + ACTION_LABEL[exp] + ' 처리에 맞아요.')
-        : ('오판 — 이 샘플은 ' + RULE_TEXT[exp] + ' 대상이었어요. (' + ACTION_LABEL[action] + ' 처리함)')
+      serialNote: serialNote,
+      why: why,
+      instant: instant,
+      firedReason: firedReason,
+      memo: memo
     };
+    const entry = {
+      no: no, code: sp.code, name: sp.name, short: sp.short || sp.name, status: sp.status,
+      action: action, actionLabel: ACTION_LABEL[action], ok: ok, expected: exp,
+      firedReason: firedReason, memo: memo, instant: instant,
+      serialNote: serialNote, diff: diffLineOf(sp)
+    };
+    dayLog.push(entry);
+    lastJudgedCode = sp.code;
     clearTimeout(scanTimer);
     sample = null;
     coverOpen = false;
     buttonArmed = false;
-    beep(ok ? 1240 : 220, ok ? 0.09 : 0.24);
+    if (instant) {
+      beep(160, 0.36);
+      setOverlay({ type: 'gameover_instant', day: day, entry: entry, result: result, sp: sp });
+    } else {
+      beep(ok ? 1240 : 220, ok ? 0.09 : 0.24);
+    }
     refreshAll();
+  }
+
+  /* ============================================================
+     캠페인 진행 — 일차 마감/해고/즉시 게임오버/클리어 오버레이
+     ============================================================ */
+  const endOvEl = document.getElementById('endOv');
+
+  function setOverlay(ov){
+    overlay = ov;
+    updateHud();
+    renderOverlay();
+  }
+
+  function clearTransient(){
+    clearTimeout(scanTimer);
+    sample = null;
+    result = null;
+    coverOpen = false;
+    buttonArmed = false;
+    mxStop();
+  }
+
+  function beginDay(dayNo){
+    day = dayNo;
+    dayLog = [];
+    dayQueue = buildDayQueue(dayNo);
+    statsAtDayStart = { ok: stats.ok, wrong: stats.wrong };
+    clearTransient();
+    overlay = null;
+    renderOverlay();
+    refreshAll();
+    select('intake');
+  }
+
+  function retryDay(){
+    if (!overlay) return;
+    stats = { ok: statsAtDayStart.ok, wrong: statsAtDayStart.wrong };
+    beginDay(day);
+  }
+
+  function nextDay(){
+    if (!overlay || overlay.type !== 'day_clear') return;
+    campaignLog.push(dayLog.slice());
+    beginDay(day + 1);
+  }
+
+  function restartCampaign(){
+    campaignLog = [];
+    usedByDay = {};
+    lastJudgedCode = '';
+    stats = { ok: 0, wrong: 0 };
+    beginDay(1);
+  }
+
+  function finalizeDay(){
+    if (overlay) return;
+    if (dayLog.length < SAMPLES_PER_DAY) return;
+    const reasons = dayLog.filter(function(e){ return !!e.firedReason; }).map(function(e){ return e.firedReason; });
+    if (reasons.length) {
+      beep(150, 0.4);
+      setOverlay({ type: 'gameover_fired', day: day, reasons: reasons, log: dayLog.slice() });
+    } else if (day === DAYS_TOTAL) {
+      beep(1320, 0.15);
+      setOverlay({ type: 'campaign_clear', day: day, days: campaignLog.concat([dayLog.slice()]) });
+    } else {
+      beep(1180, 0.12);
+      setOverlay({ type: 'day_clear', day: day, log: dayLog.slice() });
+    }
+  }
+
+  function dayStats(log){
+    let ok = 0;
+    log.forEach(function(e){ if (e.ok) ok += 1; });
+    return { ok: ok, wrong: log.length - ok };
+  }
+
+  function summaryRowsHTML(log){
+    return log.map(function(e){
+      const tag = e.ok ? '정확' : (e.instant ? '즉시 게임오버' : (e.memo ? '오판(절차 착오)' : '오판'));
+      return '<div class="end-srow" data-no="' + e.no + '" data-code="' + escHtml(e.code) + '">' +
+        '<span class="es-no">' + padNo(e.no) + '</span>' +
+        '<span class="es-code">' + escHtml(e.code) + '</span>' +
+        '<span class="es-name">' + escHtml(e.short) + '</span>' +
+        '<span class="es-act">' + escHtml(e.actionLabel) + '</span>' +
+        '<span class="es-tag ' + (e.ok ? 'ok' : 'wrong') + '">' + tag + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function overlayHTML(ov){
+    if (ov.type === 'gameover_instant') {
+      const e = ov.entry, sp = ov.sp;
+      const actText = e.action === 'send' ? '보내기 (구역 통과) — 정체불명 통과 처리' : '반송하기 (오발송) — 비상 버튼 미사용';
+      const mimic = SPECIES[sp.mimic];
+      return '<div class="end-card" data-kind="instant" data-type="gameover_instant">' +
+        '<div class="end-head"><span>격리 검사실 보안 단말 · ' + ov.day + '일차 · 샘플 ' + padNo(e.no) + '</span><span>CASE NO. CB-' + ov.day + '-' + String(e.no).padStart(2, '0') + '</span></div>' +
+        '<div class="end-stampwrap"><div class="end-stamp">CONTAINMENT BREACH</div></div>' +
+        '<h2 class="end-title">즉시 게임오버</h2>' +
+        '<p class="end-lead">도감에 없는 <b>정체불명 샘플</b>을 잘못 처리했습니다. 격리 경보가 발령되었습니다.</p>' +
+        '<div class="end-box">' +
+          '<div class="eb-row"><span class="eb-k">실제 정체</span><span class="eb-v"><b>' + escHtml(sp.code) + '</b> ' + escHtml(sp.name) + ' <em>(' + escHtml(mimic.code) + ' ' + escHtml(mimic.name) + ' 위장)</em></span></div>' +
+          '<div class="eb-row"><span class="eb-k">처리 선택</span><span class="eb-v danger">' + escHtml(actText) + '</span></div>' +
+          '<div class="eb-row"><span class="eb-k">결정적 차이</span><span class="eb-v">' + escHtml(sp.reveal) + '</span></div>' +
+          '<div class="eb-row"><span class="eb-k">일련번호 감식</span><span class="eb-v">' + escHtml(e.serialNote) + '</span></div>' +
+        '</div>' +
+        '<p class="end-note">정체불명은 반드시 <b>정체불명의 버튼 + 반송</b>으로 처리해야 합니다.</p>' +
+        '<div class="end-actions">' +
+          '<button type="button" class="end-btn ghost" data-act="restart">처음부터 다시 (1일차)</button>' +
+          '<button type="button" class="end-btn primary" data-act="retry">이 일차 다시</button>' +
+        '</div>' +
+      '</div>';
+    }
+    if (ov.type === 'gameover_fired') {
+      const st = dayStats(ov.log);
+      return '<div class="end-card" data-kind="fired" data-type="gameover_fired">' +
+        '<div class="end-head"><span>격리 검사실 인사위원회 · ' + ov.day + '일차 마감</span><span>DOC NO. HR-' + ov.day + 'D-' + String(ov.log.length * 11 + ov.day * 7).padStart(3, '0') + '</span></div>' +
+        '<div class="end-stampwrap"><div class="end-stamp">DISMISSED</div></div>' +
+        '<h2 class="end-title">해고 통지서</h2>' +
+        '<p class="end-lead">' + ov.day + '일차 근무 중 아래의 중대한 처리 오류가 확인되어 <b>해고</b>되었습니다.</p>' +
+        '<ol class="end-reasons">' + ov.reasons.map(function(r){ return '<li>' + escHtml(r) + '</li>'; }).join('') + '</ol>' +
+        '<div class="end-box">' + summaryRowsHTML(ov.log) + '</div>' +
+        '<p class="end-note">이번 일차 성적: 정확 ' + st.ok + ' · 오판 ' + st.wrong + ' — 오발송 통과와 구역 담당 반송은 일차가 끝날 때 해고로 이어집니다.</p>' +
+        '<div class="end-actions">' +
+          '<button type="button" class="end-btn ghost" data-act="restart">처음부터 다시 (1일차)</button>' +
+          '<button type="button" class="end-btn primary" data-act="retry">이 일차 다시</button>' +
+        '</div>' +
+      '</div>';
+    }
+    if (ov.type === 'day_clear') {
+      const st = dayStats(ov.log);
+      return '<div class="end-card" data-kind="clear" data-type="day_clear">' +
+        '<div class="end-head"><span>격리 검사실 근무 기록 · ' + ov.day + '일차 마감</span><span>SHIFT REPORT ' + ov.day + '/' + DAYS_TOTAL + '</span></div>' +
+        '<div class="end-stampwrap"><div class="end-stamp">DAY CLEAR</div></div>' +
+        '<h2 class="end-title">' + ov.day + '일차 근무 완료</h2>' +
+        '<p class="end-lead">오늘의 샘플 5개를 모두 처리했습니다. <b>해고 사유 없음</b>.</p>' +
+        '<div class="end-box">' + summaryRowsHTML(ov.log) + '</div>' +
+        '<p class="end-note">오늘 성적: 정확 ' + st.ok + ' · 오판 ' + st.wrong + ' · 누적 정확 ' + stats.ok + ' · 오판 ' + stats.wrong + '</p>' +
+        '<div class="end-actions">' +
+          '<button type="button" class="end-btn primary" data-act="nextday">' + (ov.day + 1) + '일차 시작 →</button>' +
+        '</div>' +
+      '</div>';
+    }
+    if (ov.type === 'campaign_clear') {
+      const total = ov.days.reduce(function(acc, log){ return acc + log.length; }, 0);
+      const all = [].concat.apply([], ov.days);
+      const st = dayStats(all);
+      const dayBlocks = ov.days.map(function(log, i){
+        const ds = dayStats(log);
+        const chips = log.map(function(e){
+          return '<span class="ed-chip ' + (e.ok ? 'ok' : 'wrong') + '">' + padNo(e.no) + ' ' + escHtml(e.code) + '</span>';
+        }).join('');
+        return '<div class="end-day"><div class="ed-head"><b>' + (i + 1) + '일차</b><span>정확 ' + ds.ok + ' · 오판 ' + ds.wrong + '</span></div><div class="ed-chips">' + chips + '</div></div>';
+      }).join('');
+      return '<div class="end-card" data-kind="victory" data-type="campaign_clear">' +
+        '<div class="end-head"><span>격리 검사실 최종 근무 기록 · ' + DAYS_TOTAL + '일차 마감</span><span>CAMPAIGN COMPLETE</span></div>' +
+        '<div class="end-stampwrap"><div class="end-stamp">DAY CLEAR</div></div>' +
+        '<h2 class="end-title">5일 근무 완료</h2>' +
+        '<p class="end-lead">' + total + '개 샘플을 모두 처리하고 ' + DAYS_TOTAL + '일차 근무를 무사히 마쳤습니다.</p>' +
+        '<div class="end-days">' + dayBlocks + '</div>' +
+        '<div class="end-totals">' +
+          '<div><b>' + total + '</b><span>총 샘플</span></div>' +
+          '<div><b>' + st.ok + '</b><span>정확</span></div>' +
+          '<div><b>' + st.wrong + '</b><span>오판</span></div>' +
+          '<div><b>0</b><span>해고</span></div>' +
+        '</div>' +
+        '<div class="end-actions">' +
+          '<button type="button" class="end-btn primary" data-act="restart">처음부터 다시</button>' +
+        '</div>' +
+      '</div>';
+    }
+    return '';
+  }
+
+  function renderOverlay(){
+    if (!endOvEl) return;
+    if (!overlay) {
+      endOvEl.hidden = true;
+      endOvEl.innerHTML = '';
+      app.classList.remove('has-overlay');
+      return;
+    }
+    endOvEl.innerHTML = overlayHTML(overlay);
+    endOvEl.hidden = false;
+    app.classList.add('has-overlay');
+    Array.prototype.forEach.call(endOvEl.querySelectorAll('.end-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        const act = btn.dataset.act;
+        if (act === 'restart') restartCampaign();
+        else if (act === 'retry') retryDay();
+        else if (act === 'nextday') nextDay();
+      });
+    });
+    const focusBtn = endOvEl.querySelector('.end-btn.primary') || endOvEl.querySelector('.end-btn');
+    if (focusBtn) { try { focusBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
   function openCover(){ coverOpen = true; refreshAll(); }
   function closeCover(){ coverOpen = false; buttonArmed = false; refreshAll(); }
@@ -2423,6 +2827,10 @@
   }
 
   function updateHud(){
+    const hd = document.getElementById('hudDayText');
+    if (hd) hd.textContent = day + '일차 · ' + dayLog.length + '/' + SAMPLES_PER_DAY;
+    const hdp = document.getElementById('hudDay');
+    if (hdp) hdp.classList.toggle('has-sample', dayLog.length >= SAMPLES_PER_DAY);
     const hs = document.getElementById('hudSample');
     const ht = document.getElementById('hudSampleText');
     if (sample) { ht.textContent = '샘플 ' + sampleLabel(sample); hs.classList.add('has-sample'); }
@@ -2475,9 +2883,15 @@
         '<div class="wk-row"><button type="button" class="wk-btn ghost small" id="wkGoReturn">반송구로 가기</button>' +
         '<button type="button" class="wk-btn ghost small" id="wkGoButton2">정체불명 버튼</button></div>';
     } else if (result) {
-      html += '<div class="wk-status"><span class="wk-tag">판정 완료</span>' +
-        '<p>방금 판정을 마쳤어요. 다음 샘플을 받아 이어서 관찰하세요.</p></div>' +
-        '<button type="button" class="wk-btn primary" id="wkReceive">샘플 받기</button>';
+      if (dayLog.length >= SAMPLES_PER_DAY) {
+        html += '<div class="wk-status"><span class="wk-tag">일차 마감 대기</span>' +
+          '<p>이번 일차 샘플 5개를 모두 처리했어요. 일차 정산을 확인하세요.</p></div>' +
+          '<button type="button" class="wk-btn primary" id="wkSummary">' + day + '일차 마감 · 정산 보기</button>';
+      } else {
+        html += '<div class="wk-status"><span class="wk-tag">판정 완료</span>' +
+          '<p>방금 판정을 마쳤어요. 다음 샘플을 받아 이어서 관찰하세요.</p></div>' +
+          '<button type="button" class="wk-btn primary" id="wkReceive">샘플 받기</button>';
+      }
     } else {
       html += '<div class="wk-status"><span class="wk-tag">투입구 대기</span>' +
         '<p>철제 셔터가 열려 있어요. 샘플을 받으면 코드 번호만 표시되고 종 이름은 알려 주지 않아요.</p></div>' +
@@ -2485,6 +2899,7 @@
     }
     pWork.innerHTML = html;
     on('wkReceive', 'click', function(){ receiveSample(); });
+    on('wkSummary', 'click', finalizeDay);
     on('btnScan', 'click', startSerialScan);
     on('wkGoMicro', 'click', function(){ select('microscope'); });
     on('wkGoReturn', 'click', function(){ select('return'); });
@@ -2585,17 +3000,22 @@
   function renderReturn(){
     if (result) {
       const cls = result.ok ? 'ok' : 'wrong';
+      const dayDone = result.no >= SAMPLES_PER_DAY || dayLog.length >= SAMPLES_PER_DAY;
+      const verdict = result.ok ? '정확' : (result.memo ? '오판(절차 착오)' : '오판');
       pWork.innerHTML =
         '<div class="wk-result ' + cls + '" id="resultCard">' +
-          '<div class="wr-head"><span class="wr-verdict">' + (result.ok ? '정확' : '오판') + '</span>' +
+          '<div class="wr-head"><span class="wr-verdict">' + verdict + '</span>' +
             '<span class="wr-act">선택: ' + result.actionLabel + '</span></div>' +
           '<p class="wr-ident"><b>' + result.code + '</b> ' + result.name + '</p>' +
           '<p class="wr-diff">' + result.diff + '</p>' +
           '<p class="wr-serial" id="wrSerial">' + (result.serialNote || '') + '</p>' +
           '<p class="wr-why">' + result.why + '</p>' +
         '</div>' +
-        '<button type="button" class="wk-btn primary" id="wkNext">다음 샘플 받기</button>';
-      on('wkNext', 'click', function(){ receiveSample(); select('microscope'); });
+        '<button type="button" class="wk-btn primary" id="wkNext">' + (dayDone ? (day + '일차 마감 · 정산 보기') : '다음 샘플 받기') + '</button>';
+      on('wkNext', 'click', function(){
+        if (dayDone) finalizeDay();
+        else { receiveSample(); select('microscope'); }
+      });
       return;
     }
     if (!sample) {
@@ -2646,8 +3066,13 @@
           '<li class="warn"><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">04</span><div>' +
             '<b>일련번호 감식</b>' +
             '<span>도감 공식 번호와 <u>한 글자라도 틀리거나</u> <u>감식 불가</u>가 뜨면 → <u>정체불명</u>으로 보고 <u>정체불명의 버튼</u>을 누른 뒤 반송</span></div></li>' +
+          '<li class="warn"><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">05</span><div>' +
+            '<b>근무 일정 및 해고 규정</b>' +
+            '<span>총 <u>5일차</u>, 하루 <u>5개 샘플</u> 처리</span>' +
+            '<span><u>정체불명</u> 오처리 시 → <u>즉시 게임오버</u></span>' +
+            '<span><u>오발송</u> 통과 · <u>구역 담당</u> 반송 시 → <u>일차 종료 후 해고</u></span></div></li>' +
         '</ol>'+
-        '<p class="rp-foot">세부 수칙·징계/할당량 기준은 다음 단계에서 추가 예정</p>' +
+        '<p class="rp-foot">필요 시 수칙을 더 추가할 수 있어요</p>' +
       '</div>';
   }
 
@@ -2663,11 +3088,27 @@
         } : null,
         lastSampleCode: lastSampleCode,
         stats: { ok: stats.ok, wrong: stats.wrong },
+        statsAtDayStart: { ok: statsAtDayStart.ok, wrong: statsAtDayStart.wrong },
         coverOpen: coverOpen,
         buttonArmed: buttonArmed,
         result: result ? {
-          ok: result.ok, code: result.code, name: result.name, action: result.action,
-          actionLabel: result.actionLabel, diff: result.diff, serialNote: result.serialNote, why: result.why
+          ok: result.ok, no: result.no, code: result.code, name: result.name, action: result.action,
+          actionLabel: result.actionLabel, diff: result.diff, serialNote: result.serialNote, why: result.why,
+          instant: !!result.instant, firedReason: result.firedReason || null, memo: result.memo || null
+        } : null,
+        day: day,
+        daysTotal: DAYS_TOTAL,
+        samplesPerDay: SAMPLES_PER_DAY,
+        dayDone: dayLog.length,
+        dayPlan: dayQueue.map(function(q){ return { code: q.code, pattern: q.pattern }; }),
+        dayLog: dayLog.map(function(e){
+          return { no: e.no, code: e.code, name: e.name, status: e.status, action: e.action, ok: e.ok, instant: !!e.instant, firedReason: e.firedReason || null, memo: e.memo || null };
+        }),
+        campaignDays: campaignLog.length,
+        overlay: overlay ? {
+          type: overlay.type, day: overlay.day,
+          reasons: overlay.reasons || null,
+          days: overlay.days ? overlay.days.map(function(log){ return log.length; }) : null
         } : null,
         zoom: mxZoom,
         pan: { x: Math.round(mxPan.x), y: Math.round(mxPan.y) },
@@ -2679,14 +3120,18 @@
     },
     receiveSample: function(){ return receiveSample(); },
     forceSample: function(code, pattern){
-      if (!SPECIES[code]) return null;
-      makeSample(code, pattern);
+      if (!SPECIES[code] || overlay) return null;
+      makeSample(code, pattern && SERIAL_PATTERNS.indexOf(pattern) >= 0 ? pattern : undefined);
       refreshAll();
       return sample;
     },
     startSerialScan: function(){ startSerialScan(); },
     judge: function(action){ judge(action); },
-    select: function(id){ select(id); }
+    select: function(id){ select(id); },
+    finalizeDay: function(){ finalizeDay(); },
+    retryDay: function(){ retryDay(); },
+    nextDay: function(){ nextDay(); },
+    restartCampaign: function(){ restartCampaign(); }
   };
 
   /* ---------- 상태 ---------- */
@@ -2991,6 +3436,7 @@
 
   /* ---------- 키보드 ---------- */
   window.addEventListener('keydown', function(e){
+    if (overlay) return;                     // 게임오버·정산 오버레이 중에는 키 조작 잠금
     if (e.key === 'Escape') {
       if (current) { e.preventDefault(); goBack(); }
       return;
@@ -3028,6 +3474,8 @@
   /* ---------- 시작 ---------- */
   buildDom();
   measure();
+  dayQueue = buildDayQueue(1);
+  statsAtDayStart = { ok: 0, wrong: 0 };
   updateHud();
   cxUpdateSampleChip();
   // 터치 기기는 처음부터 위치 표시를 켜 둔다
