@@ -169,7 +169,8 @@
   .console{display:contents}
 
   .panel{
-    position:absolute; z-index:26; top:74px; right:18px; width:340px;
+    position:absolute; z-index:26; top:92px; right:18px; width:380px;
+    max-height:calc(100% - 184px); overflow-y:auto; scrollbar-width:thin;
     padding:18px 18px 15px; border-radius:20px;
     background:linear-gradient(180deg,rgba(27,27,18,.94),rgba(13,13,8,.96));
     border:1px solid rgba(242,182,95,.3);
@@ -260,7 +261,7 @@
   /* ---------- CRT 미생물 도감 오버레이 ---------- */
   .codex{
     --ph:#7dffb4; --ph-hi:#b6ffd6; --ph-dim:#5cc08d; --ph-line:rgba(125,255,180,.30);
-    position:absolute; z-index:28; top:58px; right:16px; bottom:82px; width:744px;
+    position:absolute; z-index:28; top:var(--cxtop,90px); right:16px; bottom:82px; width:744px;
     display:flex; flex-direction:column; min-height:0;
     padding:14px 16px 12px; border-radius:18px;
     background:radial-gradient(120% 90% at 50% 0%, rgba(14,58,38,.55) 0%, rgba(3,18,12,.96) 58%, rgba(2,10,6,.98) 100%);
@@ -419,6 +420,225 @@
   .cx-send[hidden]{display:none}
   .cx-foot{margin-top:4px; font-size:10px; line-height:1.45; color:#6da389; flex:0 0 auto}
 
+  /* ---------- 상단 HUD 상태 배지 ---------- */
+  .hud{
+    position:relative; z-index:30; flex:0 0 auto;
+    display:flex; align-items:center; gap:6px;
+    padding:6px 16px 7px;
+    background:rgba(8,9,6,.72);
+    border-bottom:1px solid rgba(242,182,95,.10);
+    overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  }
+  .hud::-webkit-scrollbar{display:none}
+  .hud-pill{
+    display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+    padding:5px 10px; border-radius:999px;
+    background:rgba(22,24,16,.86); border:1px solid rgba(242,182,95,.22);
+    font-size:11.5px; font-weight:800; color:#efe4c9; white-space:nowrap; line-height:1.1;
+  }
+  .hud-pill .hd{width:7px;height:7px;border-radius:50%;background:#6b6753;flex:0 0 auto}
+  .hud-pill.has-sample{border-color:rgba(242,182,95,.55); color:#ffe9c2}
+  .hud-pill.has-sample .hd{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+  .hud-pill#hudButton.on{
+    background:linear-gradient(180deg,#b32626,#6e1010); border-color:#ff8a8a; color:#fff2f2;
+    box-shadow:0 0 14px rgba(255,60,60,.5); animation:alarmBlink 1s steps(2,start) infinite;
+  }
+  .hud-pill#hudButton.on .hd{background:#ffe0e0; box-shadow:0 0 8px #fff}
+  .hud-pill .sc-ok{color:#8dffbd}
+  .hud-pill .sc-no{color:#ff9d8f}
+  @keyframes alarmBlink{50%{filter:brightness(1.4)}}
+  #app.is-armed .stage::before{
+    content:""; position:absolute; inset:0; z-index:12; pointer-events:none;
+    box-shadow:inset 0 0 0 3px rgba(255,70,70,.55), inset 0 0 48px rgba(255,40,40,.22);
+    animation:armedGlow 1.2s ease-in-out infinite;
+  }
+  @keyframes armedGlow{50%{box-shadow:inset 0 0 0 3px rgba(255,110,110,.9), inset 0 0 60px rgba(255,50,50,.34)}}
+  #app.is-armed .hotspot[data-id="return"]{
+    background:rgba(255,60,60,.10) !important;
+    box-shadow:inset 0 0 0 1.5px rgba(255,90,90,.95), 0 0 26px rgba(255,50,50,.45) !important;
+    animation:armedGlow 1.2s ease-in-out infinite;
+  }
+
+  /* ---------- 설비 공통 작업 UI ---------- */
+  .p-work{margin-top:12px; display:flex; flex-direction:column; gap:9px}
+  .wk-status{
+    padding:10px 12px 11px; border-radius:13px;
+    background:rgba(8,8,5,.6); border:1px solid rgba(242,182,95,.18);
+  }
+  .wk-tag{
+    display:inline-block; padding:3px 8px; border-radius:999px;
+    background:rgba(242,182,95,.16); color:#f4c987; font-size:10px; font-weight:800; letter-spacing:.03em;
+  }
+  .wk-code{display:inline-block; margin-left:6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; color:#fff2d8; letter-spacing:.03em}
+  .wk-status p{margin:7px 0 0; font-size:12px; line-height:1.55; color:#ded3b8}
+  .wk-status b{color:#ffe3b0}
+  .wk-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px; width:100%;
+    padding:11px 12px; border-radius:12px; cursor:pointer;
+    border:1px solid rgba(242,182,95,.42); background:rgba(34,32,20,.9);
+    color:#f6ead1; font-size:12.5px; font-weight:800; line-height:1.25;
+    transition:filter .15s ease, transform .12s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .wk-btn:hover:not(:disabled){filter:brightness(1.14)}
+  .wk-btn:active:not(:disabled){transform:translateY(1px)}
+  .wk-btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .wk-btn:disabled{opacity:.42; cursor:not-allowed; filter:saturate(.5)}
+  .wk-btn.primary{background:linear-gradient(180deg,#a3732a,#6b4a16); border-color:rgba(242,182,95,.8); color:#fff8ea}
+  .wk-btn.send{background:linear-gradient(180deg,#1f8a5a,#0d5a38); border-color:#6dffb0; color:#f1fff8}
+  .wk-btn.return{background:linear-gradient(180deg,#a3671f,#6b3f0e); border-color:#ffb454; color:#fff4e2}
+  .wk-btn.unknown{background:linear-gradient(180deg,#b32626,#701111); border-color:#ff8a8a; color:#fff2f2; box-shadow:0 0 16px rgba(255,60,60,.25)}
+  .wk-btn.danger{background:linear-gradient(180deg,#a82424,#661010); border-color:#ff8a8a; color:#fff2f2}
+  .wk-btn.ghost{background:rgba(16,16,10,.55); border-color:rgba(242,182,95,.28); color:#e2d5b8}
+  .wk-btn.small{padding:7px 10px; font-size:11.5px; font-weight:700}
+  .wk-row{display:flex; gap:7px}
+  .wk-row .wk-btn{flex:1 1 0; min-width:0}
+  .wk-note{margin:0; font-size:11px; line-height:1.5; color:#9d9176}
+  .wk-mini{font-size:11px; color:#a99b7a; text-align:center; margin:0}
+  .wk-mini b{color:#ffe3b0; font-family:ui-monospace,Menlo,Consolas,monospace}
+  .wk-empty{padding:4px 0 2px}
+  .wk-empty p{margin:0 0 10px; font-size:12.5px; line-height:1.55; color:#ded3b8}
+
+  /* ---------- 현미경 작업 화면 ---------- */
+  .mx-wrap{
+    position:relative; border-radius:14px; overflow:hidden;
+    border:1px solid rgba(125,255,180,.34);
+    background:#03120b; box-shadow:inset 0 0 34px rgba(0,0,0,.7), 0 0 22px rgba(60,255,150,.08);
+  }
+  .mx-canvas{display:block; width:100%; height:236px; touch-action:none; cursor:grab}
+  .mx-canvas:active{cursor:grabbing}
+  .mx-chip{
+    position:absolute; left:8px; top:7px; pointer-events:none;
+    padding:3px 8px; border-radius:999px; background:rgba(2,12,7,.72);
+    border:1px solid rgba(125,255,180,.35); color:#d6ffe8;
+    font-size:10.5px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .mx-power{
+    position:absolute; right:8px; top:7px; pointer-events:none;
+    padding:3px 8px; border-radius:999px; background:rgba(2,12,7,.72);
+    border:1px solid rgba(255,196,110,.45); color:#ffd699;
+    font-size:10.5px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .mx-zoom{display:flex; gap:6px}
+  .mx-zoom .wk-btn{padding:8px 10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px}
+  .mx-zoom .wk-btn.on{
+    background:linear-gradient(180deg,#1e8558,#0c5235); border-color:#6dffb0; color:#f2fff9;
+    box-shadow:0 0 16px rgba(90,255,160,.28);
+  }
+  .mx-tools{display:flex; gap:7px}
+  .mx-tools .wk-btn{padding:8px 10px; font-size:11.5px}
+  .mx-memo{border-radius:12px; border:1px solid rgba(242,182,95,.2); background:rgba(8,8,5,.45); padding:8px 10px}
+  .mx-memo summary{cursor:pointer; font-size:11.5px; font-weight:800; color:#e6d7b7}
+  .mx-memo label{display:flex; align-items:center; gap:7px; margin-top:7px; font-size:11.5px; color:#c9bea2; cursor:pointer}
+  .mx-memo input{accent-color:#f2b65f; width:14px; height:14px; flex:0 0 auto}
+
+  /* ---------- 정체불명의 버튼 ---------- */
+  .ub-stage{
+    position:relative; height:158px; border-radius:14px; overflow:hidden;
+    background:radial-gradient(90% 110% at 50% 25%, #3a2c1b 0%, #1c150c 62%, #0d0a06 100%);
+    border:1px solid rgba(242,182,95,.34);
+    perspective:520px;
+  }
+  .ub-stage::after{content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 34px rgba(0,0,0,.65)}
+  .ub-lamp{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:3;
+    width:34px; height:12px; border-radius:999px; background:#3a2a1c; border:1px solid rgba(242,182,95,.3);
+    box-shadow:inset 0 0 6px rgba(0,0,0,.7);
+  }
+  .ub-lamp.on{
+    background:#ff3c3c; border-color:#ffb0b0;
+    box-shadow:0 0 14px rgba(255,50,50,.95), 0 0 30px rgba(255,50,50,.6);
+    animation:alarmBlink .8s steps(2,start) infinite;
+  }
+  .ub-base{
+    position:absolute; left:50%; bottom:-22px; width:146px; height:146px; margin-left:-73px; border-radius:50%;
+    background:radial-gradient(circle at 50% 38%, #5b4a34 0%, #32271a 58%, #1a130b 100%);
+    border:2px solid rgba(242,182,95,.45);
+    display:grid; place-items:center;
+    box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,230,190,.14);
+  }
+  .ub-press{
+    position:relative; width:100px; height:100px; margin-top:-24px; border-radius:50%; border:0; padding:0; cursor:pointer;
+    background:radial-gradient(circle at 50% 32%, #ff6a5a 0%, #d62828 46%, #7c1010 100%);
+    color:#fff0ee; font-size:11.5px; font-weight:900; letter-spacing:.02em;
+    box-shadow:0 8px 0 #4b0909, 0 14px 24px rgba(0,0,0,.6), inset 0 3px 4px rgba(255,220,210,.45);
+    transition:transform .1s ease, box-shadow .1s ease, filter .15s ease;
+    display:grid; place-items:center; text-shadow:0 1px 2px rgba(60,0,0,.8);
+  }
+  .ub-press:disabled{cursor:not-allowed; filter:saturate(.45) brightness(.72); box-shadow:0 6px 0 #3a0808, inset 0 2px 4px rgba(255,220,210,.25)}
+  .ub-press:not(:disabled):hover{filter:brightness(1.1)}
+  .ub-press:focus-visible{outline:2px solid #fff; outline-offset:3px}
+  .ub-stage.pressed .ub-press,
+  .ub-press[aria-pressed="true"]{
+    transform:translateY(5px);
+    box-shadow:0 2px 0 #4b0909, 0 0 34px rgba(255,60,60,.85), inset 0 2px 8px rgba(90,0,0,.6);
+  }
+  .ub-cover{
+    position:absolute; left:50%; top:20px; width:132px; height:132px; margin-left:-66px; padding:0 0 9px;
+    border-radius:50%; cursor:pointer; transform-origin:50% 0%; z-index:2;
+    background:linear-gradient(160deg, rgba(190,230,255,.20) 0%, rgba(140,200,255,.07) 45%, rgba(255,255,255,.12) 100%);
+    border:2px solid rgba(190,230,255,.42);
+    box-shadow:inset 0 0 22px rgba(190,230,255,.16), 0 6px 18px rgba(0,0,0,.4);
+    transition:transform .45s cubic-bezier(.3,.8,.25,1), box-shadow .3s ease;
+    display:flex; align-items:flex-end; justify-content:center;
+    color:rgba(220,240,255,.62); font-size:8.5px; font-weight:800; letter-spacing:.16em;
+  }
+  .ub-cover:focus-visible{outline:2px solid #cfe8ff; outline-offset:2px}
+  .ub-stage.open .ub-cover{ transform:rotateX(-82deg); box-shadow:none; }
+  .ub-stage.open .ub-base{ z-index:4; }
+  .ub-status{margin:0; font-size:12px; line-height:1.55; color:#ded3b8}
+  .ub-status b{color:#ffe3b0}
+  .ub-status .alarm{color:#ff8b84}
+
+  /* ---------- 판정 결과 카드 ---------- */
+  .wk-result{padding:11px 12px 12px; border-radius:13px; border:1px solid rgba(125,255,180,.38); background:linear-gradient(180deg,rgba(20,90,60,.30),rgba(8,30,20,.55))}
+  .wk-result.wrong{border-color:rgba(255,110,100,.5); background:linear-gradient(180deg,rgba(140,34,30,.32),rgba(40,10,10,.55))}
+  .wr-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .wr-verdict{font-size:14px; font-weight:900; color:#8dffbd; letter-spacing:.02em}
+  .wk-result.wrong .wr-verdict{color:#ff9d8f}
+  .wr-act{font-size:10.5px; font-weight:700; color:#a99b7a; text-align:right}
+  .wr-ident{margin:7px 0 0; font-size:13px; font-weight:800; color:#fff6e4}
+  .wr-ident b{font-family:ui-monospace,Menlo,Consolas,monospace; color:#ffd38a; margin-right:4px}
+  .wr-diff{margin:6px 0 0; font-size:12px; line-height:1.55; color:#f0e6cd; font-weight:600}
+  .wr-why{margin:6px 0 0; font-size:11px; line-height:1.5; color:#a99b7a}
+
+  /* ---------- 근무수칙 체크보드 ---------- */
+  .rules-paper{
+    position:relative; padding:20px 15px 13px; border-radius:10px;
+    background:linear-gradient(180deg,#f3e9cd 0%,#e9dcba 100%);
+    color:#2c2416;
+    box-shadow:0 12px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6);
+    font-family:"Courier New",ui-monospace,Menlo,Consolas,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  .rp-clip{
+    position:absolute; top:-9px; left:50%; width:64px; height:20px; margin-left:-32px; border-radius:6px;
+    background:linear-gradient(180deg,#d7d9dc,#8e949c); border:1px solid #6f757c;
+    box-shadow:0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .rp-clip::after{content:""; position:absolute; left:8px; right:8px; top:8px; height:2px; background:rgba(60,64,70,.5); border-radius:2px}
+  .rp-head{display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #3a3020; padding-bottom:6px}
+  .rp-title{font-size:14px; font-weight:900; letter-spacing:.03em}
+  .rp-no{font-size:9.5px; font-weight:800; letter-spacing:.12em; color:#7a6a4c}
+  .rp-list{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
+  .rp-list li{display:flex; align-items:flex-start; gap:8px; padding:7px 8px; border-radius:8px; background:rgba(255,255,255,.34); border:1px solid rgba(60,48,28,.22)}
+  .rp-chk{flex:0 0 auto; width:18px; height:18px; margin-top:1px; border-radius:4px; display:grid; place-items:center; background:#2f6b47; color:#f4ffe9; font-size:12px; font-weight:900; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .rp-num{flex:0 0 auto; font-size:11px; font-weight:900; color:#8a5a1d; margin-top:2px}
+  .rp-list b{display:block; font-size:12.5px; font-weight:900; line-height:1.35; color:#241c10}
+  .rp-list li div > span{display:block; margin-top:2px; font-size:12px; line-height:1.45; color:#3b3020}
+  .rp-list u{text-decoration:none; border-bottom:2px solid #b32626; font-weight:900; color:#7a1616; padding-bottom:1px}
+  .rp-list em{display:block; margin-top:4px; font-size:10.5px; font-style:normal; line-height:1.45; color:#6b5a3c}
+  .rp-foot{margin:10px 0 0; padding-top:7px; border-top:1px dashed rgba(60,48,28,.4); font-size:10.5px; line-height:1.45; color:#6b5a3c}
+
+  /* 도감 상단 현재 샘플 칩 */
+  .cx-sample{
+    display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,196,110,.62); background:rgba(255,170,70,.14);
+    color:#ffe0ad; font-size:10.5px; font-weight:800; white-space:nowrap;
+    transition:filter .15s ease, background .15s ease;
+  }
+  .cx-sample:hover{filter:brightness(1.18); background:rgba(255,170,70,.24)}
+  .cx-sample:focus-visible{outline:2px solid #ffb454; outline-offset:2px}
+  .cx-sample[hidden]{display:none}
+
   /* ---------- 모바일(세로 화면) ---------- */
   @media (max-width:760px){
     .bar{padding:8px 10px; gap:6px}
@@ -525,6 +745,65 @@
     .cx-send{font-size:11px; padding:7px 9px}
     .cx-foot{display:none}
   }
+  /* ---------- 일련번호 감식 ---------- */
+  .cx-d-serial{
+    margin-left:auto; padding:2px 8px; border-radius:6px; white-space:nowrap;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; font-weight:800; letter-spacing:.06em;
+    color:#c9ffe1; border:1px dashed rgba(125,255,180,.45); background:rgba(8,42,27,.55);
+  }
+  .cx-detail[data-cat="return"] .cx-d-serial{color:#ffd699; border-color:rgba(255,180,84,.55); background:rgba(60,32,8,.5)}
+  .cx-fact.cx-fact-serial{grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:6px 9px 6px}
+  .cx-fact.cx-fact-serial .fv{margin-top:0; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.06em; font-size:12.5px}
+  .cx-fact.cx-fact-serial .fk{flex:0 0 auto}
+
+  .sn-box{
+    border-radius:12px; border:1px solid rgba(255,196,110,.30); background:rgba(8,10,7,.62);
+    padding:9px 10px 10px; display:flex; flex-direction:column; gap:7px;
+  }
+  .sn-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .sn-title{font-size:11px; font-weight:800; letter-spacing:.04em; color:#f2c27a}
+  .sn-chip{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; font-weight:800; color:#d9c9a4}
+  .sn-read{
+    display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:7px 9px; border-radius:9px;
+    border:1px solid rgba(242,182,95,.2); background:rgba(4,6,4,.55); font-size:11.5px;
+  }
+  .sn-tag{flex:0 0 auto; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; background:rgba(242,182,95,.16); color:#f4c987}
+  .sn-code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; letter-spacing:.06em; color:#fff2d8}
+  .sn-msg{flex:1 1 100%; font-size:11px; line-height:1.45; color:#bfb294}
+  .sn-read.ok{border-color:rgba(125,255,180,.4); background:rgba(10,44,28,.5)}
+  .sn-read.ok .sn-tag{background:rgba(90,255,160,.18); color:#8dffbd}
+  .sn-read.ok .sn-code{color:#d9ffe9}
+  .sn-read.bad{border-color:rgba(255,110,100,.55); background:rgba(60,12,10,.5)}
+  .sn-read.bad .sn-tag{background:rgba(255,70,70,.22); color:#ff9d8f}
+  .sn-read.bad .sn-code{color:#ffc2b8}
+  .sn-read.scanning{border-color:rgba(242,182,95,.5)}
+  .sn-read.scanning .sn-msg{flex:1 1 auto; color:#f0dcb4; font-weight:700}
+  .sn-spin{width:11px; height:11px; border-radius:50%; border:2px solid rgba(242,182,95,.3); border-top-color:#f2b65f; animation:snSpin .7s linear infinite; flex:0 0 auto}
+  @keyframes snSpin{to{transform:rotate(360deg)}}
+  .wr-serial{margin:7px 0 0; padding-top:6px; border-top:1px dashed rgba(242,182,95,.24); font-size:11px; line-height:1.5; color:#ffd9a3; font-weight:700}
+  .rp-list li.warn{background:rgba(255,200,180,.42); border-color:rgba(150,36,36,.42)}
+
+  /* ---------- 모바일 작업 UI 보정 ---------- */
+  @media (max-width:760px){
+    .hud{padding:5px 10px 6px; gap:4px}
+    .hud-pill{font-size:10.5px; padding:4px 8px; gap:5px}
+    .panel{overflow-y:auto}
+    .mx-canvas{height:204px}
+    .p-work{margin-top:10px; gap:8px}
+    .wk-btn{padding:10px 10px; font-size:12px}
+    .ub-stage{height:146px}
+    .cx-sample{font-size:9.5px; padding:3px 8px}
+    .cx-d-serial{font-size:9.5px; padding:2px 6px}
+    .cx-fact.cx-fact-serial{padding:5px 8px 5px}
+    .sn-code{font-size:12px}
+    #app[data-current="rules"] .p-desc{display:none}
+    #app[data-current="rules"] .p-meta{margin-top:6px}
+    #app[data-current="rules"] .panel{max-height:none; overflow:visible}
+    .rules-paper{padding:16px 12px 11px}
+    .rp-list li{padding:6px 7px}
+    .rp-list b{font-size:12px}
+    .rp-list li div > span{font-size:11.5px}
+  }
   @media (max-width:360px){
     .badge i, .badge .face{display:none}
   }
@@ -546,6 +825,12 @@
     </div>
   </header>
 
+  <div class="hud" id="hud" aria-label="관찰 상태">
+    <span class="hud-pill" id="hudSample"><span class="hd" aria-hidden="true"></span><span id="hudSampleText">샘플 대기</span></span>
+    <span class="hud-pill" id="hudButton"><span class="hd" aria-hidden="true"></span><span id="hudButtonText">비상 버튼 OFF</span></span>
+    <span class="hud-pill" id="hudScore"><span class="hd" aria-hidden="true"></span><span id="hudScoreText">정확 0 · 오판 0</span></span>
+  </div>
+
   <main class="stage" id="stage" aria-label="미생물 연구관찰실 격리 검사실 정면">
     <div class="ambient" aria-hidden="true"></div>
     <div class="scene" id="scene">
@@ -564,7 +849,7 @@
         <b>한 화면 워크스페이스</b>
         <p>기구를 누르거나 아래 설비 목록을 누르면 그 자리로 부드럽게 확대돼요. 아래 탭으로도 바로 오갈 수 있어요.</p>
         <div class="idx" id="idx"></div>
-        <p class="p-tiny">근무수칙 내용 · 버튼 기능 · 통과·반송 판정 규칙은 아직 정하기 전이에요. 미생물 도감은 초안(수정 가능)으로 열려 있어요.</p>
+        <p class="p-tiny">샘플 투입구에서 샘플을 받아 현미경으로 관찰하고, 근무수칙에 따라 보내기·반송·정체불명의 버튼으로 처리해요.</p>
       </div>
       <!-- 기구 선택 시 상세 카드 -->
       <div class="p-detail">
@@ -578,12 +863,7 @@
         </div>
         <div class="p-meta"><span>확대 보기</span><span id="pCount">1 / 6</span></div>
         <p class="p-desc" id="pDesc"></p>
-        <div class="p-note">
-          <span class="p-tag">다음 단계 자리</span>
-          <p>아직 세부 내용과 기능은 정하기 전이에요. 다음 단계에서 채울 자리예요.</p>
-        </div>
-        <div class="p-slot"><span>이 자리에 들어갈 것</span><b id="pSlot"></b></div>
-        <p class="p-foot">근무수칙 내용 · 버튼 기능 · 통과·반송 판정 규칙은 아직 정하기 전이라, 지금은 자리 안내만 있어요.</p>
+        <div class="p-work" id="pWork"></div>
       </div>
     </aside>
 
@@ -594,6 +874,7 @@
       <div class="cx-title">
         <span class="cx-en">CRT MICROBE CODEX</span>
         <span class="cx-draft">도감 초안 (수정 가능)</span>
+        <button class="cx-sample" id="cxSample" type="button" hidden></button>
       </div>
       <button class="cx-back" id="cxBack" type="button">← 방 전체로</button>
     </div>
@@ -612,9 +893,11 @@
           <span class="cx-d-code" id="cxCode">S-01</span>
           <h3 class="cx-d-name" id="cxName">유글레나</h3>
           <span class="cx-d-latin" id="cxLatin">Euglena</span>
+          <span class="cx-d-serial" id="cxSerial">EUG-014-A</span>
         </div>
         <div class="cx-stage" id="cxStage"></div>
         <div class="cx-facts" id="cxFacts">
+          <div class="cx-fact cx-fact-serial"><div class="fk">공식 일련번호</div><div class="fv" id="cxFSerial"></div></div>
           <div class="cx-fact"><div class="fk">편모/섬모</div><div class="fv" id="cxF1"></div></div>
           <div class="cx-fact"><div class="fk">핵</div><div class="fv" id="cxF2"></div></div>
           <div class="cx-fact"><div class="fk">세포막</div><div class="fv" id="cxF3"></div></div>
@@ -700,7 +983,7 @@
         },
         {
           id: 'rules', name: '근무수칙 체크보드', en: 'WORK RULES', icon: '📋', tab: '체크보드', tabShort: '체크보드', role: '근무수칙 체크리스트',
-          desc: '앞벽에 걸린 금속 클립보드. 빈 줄과 체크박스만 있는 근무수칙 체크보드예요.',
+          desc: '앞벽에 걸린 금속 클립보드. 지금까지 확정된 근무수칙이 체크리스트로 적혀 있어요.',
           slot: '근무수칙 내용과 체크 항목',
           marker: [35.7, 38.5],
           regions: [{ x: 31.62, y: 27.12, w: 8.18, h: 22.88 }]
@@ -734,7 +1017,7 @@
   const pName = document.getElementById('pName');
   const pCount = document.getElementById('pCount');
   const pDesc = document.getElementById('pDesc');
-  const pSlot = document.getElementById('pSlot');
+  const pWork = document.getElementById('pWork');
   const baseTitle = document.title;
 
   /* ============================================================
@@ -745,7 +1028,7 @@
      ============================================================ */
   const MICROBE_CODEX = [
     {
-      code: 'S-01', status: 'send', name: '유글레나', short: '유글레나', latin: 'Euglena',
+      code: 'S-01', status: 'send', serial: 'EUG-014-A', name: '유글레나', short: '유글레나', latin: 'Euglena',
       facts: {
         flagella: '앞쪽 긴 편모 1개',
         nucleus: '중앙 원형 핵 1개',
@@ -754,7 +1037,7 @@
       }
     },
     {
-      code: 'S-02', status: 'send', name: '짚신벌레', short: '짚신벌레', latin: 'Paramecium',
+      code: 'S-02', status: 'send', serial: 'PAR-028-C', name: '짚신벌레', short: '짚신벌레', latin: 'Paramecium',
       facts: {
         flagella: '전신 균일한 짧은 섬모',
         nucleus: '타원 대핵 1개 + 작은 소핵 1개',
@@ -763,7 +1046,7 @@
       }
     },
     {
-      code: 'S-03', status: 'send', name: '아메바', short: '아메바', latin: 'Amoeba',
+      code: 'S-03', status: 'send', serial: 'AMO-035-F', name: '아메바', short: '아메바', latin: 'Amoeba',
       facts: {
         flagella: '없음 (위족만 사용)',
         nucleus: '중앙 둥근 핵 1개',
@@ -772,7 +1055,7 @@
       }
     },
     {
-      code: 'S-04', status: 'send', name: '볼복스 군체', short: '볼복스 군체', latin: 'Volvox',
+      code: 'S-04', status: 'send', serial: 'VOL-042-K', name: '볼복스 군체', short: '볼복스 군체', latin: 'Volvox',
       facts: {
         flagella: '외곽 세포당 쌍편모',
         nucleus: '내부 구형 딸군체 3개(대칭)',
@@ -781,7 +1064,7 @@
       }
     },
     {
-      code: 'S-05', status: 'send', name: '반달말', short: '반달말', latin: 'Closterium',
+      code: 'S-05', status: 'send', serial: 'CLO-059-R', name: '반달말', short: '반달말', latin: 'Closterium',
       facts: {
         flagella: '없음',
         nucleus: '정중앙 투명 띠 + 단일 핵',
@@ -790,7 +1073,7 @@
       }
     },
     {
-      code: 'X-01', status: 'return', name: '유글레나? (쌍편모형)', short: '유글레나?', latin: 'Euglena? · biflagellate', compare: 'S-01',
+      code: 'X-01', status: 'return', serial: 'EUG-914-X', name: '유글레나? (쌍편모형)', short: '유글레나?', latin: 'Euglena? · biflagellate', compare: 'S-01',
       diff: ['편모가 앞뒤 양쪽에 2개', '핵이 뒤쪽으로 치우침', '갑자기 멈췄다 역진동'],
       facts: {
         flagella: '편모가 앞뒤 양쪽에 2개',
@@ -800,7 +1083,7 @@
       }
     },
     {
-      code: 'X-02', status: 'return', name: '짚신벌레? (쌍핵형)', short: '짚신벌레?', latin: 'Paramecium? · double macronucleus', compare: 'S-02',
+      code: 'X-02', status: 'return', serial: 'PAR-928-Z', name: '짚신벌레? (쌍핵형)', short: '짚신벌레?', latin: 'Paramecium? · double macronucleus', compare: 'S-02',
       diff: ['대핵이 2개로 분열된 듯 겹침', '앞쪽 한 면 섬모 비어 있음', '반시계 급회전 떨림'],
       facts: {
         flagella: '앞쪽 한 면 섬모 비어 있음',
@@ -810,7 +1093,7 @@
       }
     },
     {
-      code: 'X-03', status: 'return', name: '아메바? (침상형)', short: '아메바?', latin: 'Amoeba? · spiky', compare: 'S-03',
+      code: 'X-03', status: 'return', serial: 'AMO-935-M', name: '아메바? (침상형)', short: '아메바?', latin: 'Amoeba? · spiky', compare: 'S-03',
       diff: ['위족 끝이 바늘처럼 뾰족(침상 6개 이상)', '핵이 2개처럼 깜빡임', '짧게 경련하며 이동'],
       facts: {
         flagella: '없음 (위족만 사용)',
@@ -820,7 +1103,7 @@
       }
     },
     {
-      code: 'X-04', status: 'return', name: '볼복스? (비대칭 군체)', short: '볼복스?', latin: 'Volvox? · asymmetric', compare: 'S-04',
+      code: 'X-04', status: 'return', serial: 'VOL-942-Q', name: '볼복스? (비대칭 군체)', short: '볼복스?', latin: 'Volvox? · asymmetric', compare: 'S-04',
       diff: ['외막 한쪽이 찌그러짐', '딸군체가 4개 이상으로 한쪽 몰림', '편모가 불규칙하게 끊김', '반시계로 삐걱거리며 자전'],
       facts: {
         flagella: '불규칙하게 끊김',
@@ -830,7 +1113,7 @@
       }
     },
     {
-      code: 'X-05', status: 'return', name: '반달말? (결절형)', short: '반달말?', latin: 'Closterium? · nodular', compare: 'S-05',
+      code: 'X-05', status: 'return', serial: 'CLO-959-N', name: '반달말? (결절형)', short: '반달말?', latin: 'Closterium? · nodular', compare: 'S-05',
       diff: ['양끝이 미세하게 갈라져 있음', '중앙 띠가 사라지고 핵이 한쪽 끝에 치우침', '한쪽 곡면이 각짐', '빠른 수평 왕복 떨림'],
       facts: {
         flagella: '없음',
@@ -844,6 +1127,44 @@
   const CX_BY_CODE = {};
   MICROBE_CODEX.forEach(function(m){ CX_BY_CODE[m.code] = m; });
 
+  /* ============================================================
+     도감 미등재 — 정체불명의 미생물 5종 (UNKNOWN_SPECIES)
+     · CRT 도감(MICROBE_CODEX)에는 절대 넣지 않는다! 도감 목록·검색에 노출 금지.
+     · 현미경 고배율(2×/4×)로 도감의 S-* / X-* 와 대조해야만 보이는 미세 변이체.
+     ============================================================ */
+  const UNKNOWN_SPECIES = [
+    {
+      code: 'U-01', status: 'unknown', mimic: 'S-01', name: '미등록 유글레나 변이', short: '?', latin: 'Unregistered Euglena variant',
+      reveal: 'S-01 유글레나처럼 보이지만 — 앞쪽 편모 끝이 미세하게 Y자로 두 갈래이고, 핵이 아주 옅게 역방향으로 떨려요.',
+      cues: ['편모 끝 Y자 두 갈래', '핵이 옅게 역방향 떨림']
+    },
+    {
+      code: 'U-02', status: 'unknown', mimic: 'X-02', name: '미등록 짚신벌레 변이', short: '?', latin: 'Unregistered Paramecium variant',
+      reveal: 'X-02 짚신벌레?처럼 겹친 대핵 2개와 반시계 급회전이지만 — 앞쪽 빈 구간 없이 모든 부위에 섬모가 빼곡해요.',
+      cues: ['모든 부위 섬모 빼곡(빈 구간 없음)', '겹친 대핵 2개 + 반시계 급회전']
+    },
+    {
+      code: 'U-03', status: 'unknown', mimic: 'S-03', name: '미등록 아메바 변이', short: '?', latin: 'Unregistered Amoeba variant',
+      reveal: 'S-03 아메바처럼 둥근 위족·단일 핵이지만 — 핵 안에 작은 점 2개(이중 내핵)가 있고, 맨 아래 위족이 규칙적인 박자로 미세하게 수축해요.',
+      cues: ['핵 안 점 2개(이중 내핵)', '맨 아래 위족 규칙적 박자 수축']
+    },
+    {
+      code: 'U-04', status: 'unknown', mimic: 'S-04', name: '미등록 볼복스 변이', short: '?', latin: 'Unregistered Volvox variant',
+      reveal: 'S-04 볼복스처럼 정원 이중 외막·대칭 딸군체 3개지만 — 딸군체 1개만 반대 방향으로 자전하고, 외곽 편모의 작은 구간이 끊긴 듯 정지해 있어요.',
+      cues: ['딸군체 1개 반대 방향 자전', '외곽 편모 일부 정지']
+    },
+    {
+      code: 'U-05', status: 'unknown', mimic: 'S-05', name: '미등록 반달말 변이', short: '?', latin: 'Unregistered Closterium variant',
+      reveal: 'S-05 반달말처럼 매끈한 초승달형이지만 — 중앙 투명 띠가 점선이 아닌 이중 실선이고, 핵이 약 2.5초 간격으로 미세하게 좌우 이동해요.',
+      cues: ['중앙 띠가 이중 실선', '핵이 2.5초 간격 좌우 이동']
+    }
+  ];
+  const UNKNOWN_BY_CODE = {};
+  UNKNOWN_SPECIES.forEach(function(m){ UNKNOWN_BY_CODE[m.code] = m; });
+  const SPECIES = {};
+  MICROBE_CODEX.forEach(function(m){ SPECIES[m.code] = m; });
+  UNKNOWN_SPECIES.forEach(function(m){ SPECIES[m.code] = m; });
+
   const cxEl = document.getElementById('codex');
   const cxList = document.getElementById('cxList');
   const cxDetail = document.getElementById('cxDetail');
@@ -852,6 +1173,7 @@
   const cxNameEl = document.getElementById('cxName');
   const cxLatinEl = document.getElementById('cxLatin');
   const cxF1 = document.getElementById('cxF1'), cxF2 = document.getElementById('cxF2');
+  const cxSerialEl = document.getElementById('cxSerial'), cxFSerial = document.getElementById('cxFSerial');
   const cxF3 = document.getElementById('cxF3'), cxF4 = document.getElementById('cxF4');
   const cxCmp = document.getElementById('cxCmp'), cxCmpTitle = document.getElementById('cxCmpTitle');
   const cxCmpBtn = document.getElementById('cxCmpBtn'), cxCmpDiff = document.getElementById('cxCmpDiff');
@@ -928,12 +1250,13 @@
   const CX_DRAW = {};
 
   /* S-01 유글레나: 앞쪽 긴 편모 1개 · 중앙 원형 핵 · 매끈 방추형 · 직선 전진 + 느린 파동 */
-  CX_DRAW['S-01'] = function(ctx, W, H, t, s){
+  CX_DRAW['S-01'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
     const L = s * 0.34, hw = L * 0.20;
     const ang = -0.42, dx = Math.cos(ang), dy = Math.sin(ang);
     const span = Math.max((H * 0.5 + L * 0.7) / Math.abs(dy), (W * 0.5 + L * 0.7) / Math.abs(dx));
     const u = ((t * 0.075) % 1 + 1) % 1;
-    const travel = (u - 0.5) * span;
+    const travel = (u - 0.5) * span * df;
     const cx = W * 0.5 + dx * travel, cy = H * 0.5 + dy * travel;
     ctx.save();
     ctx.translate(cx, cy);
@@ -948,7 +1271,8 @@
   };
 
   /* X-01 유글레나? (쌍편모형): 편모 앞뒤 2개 · 핵 뒤쪽 치우침 · 방추형 · 갑자기 멈췄다 역진동 */
-  CX_DRAW['X-01'] = function(ctx, W, H, t, s){
+  CX_DRAW['X-01'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
     const L = s * 0.34, hw = L * 0.20;
     const ang = -0.42, dx = Math.cos(ang), dy = Math.sin(ang);
     const k = s / 230;
@@ -958,7 +1282,7 @@
     else if (u < 2.1) d = 34 * 1.8;
     else if (u < 3.3) { d = 34 * 1.8 - 51 * (u - 2.1); rev = 1; }
     else d = 0;
-    d *= k;
+    d *= k * df;
     const jx = rev ? Math.sin(t * 58) * L * 0.028 : 0;
     const jy = rev ? Math.cos(t * 47) * L * 0.02 : 0;
     const cx = W * 0.5 + dx * (d - 30.6 * k) + jx;
@@ -1007,13 +1331,14 @@
   }
 
   /* S-02 짚신벌레: 전신 균일한 짧은 섬모 · 대핵 1 + 소핵 1 · 매끈한 짚신형 경계 · 나선 회전 유영 */
-  CX_DRAW['S-02'] = function(ctx, W, H, t, s){
+  CX_DRAW['S-02'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
     const L = s * 0.40;
     const Ax = Math.max(0, Math.min(W * 0.26, W * 0.5 - L * 0.5 - 22));
     const Ay = Math.max(0, Math.min(H * 0.20, H * 0.5 - L * 0.30 - 22));
     const w = 0.62;
-    const px = W * 0.5 + Ax * Math.cos(t * w);
-    const py = H * 0.5 + Ay * Math.sin(t * w);
+    const px = W * 0.5 + Ax * df * Math.cos(t * w);
+    const py = H * 0.5 + Ay * df * Math.sin(t * w);
     const hd = Math.atan2(Ay * Math.cos(t * w), -Ax * Math.sin(t * w));
     const roll = 1 + 0.14 * Math.sin(t * 2.3);
     const pts = cxParaPerimeter(L, 64, roll);
@@ -1034,11 +1359,12 @@
   };
 
   /* X-02 짚신벌레? (쌍핵형): 대핵 2개 겹침 · 앞쪽 한 면 섬모 비어 있음 · 반시계 급회전 떨림 */
-  CX_DRAW['X-02'] = function(ctx, W, H, t, s){
+  CX_DRAW['X-02'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
     const L = s * 0.40;
     const spin = -t * 2.1 + 0.16 * Math.sin(t * 23);
-    const px = W * 0.5 + Math.sin(t * 21) * 3 + Math.sin(t * 0.9) * W * 0.06;
-    const py = H * 0.5 + Math.cos(t * 17) * 3 + Math.cos(t * 0.7) * H * 0.04;
+    const px = W * 0.5 + Math.sin(t * 21) * 3 + Math.sin(t * 0.9) * W * 0.06 * df;
+    const py = H * 0.5 + Math.cos(t * 17) * 3 + Math.cos(t * 0.7) * H * 0.04 * df;
     const pts = cxParaPerimeter(L, 64, 1);
     ctx.save();
     ctx.translate(px, py);
@@ -1103,38 +1429,40 @@
   }
 
   /* S-03 아메바: 위족만 사용 · 중앙 둥근 핵 1개 · 둥글고 둔한 위족 3~4개 · 느린 점성 이동 */
-  CX_DRAW['S-03'] = function(ctx, W, H, t, s){
-    const dx = Math.sin(t * 0.30) * s * 0.045;
-    const dy = Math.sin(t * 0.23 + 1.0) * s * 0.032;
-    const o = cxAmoebaPts(W * 0.5, H * 0.5, s, t, false, dx, dy, 0);
+  CX_DRAW['S-03'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
+    const dx = Math.sin(t * 0.30) * s * 0.045 * df;
+    const dy = Math.sin(t * 0.23 + 1.0) * s * 0.032 * df;
+    const amo = cxAmoebaPts(W * 0.5, H * 0.5, s, t, false, dx, dy, 0);
     ctx.lineWidth = Math.max(1.5, s * 0.0085);
-    cxSmoothClosed(ctx, o.pts);
+    cxSmoothClosed(ctx, amo.pts);
     ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
     ctx.lineWidth = Math.max(1.2, s * 0.007);
-    cxNucleus(ctx, W * 0.5 + dx * 0.35, H * 0.5 + dy * 0.35, o.R0 * 0.24);
+    cxNucleus(ctx, W * 0.5 + dx * 0.35, H * 0.5 + dy * 0.35, amo.R0 * 0.24);
   };
 
   /* X-03 아메바? (침상형): 침상 6개 이상 뾰족 · 핵 2개처럼 깜빡임 · 톱니형 경계 · 짧게 경련하며 이동 */
-  CX_DRAW['X-03'] = function(ctx, W, H, t, s){
+  CX_DRAW['X-03'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
     const P = 1.35, u = t / P, k0 = Math.floor(u), f = u - k0;
     const prog = f < 0.24 ? cxSmooth(f / 0.24) : 1;
     const step = k0 + prog;
     const tb = cxTri(step / 4 + 0.25);
-    const dx = (tb - 0.5) * s * 0.42;
-    const dy = Math.sin(step * Math.PI * 0.5) * s * 0.13;
+    const dx = (tb - 0.5) * s * 0.42 * df;
+    const dy = Math.sin(step * Math.PI * 0.5) * s * 0.13 * df;
     const jer = f < 0.24 ? 1 : 0;
-    const o = cxAmoebaPts(W * 0.5, H * 0.5, s, t, true, dx, dy, s * (0.0035 + (jer ? 0.006 : 0.0015)));
+    const amo = cxAmoebaPts(W * 0.5, H * 0.5, s, t, true, dx, dy, s * (0.0035 + (jer ? 0.006 : 0.0015)));
     ctx.lineWidth = Math.max(1.5, s * 0.0085);
-    cxPolyClosed(ctx, o.pts);
+    cxPolyClosed(ctx, amo.pts);
     ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
     ctx.lineWidth = Math.max(1.2, s * 0.007);
     const a = 0.5 + 0.5 * Math.sin(t * 4.4), b = 0.5 - 0.5 * Math.sin(t * 4.4);
-    cxNucleus(ctx, W * 0.5 + dx - o.R0 * 0.26, H * 0.5 + dy - o.R0 * 0.08, o.R0 * 0.19, 0.22 + 0.78 * a);
-    cxNucleus(ctx, W * 0.5 + dx + o.R0 * 0.26, H * 0.5 + dy + o.R0 * 0.08, o.R0 * 0.19, 0.22 + 0.78 * b);
+    cxNucleus(ctx, W * 0.5 + dx - amo.R0 * 0.26, H * 0.5 + dy - amo.R0 * 0.08, amo.R0 * 0.19, 0.22 + 0.78 * a);
+    cxNucleus(ctx, W * 0.5 + dx + amo.R0 * 0.26, H * 0.5 + dy + amo.R0 * 0.08, amo.R0 * 0.19, 0.22 + 0.78 * b);
   };
 
   /* S-04 볼복스 군체: 외곽 세포당 쌍편모 · 내부 딸군체 3개 대칭 · 정원형 이중 외막 · 완만한 시계 방향 자전 */
-  CX_DRAW['S-04'] = function(ctx, W, H, t, s){
+  CX_DRAW['S-04'] = function(ctx, W, H, t, s, o){
     const R = s * 0.235, cx = W * 0.5, cy = H * 0.5;
     const rot = t * 0.32;
     ctx.lineWidth = Math.max(1.5, s * 0.0085);
@@ -1158,7 +1486,7 @@
       ctx.beginPath(); ctx.arc(px, py, rr, 0, CX_TAU);
       ctx.fillStyle = 'rgba(125,255,180,0.14)'; ctx.fill(); ctx.stroke();
       for (let j = 0; j < 3; j++) {
-        const b = a * 1.6 + j * CX_TAU / 3;
+        const b = a * 1.6 + rot * 1.6 + j * CX_TAU / 3;
         ctx.beginPath(); ctx.arc(px + Math.cos(b) * rr * 0.45, py + Math.sin(b) * rr * 0.45, Math.max(1.1, rr * 0.12), 0, CX_TAU);
         ctx.fillStyle = 'rgba(190,255,220,0.62)'; ctx.fill();
       }
@@ -1166,7 +1494,7 @@
   };
 
   /* X-04 볼복스? (비대칭 군체): 외막 찌그러짐 · 딸군체 4개 이상 몰림 · 편모 불규칙 끊김 · 반시계 삐걱 자전 */
-  CX_DRAW['X-04'] = function(ctx, W, H, t, s){
+  CX_DRAW['X-04'] = function(ctx, W, H, t, s, o){
     const R = s * 0.235, cx = W * 0.5, cy = H * 0.5;
     const rot = -(t * 0.34 + 0.10 * Math.sin(t * 2.7) + 0.035 * Math.sin(t * 13.0));
     const dent = -0.75;
@@ -1252,7 +1580,7 @@
   }
 
   /* S-05 반달말: 편모 없음 · 정중앙 투명 띠 + 단일 핵 · 좌우 대칭 초승달형 매끈한 양끝 · 제자리 미세 진동 */
-  CX_DRAW['S-05'] = function(ctx, W, H, t, s){
+  CX_DRAW['S-05'] = function(ctx, W, H, t, s, o){
     const c = cxCrescent(s);
     const dx = Math.sin(t * 6.7) * s * 0.004, dy = Math.sin(t * 5.3) * s * 0.003;
     ctx.save();
@@ -1280,7 +1608,7 @@
   };
 
   /* X-05 반달말? (결절형): 양끝 갈라짐 · 중앙 띠 없음·핵 치우침 · 한쪽 곡면 각짐 · 빠른 수평 왕복 떨림 */
-  CX_DRAW['X-05'] = function(ctx, W, H, t, s){
+  CX_DRAW['X-05'] = function(ctx, W, H, t, s, o){
     const c = cxCrescent(s);
     const dx = Math.sin(t * 15.0) * s * 0.032, dy = Math.sin(t * 11.0) * s * 0.004;
     ctx.save();
@@ -1321,6 +1649,210 @@
     ctx.restore();
   };
 
+  /* ---------- 도감 미등재 정체불명 변이체 5종 (현미경 전용 드로잉) ---------- */
+  const UNKNOWN_DRAW = {};
+
+  function uFlagellumFork(ctx, x, y, ang, len, t, amp, waves, speed, phase){
+    const N = 22;
+    function pt(u){
+      const wob = Math.sin(u * waves * CX_TAU - t * speed + phase) * amp * Math.pow(u, 0.85);
+      return [x + Math.cos(ang) * len * u - Math.sin(ang) * wob, y + Math.sin(ang) * len * u + Math.cos(ang) * wob];
+    }
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) { const p = pt(i / N); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+    ctx.stroke();
+    const tip = pt(1), back = pt(0.88);
+    const ta = Math.atan2(tip[1] - back[1], tip[0] - back[0]);
+    const blen = len * 0.24;
+    const sway = Math.sin(t * 6.4) * 0.12;
+    [-1, 1].forEach(function(sgn){
+      const ba = ta + sgn * (0.52 + sway * sgn);
+      ctx.beginPath();
+      ctx.moveTo(tip[0], tip[1]);
+      ctx.lineTo(tip[0] + Math.cos(ba) * blen, tip[1] + Math.sin(ba) * blen);
+      ctx.stroke();
+    });
+  }
+
+  /* U-01 미등록 유글레나 변이 (위장 S-01): 편모 끝 Y자 두 갈래 · 핵이 아주 옅게 역방향 떨림 */
+  UNKNOWN_DRAW['U-01'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
+    const L = s * 0.34, hw = L * 0.20;
+    const ang = -0.42, dx = Math.cos(ang), dy = Math.sin(ang);
+    const span = Math.max((H * 0.5 + L * 0.7) / Math.abs(dy), (W * 0.5 + L * 0.7) / Math.abs(dx));
+    const u = ((t * 0.075) % 1 + 1) % 1;
+    const travel = (u - 0.5) * span * df;
+    const cx = W * 0.5 + dx * travel, cy = H * 0.5 + dy * travel;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang + Math.sin(t * 1.15) * 0.09);
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxSpindle(ctx, L, hw);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.lineWidth = Math.max(1.15, s * 0.0062);
+    uFlagellumFork(ctx, L * 0.49, 0, 0, L * 1.0, t, L * 0.075, 1.5, 5.2, 0);
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    const back = L * 0.04 * (0.5 + 0.5 * Math.sin(t * 7.4));   // 역방향 미세 떨림
+    cxNucleus(ctx, -L * 0.015 - back, 0, L * 0.115);
+    ctx.save();
+    ctx.globalAlpha = 0.5 + 0.35 * Math.sin(t * 7.4 + 1.2);
+    ctx.beginPath();
+    ctx.arc(-L * 0.015 - back * 1.9, 0, Math.max(1, L * 0.032), 0, CX_TAU);
+    ctx.fillStyle = 'rgba(205,255,228,0.9)'; ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  };
+
+  /* U-02 미등록 짚신벌레 변이 (위장 X-02): 겹친 대핵 2개·반시계 급회전은 같지만 모든 부위에 섬모가 빼곡(빈 구간 없음) */
+  UNKNOWN_DRAW['U-02'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
+    const L = s * 0.40;
+    const spin = -t * 2.1 + 0.16 * Math.sin(t * 23);
+    const px = W * 0.5 + Math.sin(t * 21) * 3 + Math.sin(t * 0.9) * W * 0.06 * df;
+    const py = H * 0.5 + Math.cos(t * 17) * 3 + Math.cos(t * 0.7) * H * 0.04 * df;
+    const pts = cxParaPerimeter(L, 76, 1);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(spin);
+    ctx.lineWidth = Math.max(1.05, s * 0.0058);
+    cxCilia(ctx, pts, L, t, null, 12);                    // 빈 구간 없이 전신에 빼곡
+    ctx.lineWidth = Math.max(1.4, s * 0.008);
+    cxPolyClosed(ctx, pts.map(function(p){ return [p[0], p[1]]; }));
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-L * 0.05, -L * 0.018, L * 0.115, L * 0.072, -0.25, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(L * 0.05, L * 0.022, L * 0.115, L * 0.072, 0.25, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(L * 0.135, L * 0.085, L * 0.026, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(190,255,220,0.82)'; ctx.fill();
+    ctx.restore();
+  };
+
+  /* U-03 미등록 아메바 변이 (위장 S-03): 핵 안 작은 점 2개(이중 내핵) · 맨 아래 위족이 규칙적 박자로 미세 수축 */
+  UNKNOWN_DRAW['U-03'] = function(ctx, W, H, t, s, o){
+    const df = (o && o.drift !== undefined) ? o.drift : 1;
+    const dx = Math.sin(t * 0.30) * s * 0.045 * df;
+    const dy = Math.sin(t * 0.23 + 1.0) * s * 0.032 * df;
+    const cx = W * 0.5 + dx, cy = H * 0.5 + dy;
+    const R0 = s * 0.165, N = 150, pts = [];
+    const beat = 0.5 + 0.5 * Math.sin(t * 2.4);            // 규칙적 박자
+    const lobes = [
+      { a: 0.00 + 0.07 * Math.sin(t * 0.33 + 1.9), amp: 0.42 },
+      { a: Math.PI * 0.50 + 0.05 * Math.sin(t * 0.33 + 3.1), amp: 0.24 + 0.20 * beat },   // 맨 아래 위족
+      { a: Math.PI * 1.00 + 0.07 * Math.sin(t * 0.33 + 4.4), amp: 0.42 },
+      { a: Math.PI * 1.50 + 0.07 * Math.sin(t * 0.33 + 5.7), amp: 0.42 }
+    ];
+    for (let i = 0; i < N; i++) {
+      const th = i / N * CX_TAU;
+      let best = 0;
+      for (let j = 0; j < lobes.length; j++) {
+        const d = cxAngDiff(th, lobes[j].a);
+        const uu = Math.abs(d) / 0.62;
+        const f = uu < 1 ? Math.pow(Math.cos(uu * Math.PI * 0.5), 2) : 0;
+        if (f * lobes[j].amp > best) best = f * lobes[j].amp;
+      }
+      const r = R0 * (0.74 + best);
+      pts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
+    }
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    cxSmoothClosed(ctx, pts);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    // 핵 + 이중 내핵(작은 점 2개)
+    const nR = R0 * 0.24, nx = cx, ny = cy;
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    ctx.beginPath(); ctx.arc(nx, ny, nR, 0, CX_TAU);
+    ctx.fillStyle = 'rgba(125,255,180,0.16)'; ctx.fill(); ctx.stroke();
+    const dr = Math.max(1.2, nR * 0.20);
+    [-1, 1].forEach(function(sgn){
+      ctx.beginPath();
+      ctx.arc(nx + sgn * nR * 0.34, ny + sgn * nR * 0.16, dr, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(205,255,230,0.9)'; ctx.fill();
+    });
+  };
+
+  /* U-04 미등록 볼복스 변이 (위장 S-04): 딸군체 1개만 반대 방향 자전 · 외곽 편모의 작은 구간이 끊긴 듯 정지 */
+  UNKNOWN_DRAW['U-04'] = function(ctx, W, H, t, s, o){
+    const R = s * 0.235, cx = W * 0.5, cy = H * 0.5;
+    const rot = t * 0.32;
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, CX_TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.88, 0, CX_TAU); ctx.stroke();
+    const nCells = 16;
+    const arc0 = 0.95, arc1 = 1.62;       // 편모가 끊긴 듯 정지한 작은 구간(화면 각도)
+    ctx.lineWidth = Math.max(1, s * 0.0055);
+    for (let i = 0; i < nCells; i++) {
+      const a = rot + i / nCells * CX_TAU;
+      const px = cx + Math.cos(a) * R * 0.94, py = cy + Math.sin(a) * R * 0.94;
+      const aw = ((a % CX_TAU) + CX_TAU) % CX_TAU;
+      if (aw >= arc0 && aw <= arc1) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        [-0.14, 0.14].forEach(function(off){
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(a + off) * R * 0.10, py + Math.sin(a + off) * R * 0.10);
+          ctx.stroke();
+        });
+        ctx.restore();
+      } else {
+        cxFlagellum(ctx, px, py, a - 0.14, R * 0.24, t, R * 0.035, 0.9, 4.2, i * 0.8);
+        cxFlagellum(ctx, px, py, a + 0.14, R * 0.24, t, R * 0.035, 0.9, 4.2, i * 0.8 + 1.4);
+      }
+      ctx.beginPath(); ctx.arc(px, py, R * 0.052, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(170,255,205,0.75)'; ctx.fill();
+    }
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    for (let i = 0; i < 3; i++) {
+      const a = rot + i / 3 * CX_TAU + Math.PI / 2;
+      const px = cx + Math.cos(a) * R * 0.48, py = cy + Math.sin(a) * R * 0.48;
+      const rr = R * 0.18;
+      ctx.beginPath(); ctx.arc(px, py, rr, 0, CX_TAU);
+      ctx.fillStyle = 'rgba(125,255,180,0.14)'; ctx.fill(); ctx.stroke();
+      for (let j = 0; j < 3; j++) {
+        const b = (i === 1) ? (-t * 2.6 + j * CX_TAU / 3) : (a * 1.6 + rot * 1.6 + j * CX_TAU / 3);
+        ctx.beginPath(); ctx.arc(px + Math.cos(b) * rr * 0.45, py + Math.sin(b) * rr * 0.45, Math.max(1.1, rr * 0.12), 0, CX_TAU);
+        ctx.fillStyle = 'rgba(190,255,220,0.62)'; ctx.fill();
+      }
+    }
+  };
+
+  /* U-05 미등록 반달말 변이 (위장 S-05): 중앙 띠가 점선이 아닌 이중 실선 · 핵이 약 2.5초 간격으로 미세 좌우 이동 */
+  UNKNOWN_DRAW['U-05'] = function(ctx, W, H, t, s, o){
+    const c = cxCrescent(s);
+    const dx = Math.sin(t * 6.7) * s * 0.004, dy = Math.sin(t * 5.3) * s * 0.003;
+    ctx.save();
+    ctx.translate(W * 0.5 + dx, H * 0.5 + s * 0.042 + dy);
+    ctx.rotate(Math.sin(t * 1.8) * 0.02);
+    ctx.lineWidth = Math.max(1.5, s * 0.0085);
+    const pts = c.outer.concat(c.inner.slice(1, -1).reverse());
+    cxSmoothClosed(ctx, pts);
+    ctx.fillStyle = 'rgba(125,255,180,0.10)'; ctx.fill(); ctx.stroke();
+    // 중앙 띠: 점선이 아닌 이중 실선
+    ctx.save();
+    ctx.lineWidth = Math.max(1.1, s * 0.006);
+    ctx.setLineDash([]);
+    [-0.045, 0.045].forEach(function(a){
+      const p = cxCenAt(c, a);
+      ctx.beginPath();
+      ctx.moveTo(p.x + p.nx * p.w, p.y + p.ny * p.w);
+      ctx.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w);
+      ctx.stroke();
+    });
+    ctx.restore();
+    const mid = cxCenAt(c, 0.085 * Math.sin(t * CX_TAU / 2.5));
+    ctx.lineWidth = Math.max(1.2, s * 0.007);
+    cxNucleus(ctx, mid.x, mid.y, s * 0.034);
+    ctx.restore();
+  };
+
+  function drawOrganism(ctx, W, H, t, code, s, opts){
+    const fn = CX_DRAW[code] || UNKNOWN_DRAW[code];
+    if (fn) fn(ctx, W, H, t, s, opts || {});
+  }
+
   /* ---------- CRT 현미경 화면 그리기 ---------- */
   function cxDrawScene(ctx, W, H, t, code){
     const g = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.08, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
@@ -1342,7 +1874,7 @@
     ctx.shadowColor = 'rgba(90,255,160,0.9)';
     ctx.shadowBlur = Math.max(5, s * 0.022);
     const fn = CX_DRAW[code];
-    if (fn) fn(ctx, W, H, t, s);
+    if (fn) drawOrganism(ctx, W, H, t, code, s, null);
     ctx.restore();
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.17)';
@@ -1430,6 +1962,8 @@
     cxCodeEl.textContent = m.code;
     cxNameEl.textContent = m.name;
     cxLatinEl.textContent = m.latin;
+    cxSerialEl.textContent = m.serial;
+    cxFSerial.textContent = m.serial;
     cxF1.textContent = m.facts.flagella;
     cxF2.textContent = m.facts.nucleus;
     cxF3.textContent = m.facts.membrane;
@@ -1455,10 +1989,10 @@
     const panes = [];
     if (isRet && m.compare && cxCompare) {
       const target = CX_BY_CODE[m.compare];
-      panes.push({ key: target.code, kind: 'send', label: '정상 · ' + target.code, cap: target.name });
-      panes.push({ key: m.code, kind: 'return', label: '오발송 · ' + m.code, cap: m.name });
+      panes.push({ key: target.code, kind: 'send', label: '정상 · ' + target.code + ' · ' + target.serial, cap: target.name });
+      panes.push({ key: m.code, kind: 'return', label: '오발송 · ' + m.code + ' · ' + m.serial, cap: m.name });
     } else {
-      panes.push({ key: m.code, kind: m.status, label: (isRet ? '오발송 · ' : '정상 · ') + m.code, cap: m.name + ' · ' + m.latin });
+      panes.push({ key: m.code, kind: m.status, label: (isRet ? '오발송 · ' : '정상 · ') + m.code + ' · ' + m.serial, cap: m.name + ' · ' + m.latin });
     }
     panes.forEach(function(p){
       const o = cxBuildPane(p.key, p.kind, p.label, p.cap);
@@ -1488,7 +2022,7 @@
     cxRenderDetail();
   }
   function cxResize(){
-    const barEl = document.querySelector('.bar');
+    const barEl = document.querySelector('.hud') || document.querySelector('.bar');
     const b = barEl ? barEl.getBoundingClientRect() : { bottom: 44 };
     const d = dock.getBoundingClientRect();
     cxEl.style.setProperty('--cxtop', Math.round(b.bottom) + 'px');
@@ -1500,6 +2034,7 @@
     cxUpdateTabs();
     cxRenderList();
     cxRenderDetail();
+    cxUpdateSampleChip();
     cxResize();
     if (!cxRunning) {
       cxRunning = true;
@@ -1520,6 +2055,639 @@
     cxCompare = !cxCompare;
     cxRenderDetail();
   });
+
+  /* ============================================================
+     현미경 실시간 관찰 Canvas — 1× / 2× / 4× 배율 + 드래그 패닝
+     ============================================================ */
+  let mxCv = null, mxCtx = null, mxRaf = 0, mxRunning = false, mxT0 = 0;
+  let mxZoom = 1, mxPan = { x: 0, y: 0 };
+  let mxState = { w: 0, h: 0, dpr: 0 };
+  let mxDrag = null;
+
+  // 현미경에서는 시료가 시야를 벗어나지 않도록 이동 폭을 줄인다
+  const MX_DRIFT = { 'S-01': 0.08, 'X-01': 0.28, 'S-02': 0.16, 'X-02': 0.5, 'X-03': 0.2, 'U-01': 0.08 };
+
+  function mxSetupCanvas(){
+    if (!mxCv) return;
+    const r = mxCv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (mxState.w !== w || mxState.h !== h || mxState.dpr !== dpr) {
+      mxState = { w: w, h: h, dpr: dpr };
+      mxCv.width = Math.round(w * dpr);
+      mxCv.height = Math.round(h * dpr);
+    }
+    if (mxCtx) mxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function mxClampPan(){
+    const W = mxState.w || 300, H = mxState.h || 220;
+    const maxX = Math.max(10, (mxZoom - 1) * W * 0.5 * 0.92);
+    const maxY = Math.max(10, (mxZoom - 1) * H * 0.5 * 0.92);
+    mxPan.x = Math.max(-maxX, Math.min(maxX, mxPan.x));
+    mxPan.y = Math.max(-maxY, Math.min(maxY, mxPan.y));
+  }
+  function mxBindPan(){
+    if (!mxCv) return;
+    mxCv.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      mxDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: mxPan.x, py: mxPan.y };
+      try { mxCv.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    });
+    mxCv.addEventListener('pointermove', function(e){
+      if (!mxDrag || e.pointerId !== mxDrag.id) return;
+      mxPan.x = mxDrag.px + (e.clientX - mxDrag.x);
+      mxPan.y = mxDrag.py + (e.clientY - mxDrag.y);
+      mxClampPan();
+    });
+    function end(e){ if (!mxDrag) return; if (e && e.pointerId !== undefined && e.pointerId !== mxDrag.id) return; mxDrag = null; }
+    mxCv.addEventListener('pointerup', end);
+    mxCv.addEventListener('pointercancel', end);
+  }
+  function mxStart(){
+    if (mxRunning || !mxCtx) return;
+    mxRunning = true;
+    mxT0 = performance.now();
+    mxRaf = requestAnimationFrame(mxTick);
+  }
+  function mxStop(){
+    mxRunning = false;
+    if (mxRaf) cancelAnimationFrame(mxRaf);
+    mxRaf = 0;
+    mxDrag = null;
+  }
+  function mxTick(){
+    if (!mxRunning) return;
+    if (!mxCv || !mxCtx || !sample) { mxStop(); return; }
+    const t = (performance.now() - mxT0) / 1000 + 1.3;
+    mxDraw(mxCtx, mxState.w, mxState.h, t, sample.code);
+    mxRaf = requestAnimationFrame(mxTick);
+  }
+  function mxHintText(){
+    if (mxZoom === 1) return '1× 전체 시야 — 배율을 올려 미세한 차이를 확인하세요.';
+    if (mxZoom === 2) return '2× 중배율 — 드래그·터치로 슬라이드를 움직여 보세요.';
+    return '4× 고배율 — 드래그·터치로 슬라이드를 움직여 미세 차이를 대조하세요.';
+  }
+  function setMxZoom(z){
+    mxZoom = z;
+    mxClampPan();
+    Array.prototype.forEach.call(pWork.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
+      const on = parseInt(btn.dataset.zoom, 10) === z;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const pw = document.getElementById('mxPower'); if (pw) pw.textContent = '×' + z;
+    const h = document.getElementById('mxHint'); if (h) h.textContent = mxHintText();
+  }
+  function mxDraw(ctx, W, H, t, code){
+    if (!W || !H) return;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    bg.addColorStop(0, '#0d3823');
+    bg.addColorStop(0.6, '#061c11');
+    bg.addColorStop(1, '#020a06');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 옅은 슬라이드 격자
+    ctx.strokeStyle = 'rgba(120,255,185,0.06)';
+    ctx.lineWidth = 1;
+    const cell = 34;
+    for (let x = (W % cell) / 2; x < W; x += cell) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = (H % cell) / 2; y < H; y += cell) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // 시료 (확대 + 패닝)
+    ctx.save();
+    ctx.translate(W * 0.5 + mxPan.x, H * 0.5 + mxPan.y);
+    ctx.scale(mxZoom, mxZoom);
+    ctx.translate(-W * 0.5, -H * 0.5);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#86ffbb';
+    ctx.shadowColor = 'rgba(90,255,160,0.85)';
+    ctx.shadowBlur = Math.max(5, Math.min(W, H) * 0.02);
+    drawOrganism(ctx, W, H, t, code, Math.min(W, H) * 0.65, { drift: (MX_DRIFT[code] === undefined ? 1 : MX_DRIFT[code]) });
+    ctx.restore();
+
+    // 렌즈 비네팅 (초록 + 호박)
+    const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0.72, 'rgba(0,10,6,0.42)');
+    vg.addColorStop(1, 'rgba(0,6,3,0.86)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    const amber = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.40, W * 0.5, H * 0.5, Math.max(W, H) * 0.74);
+    amber.addColorStop(0, 'rgba(255,180,70,0)');
+    amber.addColorStop(1, 'rgba(255,170,60,0.12)');
+    ctx.fillStyle = amber; ctx.fillRect(0, 0, W, H);
+    // 주사선
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+
+    // 십자 눈금 + 가장자리 눈금
+    ctx.save();
+    ctx.strokeStyle = 'rgba(190,255,220,0.42)';
+    ctx.lineWidth = 1;
+    const gap = 9;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.5, H * 0.5 - gap); ctx.lineTo(W * 0.5, 8);
+    ctx.moveTo(W * 0.5, H * 0.5 + gap); ctx.lineTo(W * 0.5, H - 8);
+    ctx.moveTo(W * 0.5 - gap, H * 0.5); ctx.lineTo(8, H * 0.5);
+    ctx.moveTo(W * 0.5 + gap, H * 0.5); ctx.lineTo(W - 8, H * 0.5);
+    ctx.stroke();
+    for (let i = 1; i < 10; i++) {
+      const x = W * i / 10, y = H * i / 10;
+      ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, H - 4); ctx.lineTo(x, H - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, y); ctx.lineTo(10, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W - 4, y); ctx.lineTo(W - 10, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(180,255,215,0.30)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* ============================================================
+     한 판 루프 상태 — 샘플 · 정체불명의 버튼 · 판정
+     ============================================================ */
+  let sample = null;          // { no, code }
+  let sampleSeq = 0;
+  let lastSampleCode = '';
+  let stats = { ok: 0, wrong: 0 };
+  let result = null;          // 마지막 판정 결과 카드
+  let coverOpen = false;
+  let buttonArmed = false;
+  let beepOn = true;
+  let audioCtx = null;
+  let scanTimer = 0;
+
+  // 일련번호 1자 오타 생성용 혼동 문자 교체표 (0↔O, 1↔I, 5↔S, 8↔B, 2↔Z ...)
+  const TYPO_SWAP = {
+    '0': 'O', 'O': '0', '1': 'I', 'I': '1', '5': 'S', 'S': '5', '8': 'B', 'B': '8',
+    '2': 'Z', 'Z': '2', '6': 'G', 'G': '6', '9': 'Q', 'Q': '9', '4': 'A', 'A': '4',
+    'C': 'G', 'R': 'P', 'K': 'X', 'F': 'E', 'M': 'N', 'N': 'M', 'X': 'K', 'P': 'R', 'E': 'F'
+  };
+  const SERIAL_PATTERNS = ['serial_typo', 'serial_fail', 'serial_match'];
+
+  const ACTION_LABEL = {
+    send: '보내기 (구역 통과)',
+    'return': '반송하기 (오발송)',
+    buttonReturn: '버튼 + 반송하기 (정체불명)'
+  };
+  const RULE_TEXT = {
+    send: '규칙 01 · 구역 담당 미생물 [보낼 것]',
+    'return': '규칙 02 · 오발송 미생물 [반송할 것]',
+    buttonReturn: '규칙 03 · 도감에 없는 정체불명의 미생물'
+  };
+
+  function on(id, ev, fn){ const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+  function sampleLabel(s){ return s ? ('#' + String(s.no).padStart(3, '0')) : ''; }
+  function expectedAction(sp){
+    return sp.status === 'send' ? 'send' : (sp.status === 'return' ? 'return' : 'buttonReturn');
+  }
+  function diffLineOf(sp){
+    if (sp.status === 'unknown') return sp.reveal;
+    if (sp.status === 'return') return '도감 ' + sp.code + ' — ' + sp.diff.join(' · ') + '.';
+    return '도감 ' + sp.code + ' — ' + sp.facts.flagella + ' / ' + sp.facts.nucleus + ' / ' + sp.facts.membrane + '.';
+  }
+  function pickSampleCode(){
+    const r = Math.random();
+    const cat = r < 0.35 ? 'send' : (r < 0.70 ? 'return' : 'unknown');
+    let pool;
+    if (cat === 'send') pool = MICROBE_CODEX.filter(function(m){ return m.status === 'send'; });
+    else if (cat === 'return') pool = MICROBE_CODEX.filter(function(m){ return m.status === 'return'; });
+    else pool = UNKNOWN_SPECIES;
+    let cand = pool.filter(function(m){ return m.code !== lastSampleCode; });
+    if (!cand.length) cand = pool;
+    const pick = cand[Math.floor(Math.random() * cand.length)];
+    return pick.code;
+  }
+  function makeTypoSerial(serial){
+    const idxs = [];
+    for (let i = 0; i < serial.length; i++) if (serial[i] !== '-') idxs.push(i);
+    const i = idxs[Math.floor(Math.random() * idxs.length)];
+    const ch = serial[i];
+    let rep = TYPO_SWAP[ch];
+    if (!rep || rep === ch) {
+      const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'.split('').filter(function(c){ return c !== ch; });
+      rep = pool[Math.floor(Math.random() * pool.length)];
+    }
+    return serial.slice(0, i) + rep + serial.slice(i + 1);
+  }
+  function makeSample(code, forcePattern){
+    sampleSeq += 1;
+    const sp = SPECIES[code];
+    let serialPattern = null, typoSerial = null;
+    if (sp.status === 'unknown') {
+      serialPattern = (forcePattern && SERIAL_PATTERNS.indexOf(forcePattern) >= 0)
+        ? forcePattern : SERIAL_PATTERNS[Math.floor(Math.random() * SERIAL_PATTERNS.length)];
+      if (serialPattern === 'serial_typo') typoSerial = makeTypoSerial(SPECIES[sp.mimic].serial);
+    }
+    clearTimeout(scanTimer);
+    lastSampleCode = code;
+    sample = {
+      no: sampleSeq, code: code,
+      serialPattern: serialPattern, typoSerial: typoSerial,
+      scan: 'unscanned', serial: null
+    };
+    result = null;
+    coverOpen = false;
+    buttonArmed = false;
+    mxZoom = 1;
+    mxPan.x = 0; mxPan.y = 0;
+    return sample;
+  }
+  function receiveSample(forceCode, forcePattern){
+    if (sample) return sample;             // 이미 보유 중이면 중복 수령 금지
+    const code = (forceCode && SPECIES[forceCode]) ? forceCode : pickSampleCode();
+    makeSample(code, forcePattern);
+    refreshAll();
+    return sample;
+  }
+  /* 일련번호 감식 결과 계산 — 정상 S/X는 항상 공식 번호, U는 3가지 패턴 중 하나 */
+  function computeSerialResult(s){
+    const sp = SPECIES[s.code];
+    if (sp.status !== 'unknown') {
+      return { type: 'match', read: sp.serial, official: sp.serial, matchCode: sp.code, matchName: sp.name, disguised: false };
+    }
+    const mimic = SPECIES[sp.mimic];
+    if (s.serialPattern === 'serial_fail') {
+      return { type: 'fail', read: '###-ERR-##', official: mimic.serial };
+    }
+    if (s.serialPattern === 'serial_typo') {
+      return { type: 'typo', read: s.typoSerial, official: mimic.serial, officialCode: mimic.code, officialName: mimic.name };
+    }
+    return { type: 'match', read: mimic.serial, official: mimic.serial, matchCode: mimic.code, matchName: mimic.name, disguised: true };
+  }
+  function startSerialScan(){
+    if (!sample || sample.scan === 'scanning' || sample.scan === 'done') return;
+    sample.scan = 'scanning';
+    refreshAll();
+    const target = sample;
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(function(){
+      if (sample !== target) return;
+      sample.serial = computeSerialResult(sample);
+      sample.scan = 'done';
+      beep(1400, 0.06);
+      refreshAll();
+    }, 460);
+  }
+  function serialBlockHTML(){
+    if (!sample) return '';
+    const s = sample;
+    let body;
+    if (s.scan === 'scanning') {
+      body = '<div class="sn-read scanning" id="snRead"><span class="sn-spin" aria-hidden="true"></span><span class="sn-msg">감식 중… 일련번호 판독 중</span></div>';
+    } else if (s.scan === 'done' && s.serial) {
+      const r = s.serial;
+      if (r.type === 'match') {
+        body = '<div class="sn-read ok" id="snRead"><span class="sn-tag">일치</span><b class="sn-code">' + r.read + '</b>' +
+          '<span class="sn-msg">도감 공식 번호와 일치 · ' + r.matchCode + ' ' + r.matchName + '</span></div>';
+      } else if (r.type === 'typo') {
+        body = '<div class="sn-read bad" id="snRead"><span class="sn-tag">불일치</span><b class="sn-code">' + r.read + '</b>' +
+          '<span class="sn-msg">도감 공식 번호와 1자 다름 (비교: ' + r.officialCode + ' ' + r.official + ')</span></div>';
+      } else {
+        body = '<div class="sn-read bad" id="snRead"><span class="sn-tag">감식 불가</span><b class="sn-code">' + r.read + '</b>' +
+          '<span class="sn-msg">감식 불가 (판독 오류) — 일련번호를 읽지 못했어요</span></div>';
+      }
+    } else {
+      body = '<div class="sn-read idle" id="snRead"><span class="sn-tag">미감식</span><span class="sn-msg">아직 일련번호를 감식하지 않았어요.</span></div>';
+    }
+    const btnLabel = s.scan === 'scanning' ? '감식 중…' : (s.scan === 'done' ? '일련번호 재감식' : '일련번호 감식');
+    return '<div class="sn-box" id="serialBox">' +
+      '<div class="sn-head"><span class="sn-title">일련번호 감식</span><span class="sn-chip">샘플 ' + sampleLabel(s) + '</span></div>' +
+      body +
+      '<button type="button" class="wk-btn ghost small" id="btnScan"' + (s.scan === 'scanning' ? ' disabled' : '') + '>' + btnLabel + '</button>' +
+    '</div>';
+  }
+  function serialReasonOf(s){
+    const sp = SPECIES[s.code];
+    if (sp.status !== 'unknown') return '일련번호: 공식 번호 일치 (' + sp.serial + ')';
+    const mimic = SPECIES[sp.mimic];
+    if (s.serialPattern === 'serial_typo') return '사유: 일련번호 1자 오타 (' + mimic.serial + ' ≠ ' + s.typoSerial + ')';
+    if (s.serialPattern === 'serial_fail') return '사유: 일련번호 감식 불가 (###-ERR-##)';
+    return '사유: 일련번호는 ' + mimic.code + ' 공식 번호(' + mimic.serial + ')와 일치(위장) — 현미경 형태 차이로 판별해야 함';
+  }
+  function beep(freq, dur){
+    if (!beepOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = freq || 880;
+      g.gain.setValueAtTime(0.025, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.09));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.09) + 0.02);
+    } catch (e) { /* 무음 환경 무시 */ }
+  }
+  function judge(action){
+    if (!sample) return;
+    const sp = SPECIES[sample.code];
+    const exp = expectedAction(sp);
+    const ok = action === exp;
+    if (ok) stats.ok += 1; else stats.wrong += 1;
+    result = {
+      ok: ok,
+      no: sample.no,
+      action: action,
+      actionLabel: ACTION_LABEL[action],
+      code: sp.code,
+      name: sp.name,
+      diff: diffLineOf(sp),
+      serialNote: serialReasonOf(sample),
+      why: ok
+        ? ('정확 — ' + RULE_TEXT[exp] + ' 대상이에요. ' + ACTION_LABEL[exp] + ' 처리에 맞아요.')
+        : ('오판 — 이 샘플은 ' + RULE_TEXT[exp] + ' 대상이었어요. (' + ACTION_LABEL[action] + ' 처리함)')
+    };
+    clearTimeout(scanTimer);
+    sample = null;
+    coverOpen = false;
+    buttonArmed = false;
+    beep(ok ? 1240 : 220, ok ? 0.09 : 0.24);
+    refreshAll();
+  }
+  function openCover(){ coverOpen = true; refreshAll(); }
+  function closeCover(){ coverOpen = false; buttonArmed = false; refreshAll(); }
+  function pressButton(){
+    if (!coverOpen || buttonArmed) return;
+    buttonArmed = true;
+    beep(880, 0.12);
+    refreshAll();
+  }
+  function releaseButton(){ buttonArmed = false; refreshAll(); }
+  function quickReturn(){
+    if (!buttonArmed || !sample) return;
+    judge('buttonReturn');
+    select('return');
+  }
+
+  function updateHud(){
+    const hs = document.getElementById('hudSample');
+    const ht = document.getElementById('hudSampleText');
+    if (sample) { ht.textContent = '샘플 ' + sampleLabel(sample); hs.classList.add('has-sample'); }
+    else { ht.textContent = '샘플 대기'; hs.classList.remove('has-sample'); }
+    const hb = document.getElementById('hudButton');
+    const hbt = document.getElementById('hudButtonText');
+    hbt.textContent = buttonArmed ? '비상 버튼 ON' : '비상 버튼 OFF';
+    hb.classList.toggle('on', buttonArmed);
+    app.classList.toggle('is-armed', buttonArmed);
+    document.getElementById('hudScoreText').innerHTML =
+      '<span class="sc-ok">정확 ' + stats.ok + '</span> · <span class="sc-no">오판 ' + stats.wrong + '</span>';
+  }
+  function cxUpdateSampleChip(){
+    const chip = document.getElementById('cxSample');
+    if (!chip) return;
+    if (sample) {
+      chip.hidden = false;
+      chip.textContent = '현재 샘플 ' + sampleLabel(sample) + ' 보유 중 · 현미경으로 →';
+    } else {
+      chip.hidden = true;
+      chip.textContent = '';
+    }
+  }
+  function refreshAll(){
+    updateHud();
+    cxUpdateSampleChip();
+    if (current) renderWork();
+  }
+
+  /* ---------- 설비별 작업 패널 ---------- */
+  function renderWork(){
+    if (!current) return;
+    if (current !== 'microscope') { mxStop(); mxCv = null; mxCtx = null; }
+    if (current === 'intake') renderIntake();
+    else if (current === 'microscope') renderMicroscope();
+    else if (current === 'monitor') renderMonitor();
+    else if (current === 'button') renderButton();
+    else if (current === 'return') renderReturn();
+    else if (current === 'rules') renderRules();
+  }
+
+  function renderIntake(){
+    const lab = sampleLabel(sample);
+    let html = '';
+    if (sample) {
+      html += '<div class="wk-status"><span class="wk-tag">보관 중 · 미확인</span><b class="wk-code">샘플 ' + lab + '</b>' +
+        '<p>슬라이드 <b>' + lab + '</b> 이(가) 투입구에 대기 중이에요. 종 이름은 알 수 없으니 <b>일련번호 감식</b>과 현미경 관찰을 진행하세요.</p></div>' +
+        serialBlockHTML() +
+        '<button type="button" class="wk-btn primary" id="wkGoMicro">현미경으로 가기</button>' +
+        '<div class="wk-row"><button type="button" class="wk-btn ghost small" id="wkGoReturn">반송구로 가기</button>' +
+        '<button type="button" class="wk-btn ghost small" id="wkGoButton2">정체불명 버튼</button></div>';
+    } else if (result) {
+      html += '<div class="wk-status"><span class="wk-tag">판정 완료</span>' +
+        '<p>방금 판정을 마쳤어요. 다음 샘플을 받아 이어서 관찰하세요.</p></div>' +
+        '<button type="button" class="wk-btn primary" id="wkReceive">샘플 받기</button>';
+    } else {
+      html += '<div class="wk-status"><span class="wk-tag">투입구 대기</span>' +
+        '<p>철제 셔터가 열려 있어요. 샘플을 받으면 코드 번호만 표시되고 종 이름은 알려 주지 않아요.</p></div>' +
+        '<button type="button" class="wk-btn primary" id="wkReceive">샘플 받기</button>';
+    }
+    pWork.innerHTML = html;
+    on('wkReceive', 'click', function(){ receiveSample(); });
+    on('btnScan', 'click', startSerialScan);
+    on('wkGoMicro', 'click', function(){ select('microscope'); });
+    on('wkGoReturn', 'click', function(){ select('return'); });
+    on('wkGoButton2', 'click', function(){ select('button'); });
+  }
+
+  function renderMicroscope(){
+    if (!sample) {
+      mxStop();
+      pWork.innerHTML = '<div class="wk-empty"><p>샘플 투입구에서 먼저 샘플을 받아 주세요.</p>' +
+        '<button type="button" class="wk-btn primary" id="wkGoIntake">샘플 투입구로 가기</button></div>';
+      on('wkGoIntake', 'click', function(){ select('intake'); });
+      return;
+    }
+    const lab = sampleLabel(sample);
+    pWork.innerHTML =
+      '<div class="mx-wrap">' +
+        '<canvas id="microCanvas" class="mx-canvas" aria-label="현미경 실시간 관찰 화면"></canvas>' +
+        '<span class="mx-chip">샘플 ' + lab + ' · 미확인</span>' +
+        '<span class="mx-power" id="mxPower">×' + mxZoom + '</span>' +
+      '</div>' +
+      '<div class="mx-zoom" role="group" aria-label="현미경 배율">' +
+        [1, 2, 4].map(function(z){
+          return '<button type="button" class="wk-btn zoom' + (mxZoom === z ? ' on' : '') + '" data-zoom="' + z + '" aria-pressed="' + (mxZoom === z ? 'true' : 'false') + '">' + z + '×</button>';
+        }).join('') +
+      '</div>' +
+      '<p class="wk-note" id="mxHint">' + mxHintText() + '</p>' +
+      serialBlockHTML() +
+      '<div class="mx-tools">' +
+        '<button type="button" class="wk-btn ghost small" id="wkGoCodex">도감 열기</button>' +
+        '<button type="button" class="wk-btn ghost small" id="wkGoReturn3">반송구로 가기</button>' +
+      '</div>' +
+      '<details class="mx-memo"><summary>관찰 메모 체크 (선택)</summary>' +
+        '<label><input type="checkbox" data-memo="1"> 고유 구조(편모·섬모) 개수·끝 모양 확인</label>' +
+        '<label><input type="checkbox" data-memo="2"> 핵(대핵) 개수·위치·겹침 확인</label>' +
+        '<label><input type="checkbox" data-memo="3"> 몸 가장자리(외막·띠) 모양·대칭 확인</label>' +
+        '<label><input type="checkbox" data-memo="4"> 움직임 방향·주기 확인</label>' +
+        '<label><input type="checkbox" data-memo="5"> 도감과 나란히 대조해 보기</label>' +
+      '</details>';
+    mxCv = document.getElementById('microCanvas');
+    mxCtx = mxCv ? mxCv.getContext('2d') : null;
+    mxState = { w: 0, h: 0, dpr: 0 };
+    Array.prototype.forEach.call(pWork.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
+      btn.addEventListener('click', function(){ setMxZoom(parseInt(btn.dataset.zoom, 10)); });
+    });
+    on('wkGoCodex', 'click', function(){ select('monitor'); });
+    on('wkGoReturn3', 'click', function(){ select('return'); });
+    on('btnScan', 'click', startSerialScan);
+    mxBindPan();
+    mxSetupCanvas();
+    mxStart();
+  }
+
+  function renderMonitor(){
+    pWork.innerHTML = '<div class="wk-status"><span class="wk-tag">CRT 도감 열림</span>' +
+      '<p>미생물 도감이 CRT 모니터에 떠 있어요. 도감에는 등재된 10종만 실려 있어요.</p></div>';
+  }
+
+  function renderButton(){
+    const lab = sampleLabel(sample);
+    const lidLabel = coverOpen ? '안전 커버 닫기' : '안전 커버 열기';
+    const capText = buttonArmed ? '눌림' : (coverOpen ? '버튼 누르기' : '잠김');
+    let html =
+      '<div class="ub-stage' + (coverOpen ? ' open' : '') + (buttonArmed ? ' pressed' : '') + '">' +
+        '<div class="ub-lamp' + (buttonArmed ? ' on' : '') + '" aria-hidden="true"></div>' +
+        '<div class="ub-base">' +
+          '<button type="button" class="ub-press" id="ubPress" aria-pressed="' + (buttonArmed ? 'true' : 'false') + '"' +
+            (buttonArmed || !coverOpen ? ' disabled' : '') + ' aria-label="정체불명의 버튼">' + capText + '</button>' +
+        '</div>' +
+        '<button type="button" class="ub-cover" id="ubLid" aria-label="투명 안전 커버">SAFETY COVER</button>' +
+      '</div>' +
+      '<p class="ub-status" id="ubStatus">' +
+        (buttonArmed
+          ? '<b class="alarm">비상 식별 신호 활성 · 경고등 점멸</b> — 반송구에서 <b>버튼 + 반송하기</b>로 처리하거나 아래에서 바로 반송하세요.'
+          : (coverOpen
+            ? '안전 커버가 열렸어요. 붉은 버튼을 누르면 비상 식별 신호가 켜져요.'
+            : '투명 안전 커버가 덮여 있어요. 먼저 <b>안전 커버 열기</b>로 커버를 젖히세요.')) +
+      '</p>' +
+      '<div class="wk-row">' +
+        '<button type="button" class="wk-btn ' + (coverOpen ? 'ghost' : 'primary') + '" id="ubCover">' + lidLabel + '</button>' +
+        (buttonArmed ? '<button type="button" class="wk-btn ghost" id="ubRelease">버튼 해제</button>' : '') +
+      '</div>' +
+      (buttonArmed
+        ? (sample ? '<button type="button" class="wk-btn unknown" id="ubQuick">누른 채 즉시 반송하기</button>'
+                  : '<p class="wk-note">샘플이 있을 때만 반송할 수 있어요. 샘플 투입구에서 샘플을 받으세요.</p>')
+        : '') +
+      (sample ? '<p class="wk-mini">보유 샘플 <b>샘플 ' + lab + '</b> · 미확인</p>' : '') +
+      '<button type="button" class="wk-btn ghost small" id="ubBeep" aria-pressed="' + (beepOn ? 'true' : 'false') + '">🔔 비프음 ' + (beepOn ? '켜짐' : '꺼짐') + '</button>';
+    pWork.innerHTML = html;
+    on('ubPress', 'click', pressButton);
+    on('ubCover', 'click', function(){ if (coverOpen) closeCover(); else openCover(); });
+    on('ubLid', 'click', function(){ if (coverOpen) closeCover(); else openCover(); });
+    on('ubRelease', 'click', releaseButton);
+    on('ubQuick', 'click', quickReturn);
+    on('ubBeep', 'click', function(){ beepOn = !beepOn; refreshAll(); });
+  }
+
+  function renderReturn(){
+    if (result) {
+      const cls = result.ok ? 'ok' : 'wrong';
+      pWork.innerHTML =
+        '<div class="wk-result ' + cls + '" id="resultCard">' +
+          '<div class="wr-head"><span class="wr-verdict">' + (result.ok ? '정확' : '오판') + '</span>' +
+            '<span class="wr-act">선택: ' + result.actionLabel + '</span></div>' +
+          '<p class="wr-ident"><b>' + result.code + '</b> ' + result.name + '</p>' +
+          '<p class="wr-diff">' + result.diff + '</p>' +
+          '<p class="wr-serial" id="wrSerial">' + (result.serialNote || '') + '</p>' +
+          '<p class="wr-why">' + result.why + '</p>' +
+        '</div>' +
+        '<button type="button" class="wk-btn primary" id="wkNext">다음 샘플 받기</button>';
+      on('wkNext', 'click', function(){ receiveSample(); select('microscope'); });
+      return;
+    }
+    if (!sample) {
+      pWork.innerHTML = '<div class="wk-empty"><p>반송할 샘플이 없어요. 샘플 투입구에서 먼저 샘플을 받아 주세요.</p>' +
+        '<button type="button" class="wk-btn primary" id="wkGoIntake2">샘플 투입구로 가기</button></div>';
+      on('wkGoIntake2', 'click', function(){ select('intake'); });
+      return;
+    }
+    const lab = sampleLabel(sample);
+    pWork.innerHTML =
+      '<div class="wk-status"><span class="wk-tag">' + (buttonArmed ? '비상 버튼 눌림 · 반송 대기' : '보관 중 · 미확인') + '</span>' +
+        '<b class="wk-code">샘플 ' + lab + '</b>' +
+        '<p>' + (buttonArmed
+          ? '비상 식별 신호가 켜져 있어요. 정체불명의 미생물이라면 아래 <b>버튼 + 반송하기</b>로 처리하세요.'
+          : '현미경으로 관찰한 뒤 처리 방법을 고르세요.') + '</p></div>' +
+      '<button type="button" class="wk-btn send" id="wkSend">보내기 (구역 통과)</button>' +
+      '<button type="button" class="wk-btn return" id="wkReturn">반송하기 (오발송)</button>' +
+      '<button type="button" class="wk-btn unknown" id="wkBtnReturn"' + (buttonArmed ? '' : ' disabled') + '>버튼 + 반송하기 (정체불명)</button>' +
+      (buttonArmed ? '' : '<button type="button" class="wk-btn ghost small" id="wkGoButton3">정체불명 버튼이 아직 안 눌렸어요 → 버튼으로 이동</button>') +
+      '<div class="wk-row">' +
+        '<button type="button" class="wk-btn ghost small" id="wkGoMicro4">현미경 다시 보기</button>' +
+        (buttonArmed ? '' : '<button type="button" class="wk-btn ghost small" id="wkGoButton4">버튼으로 가기</button>') +
+      '</div>';
+    on('wkSend', 'click', function(){ judge('send'); });
+    on('wkReturn', 'click', function(){ judge('return'); });
+    on('wkBtnReturn', 'click', function(){ judge('buttonReturn'); });
+    on('wkGoButton3', 'click', function(){ select('button'); });
+    on('wkGoButton4', 'click', function(){ select('button'); });
+    on('wkGoMicro4', 'click', function(){ select('microscope'); });
+  }
+
+  function renderRules(){
+    pWork.innerHTML =
+      '<div class="rules-paper">' +
+        '<div class="rp-clip" aria-hidden="true"></div>' +
+        '<div class="rp-head"><span class="rp-title">근무수칙 체크보드</span><span class="rp-no">RULES-01</span></div>' +
+        '<ol class="rp-list">' +
+          '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">01</span><div>' +
+            '<b>구역 담당 미생물 [보낼 것]</b>' +
+            '<span>→ 통과(<u>보내기</u>) 처리</span></div></li>' +
+          '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">02</span><div>' +
+            '<b>오발송 미생물 [반송할 것]</b>' +
+            '<span>→ <u>반송구</u>로 일반 반송</span></div></li>' +
+          '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">03</span><div>' +
+            '<b>도감에 없는 정체불명의 미생물</b>' +
+            '<span>→ <u>정체불명의 버튼</u>을 누른 뒤 반송</span>' +
+            '<em>원래 종과 차이가 매우 미세하니 현미경 고배율로 대조</em></div></li>' +
+          '<li class="warn"><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">04</span><div>' +
+            '<b>일련번호 감식</b>' +
+            '<span>도감 공식 번호와 <u>한 글자라도 틀리거나</u> <u>감식 불가</u>가 뜨면 → <u>정체불명</u>으로 보고 <u>정체불명의 버튼</u>을 누른 뒤 반송</span></div></li>' +
+        '</ol>'+
+        '<p class="rp-foot">세부 수칙·징계/할당량 기준은 다음 단계에서 추가 예정</p>' +
+      '</div>';
+  }
+
+  on('cxSample', 'click', function(){ select('microscope'); });
+
+  window.__microbeLab = {
+    getState: function(){
+      return {
+        sample: sample ? {
+          no: sample.no, label: sampleLabel(sample), code: sample.code,
+          scan: sample.scan, serialPattern: sample.serialPattern, typoSerial: sample.typoSerial,
+          serial: sample.serial ? { type: sample.serial.type, read: sample.serial.read, official: sample.serial.official, matchCode: sample.serial.matchCode || null } : null
+        } : null,
+        lastSampleCode: lastSampleCode,
+        stats: { ok: stats.ok, wrong: stats.wrong },
+        coverOpen: coverOpen,
+        buttonArmed: buttonArmed,
+        result: result ? {
+          ok: result.ok, code: result.code, name: result.name, action: result.action,
+          actionLabel: result.actionLabel, diff: result.diff, serialNote: result.serialNote, why: result.why
+        } : null,
+        zoom: mxZoom,
+        pan: { x: Math.round(mxPan.x), y: Math.round(mxPan.y) },
+        current: current,
+        codexCodes: MICROBE_CODEX.map(function(m){ return m.code; }),
+        unknownCount: UNKNOWN_SPECIES.length,
+        sampleSpecies: sample ? SPECIES[sample.code] : null
+      };
+    },
+    receiveSample: function(){ return receiveSample(); },
+    forceSample: function(code, pattern){
+      if (!SPECIES[code]) return null;
+      makeSample(code, pattern);
+      refreshAll();
+      return sample;
+    },
+    startSerialScan: function(){ startSerialScan(); },
+    judge: function(action){ judge(action); },
+    select: function(id){ select(id); }
+  };
 
   /* ---------- 상태 ---------- */
   let base = { vw: 0, vh: 0, w0: 0, h0: 0, ox: 0, oy: 0 };
@@ -1694,7 +2862,6 @@
     pEn.textContent = ins.en;
     pName.textContent = ins.name;
     pDesc.textContent = ins.desc;
-    pSlot.textContent = ins.slot;
     const i = LIST.findIndex(function(x){ return x.id === ins.id; });
     pCount.textContent = (i + 1) + ' / ' + LIST.length;
     document.title = ins.name + ' · 미생물 연구관찰실';
@@ -1729,6 +2896,7 @@
     app.classList.toggle('is-codex', wantCodex);
     if (wantCodex) cxOpen(); else cxClose();
     updatePanel(ins);
+    renderWork();
     updateActive();
     measure();               // 패널 내용이 바뀌면 무대 높이가 달라질 수 있어 다시 잰다
     view = focusViewFor(ins);
@@ -1744,6 +2912,8 @@
     app.classList.remove('is-codex');
     app.dataset.current = '';
     cxClose();
+    mxStop();
+    mxCv = null; mxCtx = null;
     document.title = baseTitle;
     updateActive();
     measure();
@@ -1844,6 +3014,7 @@
     applyView(false);
     hideTip();
     if (app.classList.contains('is-codex')) cxResize();
+    if (current === 'microscope' && sample) { mxState = { w: 0, h: 0, dpr: 0 }; mxSetupCanvas(); }
   }
   window.addEventListener('resize', function(){
     cancelAnimationFrame(rafId);
@@ -1857,6 +3028,8 @@
   /* ---------- 시작 ---------- */
   buildDom();
   measure();
+  updateHud();
+  cxUpdateSampleChip();
   // 터치 기기는 처음부터 위치 표시를 켜 둔다
   if (window.matchMedia('(hover: none)').matches) setMarks(true);
 
