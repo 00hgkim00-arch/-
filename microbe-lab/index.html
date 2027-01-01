@@ -777,6 +777,7 @@
   .sn-read.bad .sn-tag{background:rgba(255,70,70,.22); color:#ff9d8f}
   .sn-read.bad .sn-code{color:#ffc2b8}
   .sn-read.scanning{border-color:rgba(242,182,95,.5)}
+  .sn-read.neutral{border-color:rgba(242,182,95,.28)}
   .sn-read.scanning .sn-msg{flex:1 1 auto; color:#f0dcb4; font-weight:700}
   .sn-spin{width:11px; height:11px; border-radius:50%; border:2px solid rgba(242,182,95,.3); border-top-color:#f2b65f; animation:snSpin .7s linear infinite; flex:0 0 auto}
   @keyframes snSpin{to{transform:rotate(360deg)}}
@@ -2511,15 +2512,12 @@
       body = '<div class="sn-read scanning" id="snRead"><span class="sn-spin" aria-hidden="true"></span><span class="sn-msg">감식 중… 일련번호 판독 중</span></div>';
     } else if (s.scan === 'done' && s.serial) {
       const r = s.serial;
-      if (r.type === 'match') {
-        body = '<div class="sn-read ok" id="snRead"><span class="sn-tag">일치</span><b class="sn-code">' + r.read + '</b>' +
-          '<span class="sn-msg">도감 공식 번호와 일치 · ' + r.matchCode + ' ' + r.matchName + '</span></div>';
-      } else if (r.type === 'typo') {
-        body = '<div class="sn-read bad" id="snRead"><span class="sn-tag">불일치</span><b class="sn-code">' + r.read + '</b>' +
-          '<span class="sn-msg">도감 공식 번호와 1자 다름 (비교: ' + r.officialCode + ' ' + r.official + ')</span></div>';
-      } else {
+      if (r.type === 'fail') {
         body = '<div class="sn-read bad" id="snRead"><span class="sn-tag">감식 불가</span><b class="sn-code">' + r.read + '</b>' +
           '<span class="sn-msg">감식 불가 (판독 오류) — 일련번호를 읽지 못했어요</span></div>';
+      } else {
+        // 정상·오발송·위장·오타 구분 없이 중립적으로 원시 판독값만 표시 — 도감 공식 번호와의 대조는 플레이어가 직접
+        body = '<div class="sn-read neutral" id="snRead"><span class="sn-tag">판독 완료</span><b class="sn-code">' + r.read + '</b></div>';
       }
     } else {
       body = '<div class="sn-read idle" id="snRead"><span class="sn-tag">미감식</span><span class="sn-msg">아직 일련번호를 감식하지 않았어요.</span></div>';
