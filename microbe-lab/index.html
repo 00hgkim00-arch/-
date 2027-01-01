@@ -2065,7 +2065,7 @@
   let mxDrag = null;
 
   // 현미경에서는 시료가 시야를 벗어나지 않도록 이동 폭을 줄인다
-  const MX_DRIFT = { 'S-01': 0.08, 'X-01': 0.28, 'S-02': 0.16, 'X-02': 0.5, 'X-03': 0.2, 'U-01': 0.08 };
+  const MX_DRIFT = { 'S-01': 0.08, 'X-01': 0.28, 'S-02': 0.16, 'X-02': 0.15, 'X-03': 0.2, 'U-01': 0.08, 'U-02': 0.15 };
 
   function mxSetupCanvas(){
     if (!mxCv) return;
@@ -2163,7 +2163,7 @@
     ctx.strokeStyle = '#86ffbb';
     ctx.shadowColor = 'rgba(90,255,160,0.85)';
     ctx.shadowBlur = Math.max(5, Math.min(W, H) * 0.02);
-    drawOrganism(ctx, W, H, t, code, Math.min(W, H) * 0.65, { drift: (MX_DRIFT[code] === undefined ? 1 : MX_DRIFT[code]) });
+    drawOrganism(ctx, W, H, t, code, Math.min(W, H) * 0.63, { drift: (MX_DRIFT[code] === undefined ? 1 : MX_DRIFT[code]) });
     ctx.restore();
 
     // 렌즈 비네팅 (초록 + 호박)
