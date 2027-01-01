@@ -782,6 +782,8 @@
   .sn-spin{width:11px; height:11px; border-radius:50%; border:2px solid rgba(242,182,95,.3); border-top-color:#f2b65f; animation:snSpin .7s linear infinite; flex:0 0 auto}
   @keyframes snSpin{to{transform:rotate(360deg)}}
   .wr-serial{margin:7px 0 0; padding-top:6px; border-top:1px dashed rgba(242,182,95,.24); font-size:11px; line-height:1.5; color:#ffd9a3; font-weight:700}
+  .wr-trick{margin:7px 0 0; padding:7px 9px 8px; border-radius:9px; border:1px dashed rgba(255,180,84,.5); background:linear-gradient(180deg,rgba(255,170,70,.12),rgba(255,170,70,.05)); font-size:11.5px; line-height:1.55; color:#ffe7c2; font-weight:700; word-break:keep-all; overflow-wrap:anywhere}
+  .wk-result.wrong .wr-trick{border-color:rgba(255,140,120,.52); background:rgba(140,34,30,.24); color:#ffe0d9}
   .rp-list li.warn{background:rgba(255,200,180,.42); border-color:rgba(150,36,36,.42)}
 
   /* ---------- 모바일 작업 UI 보정 ---------- */
@@ -2231,7 +2233,7 @@
     if (!mxRunning) return;
     if (!mxCv || !mxCtx || !sample) { mxStop(); return; }
     const t = (performance.now() - mxT0) / 1000 + 1.3;
-    mxDraw(mxCtx, mxState.w, mxState.h, t, sample.code);
+    mxDraw(mxCtx, mxState.w, mxState.h, t, sample.visualCode || sample.code);
     mxRaf = requestAnimationFrame(mxTick);
   }
   function mxHintText(){
@@ -2360,6 +2362,36 @@
   };
   const SERIAL_PATTERNS = ['serial_typo', 'serial_fail', 'serial_match'];
 
+  /* ---- 정체불명 변장 모드: 외형(visualCode)과 일련번호(serialPattern)를 분리 ----
+     · morph_only       : 외형만 미세 변이(visualCode=U-*) + 일련번호는 위장 원종의 공식 번호와 일치
+     · serial_only_typo : 외형은 원종과 100% 동일(visualCode=mimic) + 일련번호 1자 오타
+     · serial_only_fail : 외형은 원종과 100% 동일(visualCode=mimic) + 일련번호 감식 불가
+     · both             : 외형 변이(visualCode=U-*) + 일련번호 1자 오타 또는 감식 불가 */
+  const DISGUISE_MODES = ['morph_only', 'serial_only_typo', 'serial_only_fail', 'both'];
+  const DISGUISE_WEIGHTS = { morph_only: 0.30, serial_only_typo: 0.30, serial_only_fail: 0.20, both: 0.20 };
+  function isDisguiseMode(m){ return DISGUISE_MODES.indexOf(m) >= 0; }
+  function pickWeightedMode(exclude){
+    const avail = DISGUISE_MODES.filter(function(m){ return !exclude || exclude.indexOf(m) < 0; });
+    const pool = avail.length ? avail : DISGUISE_MODES.slice();
+    let tot = 0;
+    pool.forEach(function(m){ tot += DISGUISE_WEIGHTS[m]; });
+    let r = Math.random() * tot;
+    for (let i = 0; i < pool.length; i++){ r -= DISGUISE_WEIGHTS[pool[i]]; if (r <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+  function serialOfMode(mode, forcedPattern){
+    if (mode === 'morph_only') return 'serial_match';
+    if (mode === 'serial_only_typo') return 'serial_typo';
+    if (mode === 'serial_only_fail') return 'serial_fail';
+    // both — 오타/감식 불가 중 하나
+    if (forcedPattern === 'serial_typo' || forcedPattern === 'serial_fail') return forcedPattern;
+    return Math.random() < 0.5 ? 'serial_typo' : 'serial_fail';
+  }
+  function visualOfMode(sp, mode){
+    return (mode === 'morph_only' || mode === 'both') ? sp.code : sp.mimic;
+  }
+  function isSerialOnlyMode(mode){ return mode === 'serial_only_typo' || mode === 'serial_only_fail'; }
+
   const ACTION_LABEL = {
     send: '보내기 (구역 통과)',
     'return': '반송하기 (오발송)',
@@ -2398,16 +2430,16 @@
     const xCodes = pickCodes(POOL_X, comp.X, prevUsed, nowUsed);
     const uCodes = pickCodes(POOL_U, comp.U, prevUsed, nowUsed);
     const items = [];
-    sCodes.forEach(function(c){ items.push({ code: c, pattern: null }); });
-    xCodes.forEach(function(c){ items.push({ code: c, pattern: null }); });
-    // 정체불명 일련번호 패턴: 1~3일차는 오타/감식 불가, 4~5일차는 위장 일치(serial_match) 1개 포함
-    let uPatterns;
-    if (dayNo <= 3) {
-      uPatterns = shuffleArr(['serial_typo', 'serial_fail']).slice(0, comp.U);
-    } else {
-      uPatterns = shuffleArr(['serial_match', Math.random() < 0.5 ? 'serial_typo' : 'serial_fail']);
-    }
-    uCodes.forEach(function(c, i){ items.push({ code: c, pattern: uPatterns[i] || 'serial_typo' }); });
+    sCodes.forEach(function(c){ items.push({ code: c, pattern: null, disguiseMode: null }); });
+    xCodes.forEach(function(c){ items.push({ code: c, pattern: null, disguiseMode: null }); });
+    // 정체불명 변장 모드: 1~5일차 모두 4가지 모드(morph_only 30% / serial_only_typo 30% / serial_only_fail 20% / both 20%)
+    // 같은 일차에 U가 2개면 가능한 한 서로 다른 모드로 배정한다.
+    const uModes = [];
+    uCodes.forEach(function(c){
+      const mode = pickWeightedMode(uModes);
+      uModes.push(mode);
+      items.push({ code: c, pattern: serialOfMode(mode), disguiseMode: mode });
+    });
     shuffleArr(items);
     // 직전에 판정한 종이 맨 앞에 오지 않게 자리 바꿈
     if (lastJudgedCode && items.length > 1 && items[0].code === lastJudgedCode) {
@@ -2421,8 +2453,14 @@
   function expectedAction(sp){
     return sp.status === 'send' ? 'send' : (sp.status === 'return' ? 'return' : 'buttonReturn');
   }
-  function diffLineOf(sp){
-    if (sp.status === 'unknown') return sp.reveal;
+  function diffLineOf(sp, s){
+    if (sp.status === 'unknown') {
+      // 외형이 원종과 100% 동일한 변장(serial_only_*)이면 외형 차이를 말하지 않는다.
+      if (s && isSerialOnlyMode(s.disguiseMode)) {
+        return '현미경 외형은 ' + SPECIES[sp.mimic].code + '과 100% 동일 (외형 차이 없음)';
+      }
+      return sp.reveal;
+    }
     if (sp.status === 'return') return '도감 ' + sp.code + ' — ' + sp.diff.join(' · ') + '.';
     return '도감 ' + sp.code + ' — ' + sp.facts.flagella + ' / ' + sp.facts.nucleus + ' / ' + sp.facts.membrane + '.';
   }
@@ -2438,19 +2476,29 @@
     }
     return serial.slice(0, i) + rep + serial.slice(i + 1);
   }
-  function makeSample(code, forcePattern){
+  function makeSample(code, forcePattern, forceMode){
     const sp = SPECIES[code];
     const no = dayLog.length + 1;
-    let serialPattern = null, typoSerial = null;
+    let serialPattern = null, typoSerial = null, disguiseMode = null, visualCode = code;
     if (sp.status === 'unknown') {
-      serialPattern = (forcePattern && SERIAL_PATTERNS.indexOf(forcePattern) >= 0)
-        ? forcePattern : SERIAL_PATTERNS[Math.floor(Math.random() * SERIAL_PATTERNS.length)];
+      // 변장 모드 결정 — 3번째 인자(disguiseMode) > 2번째 인자가 모드명 > 기존 serial_* 패턴(하위 호환) > 가중치 랜덤
+      let mode = null;
+      if (forceMode && isDisguiseMode(forceMode)) mode = forceMode;
+      else if (forcePattern && isDisguiseMode(forcePattern)) mode = forcePattern;
+      else if (forcePattern && SERIAL_PATTERNS.indexOf(forcePattern) >= 0) {
+        // 하위 호환(기존 2인자 호출): serial_match → 외형 변이 + 일련번호 일치, serial_typo/serial_fail → 외형 변이 + 일련번호 이상(both)
+        mode = forcePattern === 'serial_match' ? 'morph_only' : 'both';
+      } else mode = pickWeightedMode(null);
+      disguiseMode = mode;
+      serialPattern = serialOfMode(mode, (forcePattern && SERIAL_PATTERNS.indexOf(forcePattern) >= 0) ? forcePattern : null);
+      visualCode = visualOfMode(sp, mode);
       if (serialPattern === 'serial_typo') typoSerial = makeTypoSerial(SPECIES[sp.mimic].serial);
     }
     clearTimeout(scanTimer);
     lastSampleCode = code;
     sample = {
       no: no, code: code,
+      visualCode: visualCode, disguiseMode: disguiseMode,
       serialPattern: serialPattern, typoSerial: typoSerial,
       scan: 'unscanned', serial: null
     };
@@ -2470,7 +2518,7 @@
     } else {
       const item = dayQueue[dayLog.length];
       if (!item) return null;
-      makeSample(item.code, item.pattern);
+      makeSample(item.code, item.pattern, item.disguiseMode);
     }
     refreshAll();
     return sample;
@@ -2533,9 +2581,32 @@
     const sp = SPECIES[s.code];
     if (sp.status !== 'unknown') return '일련번호: 공식 번호 일치 (' + sp.serial + ')';
     const mimic = SPECIES[sp.mimic];
+    if (s.disguiseMode === 'morph_only') return '사유: 일련번호는 ' + mimic.code + ' 공식 번호(' + mimic.serial + ')와 일치(위장) — 현미경 외형의 미세 차이로 판별해야 함';
     if (s.serialPattern === 'serial_typo') return '사유: 일련번호 1자 오타 (' + mimic.serial + ' ≠ ' + s.typoSerial + ')';
     if (s.serialPattern === 'serial_fail') return '사유: 일련번호 감식 불가 (###-ERR-##)';
     return '사유: 일련번호는 ' + mimic.code + ' 공식 번호(' + mimic.serial + ')와 일치(위장) — 현미경 형태 차이로 판별해야 함';
+  }
+  /* 판정 후 해설 — 실제 변장 모드(외형 변이/일치 × 일련번호 일치/오타/감식 불가)를 정확히 설명한다. */
+  function trickExplainOf(s){
+    const sp = SPECIES[s.code];
+    if (!sp || sp.status !== 'unknown') return '';
+    const mimic = SPECIES[sp.mimic];
+    if (s.disguiseMode === 'morph_only') {
+      return '일련번호는 ' + mimic.code + ' 공식 번호(' + mimic.serial + ')와 일치하지만, 현미경 외형에 미세한 차이 — ' + sp.reveal;
+    }
+    if (s.disguiseMode === 'serial_only_typo') {
+      return '외형은 ' + mimic.code + '과 동일하지만, 일련번호 1자 오타 (' + mimic.serial + ' ≠ ' + s.typoSerial + ')';
+    }
+    if (s.disguiseMode === 'serial_only_fail') {
+      return '외형은 ' + mimic.code + '과 동일하지만, 일련번호 감식 불가 (###-ERR-##)';
+    }
+    if (s.disguiseMode === 'both') {
+      const serialBad = (s.serialPattern === 'serial_typo')
+        ? '1자 오타: ' + mimic.serial + ' ≠ ' + s.typoSerial
+        : '감식 불가: ###-ERR-##';
+      return '현미경 외형 차이(' + sp.reveal + ') + 일련번호 이상(' + serialBad + ')';
+    }
+    return sp.reveal;
   }
   function beep(freq, dur){
     if (!beepOn) return;
@@ -2559,6 +2630,10 @@
     const ok = action === exp;
     const no = sample.no;
     const serialNote = serialReasonOf(sample);
+    const trickNote = trickExplainOf(sample);
+    const disguiseMode = sample.disguiseMode || null;
+    const visualCode = sample.visualCode || sample.code;
+    const diffLine = diffLineOf(sp, sample);
     if (ok) stats.ok += 1; else stats.wrong += 1;
 
     // 규칙 05 — 해고 / 즉시 게임오버 판정
@@ -2592,8 +2667,11 @@
       name: sp.name,
       short: sp.short || sp.name,
       status: sp.status,
-      diff: diffLineOf(sp),
+      diff: diffLine,
       serialNote: serialNote,
+      trick: trickNote,
+      disguiseMode: disguiseMode,
+      visualCode: visualCode,
       why: why,
       instant: instant,
       firedReason: firedReason,
@@ -2603,7 +2681,8 @@
       no: no, code: sp.code, name: sp.name, short: sp.short || sp.name, status: sp.status,
       action: action, actionLabel: ACTION_LABEL[action], ok: ok, expected: exp,
       firedReason: firedReason, memo: memo, instant: instant,
-      serialNote: serialNote, diff: diffLineOf(sp)
+      serialNote: serialNote, diff: diffLine,
+      trick: trickNote, disguiseMode: disguiseMode, visualCode: visualCode
     };
     dayLog.push(entry);
     lastJudgedCode = sp.code;
@@ -2720,7 +2799,7 @@
         '<div class="end-box">' +
           '<div class="eb-row"><span class="eb-k">실제 정체</span><span class="eb-v"><b>' + escHtml(sp.code) + '</b> ' + escHtml(sp.name) + ' <em>(' + escHtml(mimic.code) + ' ' + escHtml(mimic.name) + ' 위장)</em></span></div>' +
           '<div class="eb-row"><span class="eb-k">처리 선택</span><span class="eb-v danger">' + escHtml(actText) + '</span></div>' +
-          '<div class="eb-row"><span class="eb-k">결정적 차이</span><span class="eb-v">' + escHtml(sp.reveal) + '</span></div>' +
+          '<div class="eb-row"><span class="eb-k">결정적 차이</span><span class="eb-v" id="ebTrick">' + escHtml(e.trick || sp.reveal) + '</span></div>' +
           '<div class="eb-row"><span class="eb-k">일련번호 감식</span><span class="eb-v">' + escHtml(e.serialNote) + '</span></div>' +
         '</div>' +
         '<p class="end-note">정체불명은 반드시 <b>정체불명의 버튼 + 반송</b>으로 처리해야 합니다.</p>' +
@@ -3010,7 +3089,7 @@
             '<span class="wr-act">선택: ' + result.actionLabel + '</span></div>' +
           '<p class="wr-ident"><b>' + result.code + '</b> ' + result.name + '</p>' +
           '<p class="wr-diff">' + result.diff + '</p>' +
-          '<p class="wr-serial" id="wrSerial">' + (result.serialNote || '') + '</p>' +
+          (result.trick ? '<p class="wr-trick" id="wrTrick">' + result.trick + '</p>' : '<p class="wr-serial" id="wrSerial">' + (result.serialNote || '') + '</p>') +
           '<p class="wr-why">' + result.why + '</p>' +
         '</div>' +
         '<button type="button" class="wk-btn primary" id="wkNext">' + (dayDone ? (day + '일차 마감 · 정산 보기') : '다음 샘플 받기') + '</button>';
@@ -3085,6 +3164,7 @@
       return {
         sample: sample ? {
           no: sample.no, label: sampleLabel(sample), code: sample.code,
+          visualCode: sample.visualCode, disguiseMode: sample.disguiseMode,
           scan: sample.scan, serialPattern: sample.serialPattern, typoSerial: sample.typoSerial,
           serial: sample.serial ? { type: sample.serial.type, read: sample.serial.read, official: sample.serial.official, matchCode: sample.serial.matchCode || null } : null
         } : null,
@@ -3096,15 +3176,16 @@
         result: result ? {
           ok: result.ok, no: result.no, code: result.code, name: result.name, action: result.action,
           actionLabel: result.actionLabel, diff: result.diff, serialNote: result.serialNote, why: result.why,
+          trick: result.trick || '', disguiseMode: result.disguiseMode || null, visualCode: result.visualCode || null,
           instant: !!result.instant, firedReason: result.firedReason || null, memo: result.memo || null
         } : null,
         day: day,
         daysTotal: DAYS_TOTAL,
         samplesPerDay: SAMPLES_PER_DAY,
         dayDone: dayLog.length,
-        dayPlan: dayQueue.map(function(q){ return { code: q.code, pattern: q.pattern }; }),
+        dayPlan: dayQueue.map(function(q){ return { code: q.code, pattern: q.pattern, disguiseMode: q.disguiseMode || null }; }),
         dayLog: dayLog.map(function(e){
-          return { no: e.no, code: e.code, name: e.name, status: e.status, action: e.action, ok: e.ok, instant: !!e.instant, firedReason: e.firedReason || null, memo: e.memo || null };
+          return { no: e.no, code: e.code, name: e.name, status: e.status, action: e.action, ok: e.ok, instant: !!e.instant, firedReason: e.firedReason || null, memo: e.memo || null, disguiseMode: e.disguiseMode || null, visualCode: e.visualCode || null, trick: e.trick || '', serialNote: e.serialNote || '' };
         }),
         campaignDays: campaignLog.length,
         overlay: overlay ? {
@@ -3121,9 +3202,9 @@
       };
     },
     receiveSample: function(){ return receiveSample(); },
-    forceSample: function(code, pattern){
+    forceSample: function(code, pattern, disguiseMode){
       if (!SPECIES[code] || overlay) return null;
-      makeSample(code, pattern && SERIAL_PATTERNS.indexOf(pattern) >= 0 ? pattern : undefined);
+      makeSample(code, pattern || undefined, disguiseMode || undefined);
       refreshAll();
       return sample;
     },
