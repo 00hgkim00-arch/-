@@ -498,38 +498,156 @@
   .wk-empty{padding:4px 0 2px}
   .wk-empty p{margin:0 0 10px; font-size:12.5px; line-height:1.55; color:#ded3b8}
 
-  /* ---------- 현미경 작업 화면 ---------- */
-  .mx-wrap{
-    position:relative; border-radius:14px; overflow:hidden;
-    border:1px solid rgba(125,255,180,.34);
-    background:#03120b; box-shadow:inset 0 0 34px rgba(0,0,0,.7), 0 0 22px rgba(60,255,150,.08);
+  /* ---------- 현미경 전체 화면 관찰 뷰 ---------- */
+  .mx-full{
+    position:fixed; inset:0; z-index:60;
+    display:flex; flex-direction:column;
+    width:100vw; height:100vh; height:100dvh;
+    color:#d9ffe9;
+    background-color:#020906;
+    background-image:radial-gradient(80% 70% at 50% 44%, #0e3a24 0%, #062114 40%, #020b07 74%, #010604 100%);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .38s ease, visibility 0s linear .38s;
+    overflow:hidden;
   }
-  .mx-canvas{display:block; width:100%; height:236px; touch-action:none; cursor:grab}
-  .mx-canvas:active{cursor:grabbing}
-  .mx-chip{
-    position:absolute; left:8px; top:7px; pointer-events:none;
-    padding:3px 8px; border-radius:999px; background:rgba(2,12,7,.72);
-    border:1px solid rgba(125,255,180,.35); color:#d6ffe8;
-    font-size:10.5px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  .mx-full::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(120% 100% at 50% 50%, rgba(0,0,0,0) 44%, rgba(0,4,2,.62) 82%, rgba(0,2,1,.92) 100%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, rgba(0,0,0,0) 1px 3px);
   }
-  .mx-power{
-    position:absolute; right:8px; top:7px; pointer-events:none;
-    padding:3px 8px; border-radius:999px; background:rgba(2,12,7,.72);
+  #app.is-mxfull .mx-full{
+    opacity:1; visibility:visible; pointer-events:auto; z-index:62;
+    transition:opacity .38s ease, visibility 0s;
+  }
+  #app.is-mxfull .stage::after{opacity:0}
+  .scene.cam-zoom:not(.no-anim){
+    transition:transform .38s cubic-bezier(.45,0,.25,1), top .38s cubic-bezier(.45,0,.25,1), left .38s cubic-bezier(.45,0,.25,1);
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mx-full, #app.is-mxfull .mx-full{transition-duration:.01s !important}
+    .scene.cam-zoom:not(.no-anim){transition-duration:.01s}
+  }
+
+  .mx-top{
+    position:relative; z-index:2; flex:0 0 auto;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;
+    background:linear-gradient(180deg,rgba(2,10,6,.96),rgba(2,10,6,.74));
+    border-bottom:1px solid rgba(125,255,180,.20);
+  }
+  .mx-top-l{display:flex; align-items:center; gap:8px; min-width:0}
+  .mx-brand{
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    font-size:13px; font-weight:900; letter-spacing:.01em; color:#e9fff3;
+  }
+  .mx-sample-chip{
+    display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(125,255,180,.38); background:rgba(8,40,26,.72);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; font-weight:800; color:#c9ffe1;
+  }
+  .mx-pow{
+    display:inline-flex; align-items:center; padding:3px 8px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(255,196,110,.45); background:rgba(24,16,4,.72);
+    color:#ffd699; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; font-weight:800;
+  }
+  .mx-quick{display:flex; gap:5px; flex-wrap:wrap; margin-left:auto}
+  .mx-q{
+    display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(125,255,180,.22); background:rgba(7,32,20,.68);
+    color:#bdeed2; font-size:11px; font-weight:800; line-height:1; white-space:nowrap;
+    transition:background .15s, border-color .15s, color .15s;
+  }
+  .mx-q:hover{background:rgba(16,64,42,.82); border-color:rgba(125,255,180,.55); color:#f0fff8}
+  .mx-q:focus-visible{outline:2px solid #7dffb4; outline-offset:2px}
+  .mx-q .qi{font-size:12px; line-height:1}
+  .mx-back{
+    flex:0 0 auto; padding:7px 12px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,196,110,.62); background:linear-gradient(180deg,#9c6c24,#674616);
+    color:#fff6e6; font-size:11.5px; font-weight:900; white-space:nowrap;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .mx-back:hover{filter:brightness(1.14)}
+  .mx-back:active{transform:translateY(1px)}
+  .mx-back:focus-visible{outline:2px solid #ffd38a; outline-offset:2px}
+
+  .mx-stage{
+    position:relative; z-index:1; flex:1 1 auto; min-height:0; min-width:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:12px 16px; overflow:hidden;
+  }
+  .mx-mid{width:100%; height:100%; min-height:0; display:flex; align-items:center; justify-content:center}
+  .mx-lens{
+    position:relative; flex:0 1 auto;
+    width:min(72vh, 68vw, 760px); max-width:100%; max-height:100%; aspect-ratio:1 / 1;
+    border-radius:50%;
+  }
+  .mx-scope{
+    position:absolute; inset:0; border-radius:50%; overflow:hidden;
+    background-color:#03120b;
+    border:2px solid rgba(125,255,180,.46);
+    box-shadow:
+      0 0 0 8px #061a11,
+      0 0 0 10px rgba(125,255,180,.22),
+      0 0 64px rgba(60,255,150,.18),
+      inset 0 0 52px rgba(0,0,0,.78);
+  }
+  .mx-scope .mx-canvas{display:block; width:100%; height:100%; touch-action:none; cursor:grab; background:#03120b}
+  .mx-scope .mx-canvas:active{cursor:grabbing}
+  .mx-lens .mx-chip{
+    position:absolute; left:8%; top:6%; z-index:3; pointer-events:none;
+    padding:4px 10px; border-radius:999px; background:rgba(2,12,7,.86);
+    border:1px solid rgba(125,255,180,.4); color:#d6ffe8;
+    font-size:11px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .mx-lens .mx-power{
+    position:absolute; right:8%; top:6%; z-index:3; pointer-events:none;
+    padding:4px 10px; border-radius:999px; background:rgba(2,12,7,.86);
     border:1px solid rgba(255,196,110,.45); color:#ffd699;
-    font-size:10.5px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .mx-wait{
+    max-width:min(520px, 92vw); text-align:center; padding:26px 22px; border-radius:20px;
+    border:1px dashed rgba(125,255,180,.36);
+    background:linear-gradient(180deg,rgba(9,38,25,.78),rgba(3,15,10,.86));
+    box-shadow:inset 0 0 40px rgba(0,0,0,.5);
+  }
+  .mx-wait-ico{font-size:44px; line-height:1; filter:drop-shadow(0 0 18px rgba(90,255,160,.35))}
+  .mx-wait-title{margin:12px 0 0; font-size:20px; font-weight:900; color:#ecfff5; letter-spacing:-.01em; word-break:keep-all}
+  .mx-wait-desc{margin:8px 0 16px; font-size:12.5px; line-height:1.6; color:#a9d6bf; word-break:keep-all}
+  .mx-wait-btn{max-width:280px; margin:0 auto}
+  .mx-bot{
+    position:relative; z-index:2; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; gap:8px 10px; flex-wrap:wrap;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(0deg,rgba(2,10,6,.97),rgba(2,10,6,.80));
+    border-top:1px solid rgba(125,255,180,.20);
   }
   .mx-zoom{display:flex; gap:6px}
-  .mx-zoom .wk-btn{padding:8px 10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px}
+  .mx-zoom .wk-btn{padding:8px 12px; min-width:46px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; border-radius:10px}
   .mx-zoom .wk-btn.on{
     background:linear-gradient(180deg,#1e8558,#0c5235); border-color:#6dffb0; color:#f2fff9;
     box-shadow:0 0 16px rgba(90,255,160,.28);
   }
-  .mx-tools{display:flex; gap:7px}
-  .mx-tools .wk-btn{padding:8px 10px; font-size:11.5px}
-  .mx-memo{border-radius:12px; border:1px solid rgba(242,182,95,.2); background:rgba(8,8,5,.45); padding:8px 10px}
-  .mx-memo summary{cursor:pointer; font-size:11.5px; font-weight:800; color:#e6d7b7}
-  .mx-memo label{display:flex; align-items:center; gap:7px; margin-top:7px; font-size:11.5px; color:#c9bea2; cursor:pointer}
-  .mx-memo input{accent-color:#f2b65f; width:14px; height:14px; flex:0 0 auto}
+  .mx-center{
+    flex:0 0 auto; width:auto; padding:8px 12px; border-radius:10px;
+    font-size:11.5px; font-weight:800;
+  }
+  .mx-hint{margin:0; font-size:11px; line-height:1.4; color:#8fc7a6; text-align:center}
+  .mx-full .sn-box{
+    flex-direction:row; align-items:center; gap:6px; flex-wrap:wrap;
+    padding:5px 6px 5px 11px; border-radius:999px; background:rgba(8,12,8,.78);
+  }
+  .mx-full .sn-box .sn-head{display:none}
+  .mx-full .sn-read{
+    flex-direction:row; flex-wrap:nowrap; gap:6px; padding:5px 9px; border-radius:999px;
+    font-size:11px; min-height:0;
+  }
+  .mx-full .sn-msg{flex:0 1 auto; font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mx-full .sn-code{font-size:12px}
+  .mx-full #btnScan{
+    width:auto; flex:0 0 auto; padding:7px 12px; border-radius:999px; white-space:nowrap; font-size:11.5px;
+  }
 
   /* ---------- 정체불명의 버튼 ---------- */
   .ub-stage{
@@ -791,7 +909,6 @@
     .hud{padding:5px 10px 6px; gap:4px}
     .hud-pill{font-size:10.5px; padding:4px 8px; gap:5px}
     .panel{overflow-y:auto}
-    .mx-canvas{height:204px}
     .p-work{margin-top:10px; gap:8px}
     .wk-btn{padding:10px 10px; font-size:12px}
     .ub-stage{height:146px}
@@ -806,6 +923,33 @@
     .rp-list li{padding:6px 7px}
     .rp-list b{font-size:12px}
     .rp-list li div > span{font-size:11.5px}
+
+    /* 현미경 전체 화면 — 모바일 390px에서도 가로 스크롤 없이 크게 */
+    .mx-top{padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px; gap:5px}
+    .mx-brand{display:none}
+    .mx-top-l{order:1; flex:1 1 auto; gap:5px}
+    .mx-sample-chip{font-size:10px; padding:3px 8px}
+    .mx-pow{font-size:10px; padding:2px 6px}
+    .mx-back{order:2; padding:6px 10px; font-size:11px}
+    .mx-quick{order:3; flex:1 1 100%; margin-left:0; flex-wrap:nowrap; justify-content:space-between; gap:3px}
+    .mx-q{flex:1 1 0; min-width:0; justify-content:center; padding:6px 2px; font-size:10px; gap:2px}
+    .mx-q .qi{font-size:11px}
+    .mx-q .qtx{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .mx-stage{padding:8px 10px}
+    .mx-lens{width:min(92vw, 56vh, 520px); max-height:100%}
+    .mx-scope{box-shadow:0 0 0 5px #061a11, 0 0 0 6px rgba(125,255,180,.22), 0 0 34px rgba(60,255,150,.15), inset 0 0 34px rgba(0,0,0,.78)}
+    .mx-lens .mx-chip{left:5%; top:4%; font-size:9.5px; padding:3px 7px}
+    .mx-lens .mx-power{right:5%; top:4%; font-size:9.5px; padding:3px 7px}
+    .mx-bot{padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px)); gap:6px}
+    .mx-zoom .wk-btn{padding:7px 10px; min-width:42px; font-size:11.5px}
+    .mx-center{padding:7px 10px; font-size:11px}
+    .mx-hint{display:none}
+    .mx-full .sn-box{padding:4px 5px 4px 8px; gap:5px}
+    .mx-full .sn-read{padding:4px 7px; font-size:10px}
+    .mx-full .sn-code{font-size:11px}
+    .mx-full #btnScan{padding:6px 10px; font-size:11px}
+    .mx-wait{padding:20px 16px}
+    .mx-wait-title{font-size:17px}
   }
   @media (max-width:360px){
     .badge i, .badge .face{display:none}
@@ -918,6 +1062,374 @@
     .hud-pill{font-size:10px; padding:4px 7px; gap:4px}
     .hud{gap:4px; padding:5px 8px 6px}
   }
+  /* ---------- 전체 화면 설비 공통 바 요소 ---------- */
+  .fs-day{
+    display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(242,182,95,.38); background:rgba(24,18,8,.72);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; font-weight:800; color:#ffe0ad;
+  }
+  .fs-quick{display:flex; gap:4px; flex-wrap:wrap; margin-left:auto}
+  .fs-q{
+    display:inline-flex; align-items:center; gap:4px; padding:6px 9px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(125,255,180,.22); background:rgba(7,32,20,.68);
+    color:#bdeed2; font-size:10.5px; font-weight:800; line-height:1; white-space:nowrap;
+    transition:background .15s, border-color .15s, color .15s;
+  }
+  .fs-q:hover{background:rgba(16,64,42,.82); border-color:rgba(125,255,180,.55); color:#f0fff8}
+  .fs-q:focus-visible{outline:2px solid #7dffb4; outline-offset:2px}
+  .fs-q .qi{font-size:12px; line-height:1}
+  .fs-q.on{background:linear-gradient(180deg,#1d7a52,#0c4a31); border-color:#7dffb4; color:#f0fff8; box-shadow:0 0 12px rgba(90,255,160,.22)}
+  .fs-back{
+    flex:0 0 auto; padding:7px 12px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,196,110,.62); background:linear-gradient(180deg,#9c6c24,#674616);
+    color:#fff6e6; font-size:11.5px; font-weight:900; white-space:nowrap;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .fs-back:hover{filter:brightness(1.14)}
+  .fs-back:active{transform:translateY(1px)}
+  .fs-back:focus-visible{outline:2px solid #ffd38a; outline-offset:2px}
+
+  /* ---------- 일반 설비 전체 화면 (투입구·반송구·버튼·수칙) ---------- */
+  .wk-full{
+    position:fixed; inset:0; z-index:60;
+    display:flex; flex-direction:column; width:100vw; height:100vh; height:100dvh;
+    color:#eaf4ef; background-color:#06101a;
+    background-image:radial-gradient(90% 80% at 50% 38%, #123344 0%, #081c27 54%, #030c12 100%);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .38s ease, visibility 0s linear .38s; overflow:hidden;
+  }
+  #app.is-wkfull .wk-full{opacity:1; visibility:visible; pointer-events:auto; transition:opacity .38s ease, visibility 0s; z-index:62}
+  #app.is-wkfull[data-current="intake"] .wk-full{
+    background-color:#050f16;
+    background-image:radial-gradient(85% 75% at 50% 38%, #1a3543 0%, #0a1e29 52%, #030a0f 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, rgba(0,0,0,0) 2px 26px);
+  }
+  #app.is-wkfull[data-current="return"] .wk-full{
+    background-color:#160f06;
+    background-image:radial-gradient(85% 75% at 50% 38%, #4a3213 0%, #22180a 54%, #0b0703 100%), repeating-linear-gradient(135deg, rgba(255,190,90,.06) 0 14px, rgba(0,0,0,0) 14px 38px);
+  }
+  #app.is-wkfull[data-current="button"] .wk-full{
+    background-color:#120606;
+    background-image:radial-gradient(85% 75% at 50% 38%, #431c18 0%, #200d0b 54%, #0a0404 100%), repeating-linear-gradient(0deg, rgba(255,80,70,.05) 0 1px, rgba(0,0,0,0) 1px 28px);
+  }
+  #app.is-wkfull[data-current="rules"] .wk-full{
+    background-color:#0d1410;
+    background-image:radial-gradient(85% 75% at 50% 38%, #24372b 0%, #111d16 54%, #060b08 100%);
+  }
+  #app.is-wkfull .stage::after{opacity:0}
+  #app.is-wkfull .panel{opacity:0 !important; visibility:hidden !important; pointer-events:none !important}
+  .wkf-top{
+    position:relative; z-index:2; flex:0 0 auto;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;
+    background:linear-gradient(180deg,rgba(3,8,10,.92),rgba(3,8,10,.66));
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .wkf-top-l{display:flex; align-items:center; gap:8px; min-width:0}
+  .wkf-ico{font-size:18px; line-height:1}
+  .wkf-title{font-size:15px; font-weight:900; color:#f4fbff; letter-spacing:-.01em; white-space:nowrap}
+  .wkf-sample{
+    display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(255,196,110,.35); background:rgba(30,22,8,.66);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:800; color:#ffe0ad;
+  }
+  .wkf-stage{position:relative; z-index:1; flex:1 1 auto; min-height:0; min-width:0; display:flex; justify-content:center; align-items:flex-start; padding:18px 16px 12px; overflow:hidden}
+  .wkf-card{width:100%; max-width:720px; max-height:100%; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding-bottom:4px}
+  .wkf-card .p-detail{width:100%; display:flex; flex-direction:column; align-items:center}
+  .wkf-card .p-top, .wkf-card .p-meta{display:none}
+  .wkf-card .p-desc{max-width:620px; margin:0 0 4px; text-align:center; font-size:13.5px; line-height:1.65; color:#cfdde2}
+  .wkf-card .p-work{width:min(560px,100%); margin:10px auto 0; gap:12px}
+  #app[data-current="rules"] .wkf-card{max-width:720px}
+  #app[data-current="rules"] .wkf-card .p-desc{display:none}
+  #app[data-current="rules"] .wkf-card .p-work{width:min(680px,100%); margin-top:0}
+  .wkf-bot{
+    position:relative; z-index:2; flex:0 0 auto;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(0deg,rgba(3,8,10,.94),rgba(3,8,10,.72));
+    border-top:1px solid rgba(255,255,255,.10); text-align:center;
+  }
+  .wkf-hint{font-size:11.5px; line-height:1.45; color:#a9bcc5}
+  .wk-full .wk-status{padding:14px 16px; border-radius:14px; background:rgba(4,10,12,.55); border-color:rgba(255,255,255,.14)}
+  .wk-full .wk-status p{font-size:13.5px}
+  .wk-full .wk-tag{font-size:11px; padding:4px 10px}
+  .wk-full .wk-code{font-size:14px}
+  .wk-full .wk-btn{padding:14px 16px; font-size:14px; border-radius:14px}
+  .wk-full .wk-btn.small{padding:10px 13px; font-size:12.5px}
+  .wk-full .wk-row{gap:10px}
+  .wk-full .wk-note{font-size:12.5px}
+  .wk-full .sn-box{padding:12px 13px; gap:9px; border-radius:14px}
+  .wk-full .sn-read{padding:9px 11px; font-size:12.5px}
+  .wk-full .sn-tag{font-size:11px; padding:3px 9px}
+  .wk-full .sn-code{font-size:14.5px}
+  .wk-full .sn-msg{font-size:12px}
+  .wk-full .wk-result{padding:16px 17px; border-radius:16px}
+  .wk-full .wr-verdict{font-size:17px}
+  .wk-full .wr-ident{font-size:15px}
+  .wk-full .wr-diff{font-size:13.5px}
+  .wk-full .wr-why, .wk-full .wr-serial{font-size:12px}
+  .wk-full .wr-trick{font-size:13px; padding:10px 12px}
+  .wk-full .ub-stage{height:300px; border-radius:18px}
+  .wk-full .ub-lamp{width:44px; height:15px; top:14px}
+  .wk-full .ub-base{width:208px; height:208px; margin-left:-104px; bottom:-30px}
+  .wk-full .ub-press{width:142px; height:142px; margin-top:-34px; font-size:15px; box-shadow:0 11px 0 #4b0909, 0 20px 30px rgba(0,0,0,.6), inset 0 4px 5px rgba(255,220,210,.45)}
+  .wk-full .ub-cover{width:188px; height:188px; margin-left:-94px; top:30px; font-size:10.5px; padding-bottom:14px}
+  .wk-full .ub-status{font-size:13.5px; text-align:center}
+  .wk-full .wk-mini{font-size:12.5px}
+  .wk-full .rules-paper{padding:28px 24px 18px; border-radius:12px}
+  .wk-full .rp-head{padding-bottom:9px}
+  .wk-full .rp-title{font-size:20px}
+  .wk-full .rp-no{font-size:11px}
+  .wk-full .rp-list{gap:10px; margin-top:14px}
+  .wk-full .rp-list li{padding:10px 12px; gap:10px; border-radius:10px}
+  .wk-full .rp-chk{width:22px; height:22px; font-size:15px}
+  .wk-full .rp-num{font-size:13px; margin-top:3px}
+  .wk-full .rp-list b{font-size:15px}
+  .wk-full .rp-list li div > span{font-size:13.5px; margin-top:3px}
+  .wk-full .rp-list em{font-size:12px; margin-top:5px}
+  .wk-full .rp-foot{font-size:11.5px; margin-top:14px; padding-top:9px}
+
+  /* ---------- CRT 도감 전체 화면 ---------- */
+  #codex.codex{
+    position:fixed; inset:0; z-index:60; top:0; right:0; bottom:0; left:0;
+    width:100vw; height:100vh; height:100dvh; max-width:none; border-radius:0; border:0;
+    padding:0; display:flex; flex-direction:column; overflow:hidden;
+    background-color:#020d08;
+    background-image:radial-gradient(120% 90% at 50% 0%, #0f4a30 0%, #052318 50%, #010b07 100%);
+    box-shadow:none;
+    opacity:0; visibility:hidden; transform:translateY(8px) scale(.99); pointer-events:none;
+    transition:opacity .38s ease, transform .38s ease, visibility 0s linear .38s;
+  }
+  #app.is-codex #codex.codex{opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .38s ease, transform .38s ease, visibility 0s; z-index:62}
+  #codex .cx-head{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px; gap:8px; flex-wrap:wrap; border-bottom:1px solid rgba(125,255,180,.18); background:rgba(2,14,9,.6); flex:0 0 auto}
+  #codex .cx-title{flex-wrap:wrap; gap:7px}
+  #codex .cx-quick{margin-left:auto}
+  #codex .cx-tabs{margin:10px 16px 0; flex:0 0 auto}
+  #codex .cx-body{margin:10px 16px 0; padding-bottom:10px; flex:1 1 auto; min-height:0; overflow:hidden}
+  #codex .cx-list{flex:0 0 240px; width:240px; overflow-y:auto}
+  #codex .cx-detail{overflow-y:auto; padding-right:4px}
+  #codex .cx-stage{height:clamp(210px, 32vh, 330px)}
+  #codex .cx-foot{margin-top:6px}
+  .cx-bot{
+    flex:0 0 auto; padding:7px 16px calc(7px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid rgba(125,255,180,.16); background:rgba(2,14,9,.72); text-align:center;
+  }
+  .cx-bot-hint{font-size:10.5px; line-height:1.4; color:#7fb79a}
+
+  @media (max-width:760px){
+    .fs-q{flex:1 1 0; min-width:0; justify-content:center; padding:6px 2px; font-size:10px; gap:2px}
+    .fs-q .qi{font-size:11px}
+    .fs-q .qtx{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .fs-quick{flex:1 1 100%; margin-left:0; flex-wrap:nowrap; justify-content:space-between; gap:3px}
+    .wkf-top{padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px; gap:5px}
+    .wkf-top-l{order:1; flex:1 1 auto; gap:5px; min-width:0}
+    .wkf-ico{font-size:16px}
+    .wkf-title{font-size:13px}
+    .wkf-sample{font-size:9.5px; padding:2px 7px}
+    .wkf-back{order:2; padding:6px 10px; font-size:11px}
+    .wkf-quick{order:3}
+    .wkf-stage{padding:10px 10px 8px}
+    .wkf-card{max-width:100%}
+    .wkf-card .p-desc{font-size:12.5px}
+    .wkf-bot{padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+    .wkf-hint{font-size:10.5px}
+    .wk-full .wk-btn{padding:11px 12px; font-size:12.5px; border-radius:12px}
+    .wk-full .wk-btn.small{padding:8px 10px; font-size:11.5px}
+    .wk-full .wk-status{padding:11px 12px}
+    .wk-full .wk-status p{font-size:12.5px}
+    .wk-full .ub-stage{height:240px}
+    .wk-full .ub-lamp{width:36px; height:13px; top:11px}
+    .wk-full .ub-base{width:168px; height:168px; margin-left:-84px; bottom:-24px}
+    .wk-full .ub-press{width:114px; height:114px; margin-top:-28px; font-size:12.5px; box-shadow:0 8px 0 #4b0909, 0 14px 24px rgba(0,0,0,.6), inset 0 3px 4px rgba(255,220,210,.45)}
+    .wk-full .ub-cover{width:150px; height:150px; margin-left:-75px; top:22px; font-size:9px; padding-bottom:11px}
+    .wk-full .ub-status{font-size:12.5px}
+    .wk-full .rules-paper{padding:18px 12px 12px}
+    .wk-full .rp-title{font-size:16px}
+    .wk-full .rp-list{gap:7px; margin-top:10px}
+    .wk-full .rp-list li{padding:7px 8px; gap:8px}
+    .wk-full .rp-chk{width:19px; height:19px; font-size:13px}
+    .wk-full .rp-num{font-size:11px}
+    .wk-full .rp-list b{font-size:12.5px}
+    .wk-full .rp-list li div > span{font-size:11.5px}
+    .wk-full .rp-list em{font-size:10.5px}
+    .wk-full .rp-foot{font-size:10px; margin-top:10px}
+    #codex .cx-head{padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px; gap:5px}
+    #codex .cx-title{order:1; flex:1 1 auto; gap:5px}
+    #codex .cx-back{order:2; padding:6px 10px; font-size:11px}
+    #codex .cx-quick{order:3}
+    #codex .cx-tabs{margin:8px 10px 0; gap:6px}
+    #codex .cx-body{flex-direction:column; margin:8px 10px 0; padding-bottom:8px; overflow-y:auto; gap:8px}
+    #codex .cx-list{flex:none; width:auto; overflow:visible}
+    #codex .cx-detail{overflow:visible; padding-right:0}
+    #codex .cx-stage{height:210px}
+    .cx-bot{padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+    .cx-bot-hint{font-size:9.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .wk-full, #app.is-wkfull .wk-full, #codex.codex, #app.is-codex #codex.codex{transition-duration:.01s !important}
+  }
+
+  /* ---------- 메인 화면 즉시 조작 오버레이 (투입구 배지 · 비상 버튼) ---------- */
+  .intake-live{
+    position:absolute; left:5.95%; top:26.19%; width:14.14%; height:52.51%;
+    pointer-events:none; z-index:5; display:flex; align-items:flex-end; justify-content:center;
+  }
+  .il-badge{
+    display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(242,182,95,.6); background:rgba(12,12,7,.86);
+    color:#ffe3b0; font-size:10.5px; font-weight:800;
+    box-shadow:0 4px 14px rgba(0,0,0,.55);
+    transform:translateY(6px); opacity:.92; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .intake-live.has .il-badge{border-color:#6dffb0; color:#d9ffe9; box-shadow:0 0 14px rgba(90,255,160,.3)}
+  .intake-live.flash .il-badge{animation:intakePop .38s ease}
+  @keyframes intakePop{0%{transform:translateY(6px) scale(.82)} 45%{transform:translateY(0) scale(1.16)} 100%{transform:translateY(6px) scale(1)}}
+  .btn-live{
+    position:absolute; left:66.22%; top:71.83%; width:13.02%; height:18.65%;
+    z-index:6; pointer-events:none; perspective:520px;
+  }
+  .bl-lid{
+    position:absolute; left:50%; top:2%; width:70%; aspect-ratio:1 / 1; transform:translateX(-50%);
+    padding:0 0 8%; border-radius:50%; cursor:pointer; pointer-events:none; z-index:4;
+    border:2px solid rgba(190,230,255,.5);
+    background:linear-gradient(160deg, rgba(190,230,255,.22) 0%, rgba(140,200,255,.08) 45%, rgba(255,255,255,.15) 100%);
+    box-shadow:inset 0 0 18px rgba(190,230,255,.16), 0 4px 12px rgba(0,0,0,.4);
+    transform-origin:50% 0%; transition:transform .45s cubic-bezier(.3,.8,.25,1), box-shadow .3s ease, opacity .3s ease;
+    display:flex; align-items:flex-end; justify-content:center;
+    color:rgba(220,240,255,.66); font-size:7px; font-weight:800; letter-spacing:.12em;
+  }
+  .bl-lid:hover{filter:brightness(1.12)}
+  .bl-lid:focus-visible{outline:2px solid #cfe8ff; outline-offset:2px}
+  #app.is-cover-open .bl-lid{transform:translateX(-50%) rotateX(-82deg); box-shadow:none; opacity:.5; pointer-events:none}
+  .bl-ring{
+    position:absolute; left:50%; top:14%; width:64%; aspect-ratio:1 / 1; margin-left:-32%;
+    border-radius:50%; border:2px solid rgba(255,90,70,.88); opacity:0; z-index:2; pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  #app.is-armed .bl-ring{opacity:1; animation:blRing 1s ease-in-out infinite}
+  @keyframes blRing{50%{box-shadow:0 0 28px rgba(255,60,50,.95), inset 0 0 20px rgba(255,60,50,.35); filter:brightness(1.22)}}
+  .bl-press{
+    position:absolute; left:50%; top:14%; width:54%; aspect-ratio:1 / 1; transform:translateX(-50%);
+    border-radius:50%; border:0; padding:0; cursor:pointer; z-index:3;
+    background:radial-gradient(circle at 50% 32%, #ff6a5a 0%, #d62828 46%, #7c1010 100%);
+    color:#fff0ee; font-size:8.5px; font-weight:900; letter-spacing:.02em;
+    box-shadow:0 6px 0 #4b0909, 0 10px 16px rgba(0,0,0,.6), inset 0 3px 4px rgba(255,220,210,.45);
+    display:grid; place-items:center; text-shadow:0 1px 2px rgba(60,0,0,.8);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .1s ease, box-shadow .2s ease, filter .15s ease;
+  }
+  #app.is-cover-open .bl-press{opacity:1; pointer-events:none}
+  .bl-press:not(:disabled):hover{filter:brightness(1.12)}
+  .bl-press:focus-visible{outline:2px solid #fff; outline-offset:3px}
+  #app.is-armed .bl-press{
+    transform:translateX(-50%) translateY(4px);
+    box-shadow:0 2px 0 #4b0909, 0 0 26px rgba(255,60,60,.9), inset 0 2px 8px rgba(90,0,0,.6);
+  }
+  .bl-label{
+    position:absolute; left:50%; bottom:104%; transform:translateX(-50%); z-index:8;
+    width:max-content; max-width:280%; padding:4px 9px; border-radius:8px;
+    background:rgba(12,10,6,.94); border:1px solid rgba(255,196,110,.55); color:#ffe6c0;
+    font-size:9.5px; font-weight:800; white-space:nowrap; text-align:center; pointer-events:none;
+    opacity:0; transition:opacity .2s ease;
+  }
+  .bl-label:not(:empty){opacity:1}
+  #app.is-armed .bl-label{border-color:#ff8a8a; color:#fff2f2; background:rgba(60,8,8,.94); box-shadow:0 0 16px rgba(255,60,60,.4)}
+  .bl-actions{
+    position:absolute; left:50%; top:98%; transform:translateX(-50%); z-index:9;
+    display:flex; gap:4px; opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  #app.is-armed .bl-actions{opacity:1; pointer-events:auto}
+  .bl-mini{
+    padding:4px 8px; border-radius:999px; cursor:pointer; white-space:nowrap;
+    border:1px solid rgba(255,138,138,.8); background:linear-gradient(180deg,#a82424,#661010);
+    color:#fff2f2; font-size:9.5px; font-weight:800; line-height:1.1;
+    box-shadow:0 3px 10px rgba(0,0,0,.5);
+  }
+  .bl-mini.ghost{border-color:rgba(242,182,95,.42); background:rgba(16,16,10,.85); color:#e2d5b8}
+  .bl-mini:hover{filter:brightness(1.14)}
+  .bl-mini:focus-visible{outline:2px solid #fff; outline-offset:2px}
+  .bl-lid-txt{pointer-events:none}
+
+  /* 메인 토스트 */
+  .main-toast{
+    position:fixed; left:50%; top:96px; z-index:58; transform:translate(-50%, -8px);
+    max-width:min(520px, 92vw); padding:10px 16px; border-radius:999px; text-align:center;
+    background:rgba(12,14,9,.96); border:1px solid rgba(242,182,95,.6); color:#fff2d8;
+    font-size:13px; font-weight:800; line-height:1.35; box-shadow:0 14px 34px rgba(0,0,0,.55);
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  }
+  .main-toast.show{opacity:1; transform:translate(-50%, 0)}
+  .main-toast[data-kind="warn"]{border-color:#ff8a8a; color:#ffd9d3; background:rgba(40,8,8,.96)}
+  .main-toast[data-kind="ok"]{border-color:#6dffb0; color:#dcffec; background:rgba(6,30,18,.96)}
+
+  /* 판정 결과 모달 (메인 화면 · 모니터 판정 사이트 공통) */
+  .mr-ov{
+    position:fixed; inset:0; z-index:66; display:flex; align-items:center; justify-content:center;
+    padding:16px; background:rgba(4,6,3,.78); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); overflow:hidden;
+  }
+  .mr-ov[hidden]{display:none}
+  .mr-card{
+    width:min(560px, 100%); max-height:100%; overflow-y:auto; display:flex; flex-direction:column; gap:10px;
+    padding:14px; border-radius:18px;
+    background:radial-gradient(120% 100% at 50% 0%, #232a19 0%, #12160d 60%, #090b07 100%);
+    border:1px solid rgba(242,182,95,.42); box-shadow:0 24px 60px rgba(0,0,0,.75);
+  }
+  .mr-card .wk-result{margin:0}
+  .mr-actions{display:flex; gap:8px}
+  .mr-actions .wk-btn{flex:1 1 0; min-width:0}
+
+  /* ---------- CRT 모니터 판정 · 전송 사이트 탭 ---------- */
+  .cx-tab[data-cat="dispatch"]{color:#bfe8ff; border-color:rgba(140,210,255,.28); background:rgba(8,30,44,.55)}
+  .cx-tab[data-cat="dispatch"]:hover{border-color:rgba(140,210,255,.65); color:#eaf7ff}
+  .cx-tab[data-cat="dispatch"][aria-selected="true"]{
+    background:linear-gradient(180deg,rgba(26,100,150,.85),rgba(8,50,82,.9));
+    border-color:#7fd4ff; color:#f2fbff; box-shadow:0 0 20px rgba(90,190,255,.3);
+  }
+  .cx-tab .cnt{font-style:normal}
+  #codex [hidden]{display:none !important}
+  .cx-dispatch{flex:1 1 auto; min-width:0; min-height:0; overflow-y:auto; padding:2px 2px 8px; display:flex; flex-direction:column; gap:10px; width:100%; max-width:760px; margin:0 auto}
+  .cx-dispatch[hidden]{display:none}
+  .dp-head{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; border:1px solid rgba(125,255,180,.3); background:rgba(5,30,20,.62)}
+  .dp-tag{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:9.5px; font-weight:800; letter-spacing:.12em; color:#7fe9b0}
+  .dp-title{margin:3px 0 0; font-size:18px; font-weight:900; letter-spacing:-.01em; color:#f0fff8}
+  .dp-status{display:inline-flex; align-items:center; padding:5px 10px; border-radius:999px; border:1px solid rgba(125,255,180,.35); background:rgba(6,30,20,.7); font-size:11px; font-weight:800; color:#bfe8d4; white-space:nowrap}
+  .dp-status.armed{border-color:#ff8a8a; background:rgba(150,20,20,.6); color:#fff0ee; box-shadow:0 0 16px rgba(255,60,60,.35)}
+  .dp-sample{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border-radius:12px; border:1px dashed rgba(255,196,110,.42); background:rgba(10,20,14,.6)}
+  .dp-unknown{font-size:11px; font-weight:800; color:#ffd699}
+  .dp-note{margin:0; font-size:12px; line-height:1.55; color:#a9cfbc}
+  .dp-wait{margin:0; padding:18px 12px; text-align:center; font-size:13px; line-height:1.55; color:#bfe8d4; border:1px dashed rgba(125,255,180,.3); border-radius:12px; background:rgba(5,24,16,.5)}
+  .dp-picks{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .dp-pick{display:flex; flex-direction:column; gap:4px; text-align:left; padding:14px 14px; border-radius:14px; cursor:pointer;
+    border:1px solid rgba(125,255,180,.28); background:rgba(6,34,22,.65); color:#d9ffe9; transition:background .15s, border-color .15s, box-shadow .15s}
+  .dp-pick b{font-size:16px; font-weight:900; line-height:1.25}
+  .dp-pick span{font-size:11.5px; line-height:1.35; color:#9ccfb6}
+  .dp-pick:hover{filter:brightness(1.12)}
+  .dp-pick:focus-visible{outline:2px solid #7dffb4; outline-offset:2px}
+  #dispPickSend.on{border-color:#6dffb0; background:linear-gradient(180deg,#1c7c54,#0b4a31); color:#f2fff9; box-shadow:0 0 18px rgba(90,255,160,.24)}
+  #dispPickReturn.on{border-color:#ffb454; background:linear-gradient(180deg,#8a5214,#4d2c08); color:#fff3dc; box-shadow:0 0 18px rgba(255,170,70,.24)}
+  .dp-reserved{padding:8px 12px; border-radius:10px; background:rgba(4,12,8,.55); border:1px solid rgba(125,255,180,.16); font-size:12px; color:#bfe8d4}
+  .dp-reserved b{color:#ffe0ad}
+  .dp-actions{display:flex; flex-direction:column; gap:8px}
+  .dp-actions .wk-row{gap:8px}
+  .cx-dispatch .sn-box{background:rgba(6,20,14,.65); border-color:rgba(255,196,110,.26)}
+  .cx-dispatch .sn-head{display:flex}
+  .cx-dispatch .sn-read{flex-wrap:wrap}
+
+  @media (max-width:760px){
+    .il-badge{font-size:8.5px; padding:3px 7px}
+    .bl-label{font-size:8.5px; padding:3px 6px}
+    .bl-mini{font-size:8.5px; padding:3px 6px}
+    .btn-live .bl-lid{font-size:0}
+    .main-toast{top:92px; font-size:12px; padding:9px 13px}
+    .mr-ov{padding:10px}
+    .mr-card{padding:10px; border-radius:14px; gap:8px}
+    .dp-head{padding:8px 10px}
+    .dp-title{font-size:15px}
+    .dp-status{font-size:10px; padding:4px 8px}
+    .dp-pick{padding:10px 9px}
+    .dp-pick b{font-size:13px}
+    .dp-pick span{font-size:10px}
+    .dp-note{font-size:11px}
+    .dp-actions .wk-btn{padding:11px 10px; font-size:12px}
+  }
+
   noscript{position:fixed; inset:0; display:grid; place-items:center; background:#070905; z-index:99; padding:24px; text-align:center}
 </style>
 </head>
@@ -949,6 +1461,20 @@
       <img class="room" id="roomImg" src="assets/booth-front.webp" width="1344" height="756" alt="1인칭 2D 레트로 격리 검사실 정면 일러스트: 책상 위 빈티지 현미경과 안전 커버가 덮인 붉은 버튼, 왼쪽 벽 철제 샘플 투입구, 오른쪽 벽 반송 슈트와 경고등, 앞벽의 근무수칙 체크보드와 미생물 도감 CRT 모니터" draggable="false" />
       <div class="hotspots" id="hotspots"></div>
       <div class="marks" id="marks" aria-hidden="true"></div>
+      <!-- 메인 화면 즉시 조작 오버레이: 투입구 수령 배지 + 정체불명 버튼 안전뚜껑/붉은 버튼 -->
+      <div class="intake-live" id="intakeLive" aria-hidden="true">
+        <span class="il-badge" id="intakeBadge">샘플 대기</span>
+      </div>
+      <div class="btn-live" id="btnLive">
+        <button type="button" class="bl-lid" id="ubCover" aria-label="투명 안전뚜껑" aria-expanded="false"><span class="bl-lid-txt">SAFETY COVER</span></button>
+        <span class="bl-ring" aria-hidden="true"></span>
+        <button type="button" class="bl-press" id="ubPress" aria-label="정체불명의 비상 버튼" aria-pressed="false" disabled><span>비상</span></button>
+        <div class="bl-label" id="blLabel" aria-live="polite"></div>
+        <div class="bl-actions" id="blActions" aria-hidden="true">
+          <button type="button" class="bl-mini" id="ubQuick">버튼+반송 제출</button>
+          <button type="button" class="bl-mini ghost" id="ubRelease">해제</button>
+        </div>
+      </div>
     </div>
     <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
     <p class="hint" id="hint"><b>기구를 클릭</b>하면 그 자리로 확대돼요. 아래 탭으로 6개 설비를 바로 오가고, <b>ESC</b>로 방 전체로 돌아와요.</p>
@@ -987,8 +1513,10 @@
         <span class="cx-en">CRT MICROBE CODEX</span>
         <span class="cx-draft">도감 초안 (수정 가능)</span>
         <button class="cx-sample" id="cxSample" type="button" hidden></button>
+        <span class="fs-day" id="cxDay">1일차 · 0/5</span>
       </div>
-      <button class="cx-back" id="cxBack" type="button">← 방 전체로</button>
+      <nav class="fs-quick cx-quick" id="cxQuick" aria-label="다른 설비로 전환"></nav>
+      <button class="cx-back fs-back" id="cxBack" type="button">← 검사실</button>
     </div>
     <div class="cx-tabs" role="tablist" aria-label="도감 카테고리">
       <button class="cx-tab" id="cxTabSend" type="button" role="tab" data-cat="send" aria-selected="true">
@@ -996,6 +1524,9 @@
       </button>
       <button class="cx-tab" id="cxTabReturn" type="button" role="tab" data-cat="return" aria-selected="false">
         <span>오발송 미생물 [반송할 것]</span><span class="cnt" id="cxCntReturn">5</span>
+      </button>
+      <button class="cx-tab cx-tab-dispatch" id="cxTabDispatch" type="button" role="tab" data-cat="dispatch" aria-selected="false">
+        <span>판정 · 전송 사이트</span><span class="cnt" aria-hidden="true">↔</span>
       </button>
     </div>
     <div class="cx-body">
@@ -1025,9 +1556,51 @@
         <div class="cx-send" id="cxSend"></div>
         <p class="cx-foot">※ 도감 초안 — 종 이름·특징은 코드 상단 MICROBE_CODEX 배열에서 수정할 수 있어요.</p>
       </div>
+      <div class="cx-dispatch" id="cxDispatch" hidden></div>
     </div>
+    <div class="cx-bot"><span class="cx-bot-hint">← → 방향키로 종 이동 · ESC 또는 ← 검사실로 복귀 · 상단 탭으로 다른 설비로 전환</span></div>
   </section>
 
+  <!-- 일반 설비 전체 화면 전용 뷰 (투입구 · 반송구 · 버튼 · 수칙) -->
+  <section class="wk-full" id="wkFull" aria-label="설비 작업 화면" aria-hidden="true">
+    <header class="wkf-top">
+      <div class="wkf-top-l">
+        <span class="wkf-ico" id="wkfIco" aria-hidden="true">📥</span>
+        <span class="wkf-title" id="wkfTitle">샘플 투입구</span>
+        <span class="fs-day" id="wkfDay">1일차 · 0/5</span>
+        <span class="wkf-sample" id="wkfSample">샘플 대기</span>
+      </div>
+      <nav class="fs-quick wkf-quick" id="wkfQuick" aria-label="다른 설비로 전환"></nav>
+      <button type="button" class="fs-back wkf-back" id="wkfBack">← 검사실</button>
+    </header>
+    <div class="wkf-stage" id="wkfStage">
+      <div class="wkf-card" id="wkfCard"></div>
+    </div>
+    <footer class="wkf-bot" id="wkfBot">
+      <span class="wkf-hint" id="wkfHint"></span>
+    </footer>
+  </section>
+
+  <!-- 현미경 전체 화면 관찰 뷰 (방 일러스트를 완전히 덮는 불투명 접안렌즈 화면) -->
+  <section class="mx-full" id="mxFull" aria-label="현미경 관찰 화면" aria-hidden="true">
+    <header class="mx-top">
+      <div class="mx-top-l">
+        <span class="mx-brand"><span aria-hidden="true">🔬</span> 현미경 관찰</span>
+        <span class="mx-sample-chip" id="mxSampleChip">샘플 대기 중</span>
+        <span class="mx-pow" id="mxPower">×1</span>
+        <span class="fs-day" id="mxDay">1일차 · 0/5</span>
+      </div>
+      <nav class="mx-quick fs-quick" id="mxQuick" aria-label="다른 설비로 전환"></nav>
+      <button type="button" class="mx-back fs-back" id="mxBack">← 검사실</button>
+    </header>
+    <div class="mx-stage" id="mxStageWrap">
+      <div class="mx-mid" id="mxStageArea"></div>
+    </div>
+    <footer class="mx-bot" id="mxBot"></footer>
+  </section>
+
+  <div class="main-toast" id="mainToast" role="status" aria-live="polite"></div>
+  <div class="mr-ov" id="mainResult" role="dialog" aria-modal="true" aria-label="판정 결과" hidden></div>
   <div class="end-ov" id="endOv" role="dialog" aria-modal="true" aria-label="근무 결과" hidden></div>
 </div>
 
@@ -1132,7 +1705,43 @@
   const pCount = document.getElementById('pCount');
   const pDesc = document.getElementById('pDesc');
   const pWork = document.getElementById('pWork');
-  const baseTitle = document.title;
+  const mxFullEl = document.getElementById('mxFull');
+  const mxBackEl = document.getElementById('mxBack');
+  const mxQuickEl = document.getElementById('mxQuick');
+  const mxStageAreaEl = document.getElementById('mxStageArea');
+  const mxBotEl = document.getElementById('mxBot');
+  const mxSampleChipEl = document.getElementById('mxSampleChip');
+  const mxPowerEl = document.getElementById('mxPower');
+  const pDetailEl = document.querySelector('.p-detail');
+  const wkFullEl = document.getElementById('wkFull');
+  const wkfBackEl = document.getElementById('wkfBack');
+  const wkfQuickEl = document.getElementById('wkfQuick');
+  const wkfCardEl = document.getElementById('wkfCard');
+  const wkfIcoEl = document.getElementById('wkfIco');
+  const wkfTitleEl = document.getElementById('wkfTitle');
+  const wkfSampleEl = document.getElementById('wkfSample');
+  const wkfHintEl = document.getElementById('wkfHint');
+  const cxQuickEl = document.getElementById('cxQuick');
+  const mxDayEl = document.getElementById('mxDay');
+  const wkfDayEl = document.getElementById('wkfDay');
+  const cxDayEl = document.getElementById('cxDay');
+  const mainToastEl = document.getElementById('mainToast');
+  const mainResultEl = document.getElementById('mainResult');
+  const intakeLiveEl = document.getElementById('intakeLive');
+  const intakeBadgeEl = document.getElementById('intakeBadge');
+  const btnLiveEl = document.getElementById('btnLive');
+  const blLabelEl = document.getElementById('blLabel');
+  const blActionsEl = document.getElementById('blActions');
+  const ubCoverEl = document.getElementById('ubCover');
+  const ubPressEl = document.getElementById('ubPress');
+  const ubQuickEl = document.getElementById('ubQuick');
+  const ubReleaseEl = document.getElementById('ubRelease');
+  let mxPowerBadgeEl = null;
+  let camTimer = 0;
+  let hostTimer = 0;
+  let toastTimer = 0;
+  const WORK_IDS = ['intake', 'return', 'button', 'rules'];
+  const baseTitle = document.title; 
 
   /* ============================================================
      미생물 도감 CRT 모니터 — 2카테고리 도감 (초안 데이터 + 실시간 Canvas)
@@ -1293,7 +1902,10 @@
   const cxCmpBtn = document.getElementById('cxCmpBtn'), cxCmpDiff = document.getElementById('cxCmpDiff');
   const cxSend = document.getElementById('cxSend');
   const cxTabSend = document.getElementById('cxTabSend'), cxTabReturn = document.getElementById('cxTabReturn');
+  const cxTabDispatch = document.getElementById('cxTabDispatch');
+  const cxDispatchEl = document.getElementById('cxDispatch');
   const cxBack = document.getElementById('cxBack');
+  let dispatchChoice = null;   // 모니터 판정 사이트 예약: 'send' | 'return' | null
   document.getElementById('cxCntSend').textContent = MICROBE_CODEX.filter(function(m){ return m.status === 'send'; }).length;
   document.getElementById('cxCntReturn').textContent = MICROBE_CODEX.filter(function(m){ return m.status === 'return'; }).length;
 
@@ -2066,6 +2678,53 @@
   function cxUpdateTabs(){
     cxTabSend.setAttribute('aria-selected', cxCat === 'send' ? 'true' : 'false');
     cxTabReturn.setAttribute('aria-selected', cxCat === 'return' ? 'true' : 'false');
+    if (cxTabDispatch) cxTabDispatch.setAttribute('aria-selected', cxCat === 'dispatch' ? 'true' : 'false');
+    const isDisp = cxCat === 'dispatch';
+    if (cxList) cxList.hidden = isDisp;
+    if (cxDetail) cxDetail.hidden = isDisp;
+    if (cxDispatchEl) cxDispatchEl.hidden = !isDisp;
+  }
+  function renderDispatch(){
+    if (!cxDispatchEl) return;
+    if (cxCat !== 'dispatch') { cxDispatchEl.innerHTML = ''; return; }
+    const lab = sample ? sampleLabel(sample) : '';
+    const armed = buttonArmed;
+    const choice = dispatchChoice;
+    const reserved = armed ? '버튼 + 반송 (비상 버튼 무장)' : (choice === 'return' ? '반송' : (choice === 'send' ? '넘기기 (보내기)' : '미예약 — 반송구 클릭 시 넘기기 (보내기)'));
+    let html = '<div class="dp-head">' +
+      '<div><span class="dp-tag">INTERNAL RELAY TERMINAL</span><h3 class="dp-title">내부 접수망 — 반송 / 넘기기</h3></div>' +
+      '<span class="dp-status' + (armed ? ' armed' : '') + '" id="dpArmedStatus">' + (armed ? '비상 버튼 무장 중' : '비상 버튼 미무장') + '</span>' +
+    '</div>';
+    if (!sample) {
+      html += '<p class="dp-wait" id="dpWait">샘플 대기 중 — 메인 화면의 샘플 투입구를 눌러 샘플을 받으세요.</p>' +
+        '<div class="dp-actions"><button type="button" class="wk-btn primary" id="dispGoIntake">메인 화면에서 샘플 받기</button></div>';
+    } else {
+      html += '<div class="dp-sample"><span class="wk-tag">현재 샘플</span><b class="wk-code">샘플 ' + lab + '</b><span class="dp-unknown">미확인</span></div>' +
+        '<p class="dp-note">판정을 예약해 두면 메인 화면의 <b>반송구</b>를 눌렀을 때 그 판정으로 즉시 제출돼요. 비상 버튼이 무장되어 있으면 반송구 클릭 시 <b>버튼 + 반송</b>으로 처리됩니다.</p>' +
+        '<div class="dp-picks">' +
+          '<button type="button" class="dp-pick' + (choice === 'send' ? ' on' : '') + '" id="dispPickSend" aria-pressed="' + (choice === 'send' ? 'true' : 'false') + '"><b>넘기기 (보내기)</b><span>구역 담당 미생물 통과</span></button>' +
+          '<button type="button" class="dp-pick' + (choice === 'return' ? ' on' : '') + '" id="dispPickReturn" aria-pressed="' + (choice === 'return' ? 'true' : 'false') + '"><b>반송</b><span>오발송 미생물 반송</span></button>' +
+        '</div>' +
+        '<div class="dp-reserved">예약된 판정: <b id="dpReserved">' + reserved + '</b></div>' +
+        '<div class="dp-actions">' +
+          (armed ? '<button type="button" class="wk-btn unknown" id="wkBtnReturn">버튼 + 반송 즉시 제출</button>' : '') +
+          '<div class="wk-row">' +
+            '<button type="button" class="wk-btn send" id="wkSend">넘기기 (보내기) 즉시 제출</button>' +
+            '<button type="button" class="wk-btn return" id="wkReturn">반송 즉시 제출</button>' +
+          '</div>' +
+          '<button type="button" class="wk-btn primary" id="dispSubmit">선택한 판정으로 지금 제출</button>' +
+        '</div>' +
+        serialBlockHTML();
+    }
+    cxDispatchEl.innerHTML = html;
+    on('dispPickSend', 'click', function(){ dispatchChoice = 'send'; renderDispatch(); });
+    on('dispPickReturn', 'click', function(){ dispatchChoice = 'return'; renderDispatch(); });
+    on('dispSubmit', 'click', function(){ if (!sample || overlay) return; var act = buttonArmed ? 'buttonReturn' : (dispatchChoice || 'send'); dispatchChoice = null; judge(act); });
+    on('wkSend', 'click', function(){ if (!sample || overlay) return; dispatchChoice = null; judge('send'); });
+    on('wkReturn', 'click', function(){ if (!sample || overlay) return; dispatchChoice = null; judge('return'); });
+    on('wkBtnReturn', 'click', function(){ if (!sample || overlay) return; dispatchChoice = null; judge('buttonReturn'); });
+    on('dispGoIntake', 'click', function(){ goBack(); setTimeout(mainIntakeClick, 30); });
+    on('btnScan', 'click', startSerialScan);
   }
   function cxRenderDetail(){
     const m = CX_BY_CODE[cxSel];
@@ -2117,8 +2776,11 @@
   }
   function cxSetCat(cat){
     if (cxCat === cat) return;
+    const prev = cxCat;
     cxCat = cat;
     cxCompare = false;
+    if (cat === 'dispatch') { cxUpdateTabs(); renderDispatch(); return; }
+    if (prev === 'dispatch' && cxDispatchEl) cxDispatchEl.innerHTML = '';
     const first = MICROBE_CODEX.find(function(m){ return m.status === cat; });
     cxSel = first ? first.code : cxSel;
     cxUpdateTabs();
@@ -2126,6 +2788,7 @@
     cxRenderDetail();
   }
   function cxCycle(dir){
+    if (cxCat === 'dispatch') return;
     const arr = MICROBE_CODEX.filter(function(m){ return m.status === cxCat; });
     let i = arr.findIndex(function(m){ return m.code === cxSel; });
     i = (i + dir + arr.length) % arr.length;
@@ -2148,6 +2811,7 @@
     cxUpdateTabs();
     cxRenderList();
     cxRenderDetail();
+    renderDispatch();
     cxUpdateSampleChip();
     cxResize();
     if (!cxRunning) {
@@ -2161,9 +2825,15 @@
     if (cxRaf) cancelAnimationFrame(cxRaf);
     cxRaf = 0;
     cxEl.setAttribute('aria-hidden', 'true');
+    if (cxDispatchEl) cxDispatchEl.innerHTML = '';
+    cxCat = 'send';
+    if (cxTabDispatch) cxTabDispatch.setAttribute('aria-selected', 'false');
+    if (cxList) cxList.hidden = false;
+    if (cxDetail) cxDetail.hidden = false;
   }
   cxTabSend.addEventListener('click', function(){ cxSetCat('send'); });
   cxTabReturn.addEventListener('click', function(){ cxSetCat('return'); });
+  if (cxTabDispatch) cxTabDispatch.addEventListener('click', function(){ cxSetCat('dispatch'); });
   cxBack.addEventListener('click', function(){ if (current) goBack(); });
   cxCmpBtn.addEventListener('click', function(){
     cxCompare = !cxCompare;
@@ -2244,13 +2914,18 @@
   function setMxZoom(z){
     mxZoom = z;
     mxClampPan();
-    Array.prototype.forEach.call(pWork.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
+    Array.prototype.forEach.call(mxBotEl.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
       const on = parseInt(btn.dataset.zoom, 10) === z;
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    const pw = document.getElementById('mxPower'); if (pw) pw.textContent = '×' + z;
+    if (mxPowerEl) mxPowerEl.textContent = '×' + z;
+    if (mxPowerBadgeEl) mxPowerBadgeEl.textContent = '×' + z;
     const h = document.getElementById('mxHint'); if (h) h.textContent = mxHintText();
+  }
+  function mxResetView(){
+    mxPan.x = 0; mxPan.y = 0;
+    mxDrag = null;
   }
   function mxDraw(ctx, W, H, t, code){
     if (!W || !H) return;
@@ -2505,6 +3180,7 @@
     result = null;
     coverOpen = false;
     buttonArmed = false;
+    dispatchChoice = null;
     mxZoom = 1;
     mxPan.x = 0; mxPan.y = 0;
     return sample;
@@ -2625,6 +3301,7 @@
   }
   function judge(action){
     if (!sample || overlay) return;
+    dispatchChoice = null;
     const sp = SPECIES[sample.code];
     const exp = expectedAction(sp);
     const ok = action === exp;
@@ -2697,6 +3374,7 @@
       beep(ok ? 1240 : 220, ok ? 0.09 : 0.24);
     }
     refreshAll();
+    if (!overlay) showResultModal();
   }
 
   /* ============================================================
@@ -2706,6 +3384,7 @@
 
   function setOverlay(ov){
     overlay = ov;
+    if (ov) hideResultModal();
     updateHud();
     renderOverlay();
   }
@@ -2716,6 +3395,8 @@
     result = null;
     coverOpen = false;
     buttonArmed = false;
+    dispatchChoice = null;
+    hideResultModal();
     mxStop();
   }
 
@@ -2727,8 +3408,8 @@
     clearTransient();
     overlay = null;
     renderOverlay();
+    if (current) goBack();
     refreshAll();
-    select('intake');
   }
 
   function retryDay(){
@@ -2904,12 +3585,116 @@
   function quickReturn(){
     if (!buttonArmed || !sample) return;
     judge('buttonReturn');
-    select('return');
   }
 
+  /* ---------- 메인 화면 즉시 조작 (투입구 · 비상 버튼 · 반송구) ---------- */
+  function showToast(msg, kind){
+    if (!mainToastEl) return;
+    mainToastEl.textContent = msg;
+    mainToastEl.dataset.kind = kind || 'info';
+    mainToastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ mainToastEl.classList.remove('show'); }, 2400);
+  }
+  function flashIntake(){
+    if (!intakeLiveEl) return;
+    intakeLiveEl.classList.remove('flash');
+    void intakeLiveEl.offsetWidth;
+    intakeLiveEl.classList.add('flash');
+  }
+  function updateMainCtl(){
+    if (intakeBadgeEl) intakeBadgeEl.textContent = sample ? ('샘플 ' + sampleLabel(sample) + ' 수령 완료') : '샘플 대기';
+    if (intakeLiveEl) intakeLiveEl.classList.toggle('has', !!sample);
+    if (btnLiveEl) {
+      btnLiveEl.classList.toggle('open', !!coverOpen);
+      btnLiveEl.classList.toggle('armed', !!buttonArmed);
+    }
+    if (blLabelEl) blLabelEl.textContent = buttonArmed ? '비상 반송 대기 — 반송구에 넣기' : (coverOpen ? '뚜껑 열림 — 다시 눌러 가동' : '');
+    if (blActionsEl) blActionsEl.setAttribute('aria-hidden', buttonArmed ? 'false' : 'true');
+    if (ubCoverEl) ubCoverEl.setAttribute('aria-expanded', coverOpen ? 'true' : 'false');
+    if (ubPressEl) {
+      ubPressEl.disabled = !coverOpen;
+      ubPressEl.setAttribute('aria-pressed', buttonArmed ? 'true' : 'false');
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.hotspot[data-id="button"]'), function(hs){
+      hs.setAttribute('aria-label', buttonArmed ? '비상 버튼 해제' : (coverOpen ? '정체불명의 버튼 — 비상 버튼 누르기' : '정체불명의 버튼 — 안전뚜껑 열기'));
+    });
+    app.classList.toggle('is-cover-open', !!coverOpen);
+  }
+  function mainIntakeClick(){
+    if (overlay || current) return;
+    if (sample) { showToast('이미 샘플 ' + sampleLabel(sample) + ' 수령 중'); return; }
+    if (dayLog.length >= SAMPLES_PER_DAY) {
+      if (result) showResultModal();
+      else showToast('이번 일차 샘플을 모두 처리했어요 — 일차 마감을 확인하세요');
+      return;
+    }
+    const s = receiveSample();
+    if (s) {
+      beep(1040, 0.06);
+      flashIntake();
+      showToast('샘플 ' + sampleLabel(s) + ' 수령 완료 — 현미경으로 관찰하세요', 'ok');
+    }
+  }
+  function mainButtonAdvance(){
+    if (overlay || current) return;
+    if (!coverOpen) { openCover(); beep(620, 0.05); showToast('안전뚜껑 열림 — 다시 눌러 비상 버튼 가동'); return; }
+    if (!buttonArmed) { pressButton(); showToast('비상 버튼 눌림 — 비상 반송 대기 (반송구 클릭)', 'warn'); return; }
+    releaseButton(); showToast('비상 버튼 해제됨');
+  }
+  function mainReturnClick(){
+    if (overlay) return;
+    if (current) return;
+    if (!sample) { showToast('투입구에서 먼저 샘플을 받으세요', 'warn'); beep(240, 0.08); return; }
+    const action = buttonArmed ? 'buttonReturn' : (dispatchChoice === 'return' ? 'return' : 'send');
+    dispatchChoice = null;
+    judge(action);
+  }
+  function hideResultModal(){
+    if (mainResultEl) { mainResultEl.hidden = true; mainResultEl.innerHTML = ''; }
+  }
+  function resultCardInnerHTML(){
+    if (!result) return '';
+    const cls = result.ok ? 'ok' : 'wrong';
+    const verdict = result.ok ? '정확' : (result.memo ? '오판(절차 착오)' : '오판');
+    return '<div class="wk-result ' + cls + '" id="resultCard">' +
+      '<div class="wr-head"><span class="wr-verdict">' + verdict + '</span>' +
+        '<span class="wr-act">선택: ' + result.actionLabel + '</span></div>' +
+      '<p class="wr-ident"><b>' + result.code + '</b> ' + result.name + '</p>' +
+      '<p class="wr-diff">' + result.diff + '</p>' +
+      (result.trick ? '<p class="wr-trick" id="wrTrick">' + result.trick + '</p>' : '<p class="wr-serial" id="wrSerial">' + (result.serialNote || '') + '</p>') +
+      '<p class="wr-why">' + result.why + '</p>' +
+    '</div>';
+  }
+  function showResultModal(){
+    if (!result || !mainResultEl || overlay) return;
+    const dayDone = dayLog.length >= SAMPLES_PER_DAY;
+    mainResultEl.innerHTML = '<div class="mr-card">' + resultCardInnerHTML() +
+      '<div class="mr-actions">' +
+        (dayDone
+          ? '<button type="button" class="wk-btn primary" id="wkNext">' + day + '일차 마감 · 정산 보기</button>'
+          : '<button type="button" class="wk-btn primary" id="wkNext">다음 샘플 받기</button>' +
+            '<button type="button" class="wk-btn ghost" id="resultClose">닫기</button>') +
+      '</div></div>';
+    mainResultEl.hidden = false;
+    on('wkNext', 'click', function(){
+      hideResultModal();
+      if (dayDone) { finalizeDay(); return; }
+      if (current) goBack();
+      const s = receiveSample();
+      if (s) { flashIntake(); showToast('샘플 ' + sampleLabel(s) + ' 수령 완료 — 현미경으로 관찰하세요', 'ok'); }
+    });
+    on('resultClose', 'click', hideResultModal);
+  }
+
+  function fsDayText(){ return day + '일차 · ' + dayLog.length + '/' + SAMPLES_PER_DAY; }
   function updateHud(){
     const hd = document.getElementById('hudDayText');
-    if (hd) hd.textContent = day + '일차 · ' + dayLog.length + '/' + SAMPLES_PER_DAY;
+    if (hd) hd.textContent = fsDayText();
+    if (mxDayEl) mxDayEl.textContent = fsDayText();
+    if (wkfDayEl) wkfDayEl.textContent = fsDayText();
+    if (cxDayEl) cxDayEl.textContent = fsDayText();
+    if (wkfSampleEl) wkfSampleEl.textContent = sample ? (sampleLabel(sample) + ' · 미확인') : '샘플 대기';
     const hdp = document.getElementById('hudDay');
     if (hdp) hdp.classList.toggle('has-sample', dayLog.length >= SAMPLES_PER_DAY);
     const hs = document.getElementById('hudSample');
@@ -2923,6 +3708,7 @@
     app.classList.toggle('is-armed', buttonArmed);
     document.getElementById('hudScoreText').innerHTML =
       '<span class="sc-ok">정확 ' + stats.ok + '</span> · <span class="sc-no">오판 ' + stats.wrong + '</span>';
+    updateMainCtl();
   }
   function cxUpdateSampleChip(){
     const chip = document.getElementById('cxSample');
@@ -2939,6 +3725,7 @@
     updateHud();
     cxUpdateSampleChip();
     if (current) renderWork();
+    if (current === 'monitor' && cxCat === 'dispatch') renderDispatch();
   }
 
   /* ---------- 설비별 작업 패널 ---------- */
@@ -2990,44 +3777,50 @@
   function renderMicroscope(){
     if (!sample) {
       mxStop();
-      pWork.innerHTML = '<div class="wk-empty"><p>샘플 투입구에서 먼저 샘플을 받아 주세요.</p>' +
-        '<button type="button" class="wk-btn primary" id="wkGoIntake">샘플 투입구로 가기</button></div>';
+      mxCv = null; mxCtx = null; mxPowerBadgeEl = null;
+      pWork.innerHTML = '<p class="wk-note">샘플 대기 중 — 투입구에서 수령</p>';
+      if (mxSampleChipEl) mxSampleChipEl.textContent = '샘플 대기 중';
+      if (mxPowerEl) mxPowerEl.hidden = true;
+      mxStageAreaEl.innerHTML =
+        '<div class="mx-wait" id="mxWait">' +
+          '<div class="mx-wait-ico" aria-hidden="true">🔬</div>' +
+          '<h2 class="mx-wait-title">샘플 대기 중 — 투입구에서 수령</h2>' +
+          '<p class="mx-wait-desc">샘플 투입구에서 슬라이드를 받으면 이 화면 가득 미생물 관찰이 열려요.</p>' +
+          '<button type="button" class="wk-btn primary mx-wait-btn" id="wkGoIntake">샘플 투입구로 가기</button>' +
+        '</div>';
+      mxBotEl.innerHTML = '<p class="mx-hint" id="mxHint">샘플을 받으면 1× / 2× / 4× 배율로 관찰할 수 있어요.</p>';
       on('wkGoIntake', 'click', function(){ select('intake'); });
       return;
     }
     const lab = sampleLabel(sample);
-    pWork.innerHTML =
-      '<div class="mx-wrap">' +
-        '<canvas id="microCanvas" class="mx-canvas" aria-label="현미경 실시간 관찰 화면"></canvas>' +
+    pWork.innerHTML = '<p class="wk-note">샘플 ' + lab + ' · 미확인 — 전체 화면 관찰 중</p>';
+    if (mxSampleChipEl) mxSampleChipEl.textContent = '샘플 ' + lab + ' · 미확인';
+    if (mxPowerEl) { mxPowerEl.hidden = false; mxPowerEl.textContent = '×' + mxZoom; }
+    mxStageAreaEl.innerHTML =
+      '<div class="mx-lens" id="mxLens">' +
+        '<div class="mx-scope">' +
+          '<canvas id="microCanvas" class="mx-canvas" aria-label="현미경 실시간 관찰 화면"></canvas>' +
+        '</div>' +
         '<span class="mx-chip">샘플 ' + lab + ' · 미확인</span>' +
-        '<span class="mx-power" id="mxPower">×' + mxZoom + '</span>' +
-      '</div>' +
+        '<span class="mx-power" id="mxPowerBadge">×' + mxZoom + '</span>' +
+      '</div>';
+    mxBotEl.innerHTML =
       '<div class="mx-zoom" role="group" aria-label="현미경 배율">' +
         [1, 2, 4].map(function(z){
           return '<button type="button" class="wk-btn zoom' + (mxZoom === z ? ' on' : '') + '" data-zoom="' + z + '" aria-pressed="' + (mxZoom === z ? 'true' : 'false') + '">' + z + '×</button>';
         }).join('') +
       '</div>' +
-      '<p class="wk-note" id="mxHint">' + mxHintText() + '</p>' +
+      '<button type="button" class="wk-btn mx-center" id="mxReset" title="시야를 중앙으로">중앙</button>' +
       serialBlockHTML() +
-      '<div class="mx-tools">' +
-        '<button type="button" class="wk-btn ghost small" id="wkGoCodex">도감 열기</button>' +
-        '<button type="button" class="wk-btn ghost small" id="wkGoReturn3">반송구로 가기</button>' +
-      '</div>' +
-      '<details class="mx-memo"><summary>관찰 메모 체크 (선택)</summary>' +
-        '<label><input type="checkbox" data-memo="1"> 고유 구조(편모·섬모) 개수·끝 모양 확인</label>' +
-        '<label><input type="checkbox" data-memo="2"> 핵(대핵) 개수·위치·겹침 확인</label>' +
-        '<label><input type="checkbox" data-memo="3"> 몸 가장자리(외막·띠) 모양·대칭 확인</label>' +
-        '<label><input type="checkbox" data-memo="4"> 움직임 방향·주기 확인</label>' +
-        '<label><input type="checkbox" data-memo="5"> 도감과 나란히 대조해 보기</label>' +
-      '</details>';
+      '<p class="mx-hint" id="mxHint">' + mxHintText() + '</p>';
     mxCv = document.getElementById('microCanvas');
     mxCtx = mxCv ? mxCv.getContext('2d') : null;
+    mxPowerBadgeEl = document.getElementById('mxPowerBadge');
     mxState = { w: 0, h: 0, dpr: 0 };
-    Array.prototype.forEach.call(pWork.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
+    Array.prototype.forEach.call(mxBotEl.querySelectorAll('.mx-zoom .wk-btn'), function(btn){
       btn.addEventListener('click', function(){ setMxZoom(parseInt(btn.dataset.zoom, 10)); });
     });
-    on('wkGoCodex', 'click', function(){ select('monitor'); });
-    on('wkGoReturn3', 'click', function(){ select('return'); });
+    on('mxReset', 'click', mxResetView);
     on('btnScan', 'click', startSerialScan);
     mxBindPan();
     mxSetupCanvas();
@@ -3136,20 +3929,22 @@
         '<ol class="rp-list">' +
           '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">01</span><div>' +
             '<b>구역 담당 미생물 [보낼 것]</b>' +
-            '<span>→ 통과(<u>보내기</u>) 처리</span></div></li>' +
+            '<span>→ 통과(<u>보내기</u>) 처리 · 모니터 판정 사이트에서 <u>넘기기(보내기)</u> 예약 또는 즉시 제출</span></div></li>' +
           '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">02</span><div>' +
             '<b>오발송 미생물 [반송할 것]</b>' +
-            '<span>→ <u>반송구</u>로 일반 반송</span></div></li>' +
+            '<span>→ 모니터 <u>판정 · 전송 사이트</u>에서 <u>반송</u> 예약 또는 즉시 제출</span>' +
+            '<em>메인 화면 <u>반송구</u> 클릭 → 비상 버튼 무장 시 버튼+반송, 미무장 시 예약한 판정(없으면 넘기기)으로 즉시 제출</em></div></li>' +
           '<li><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">03</span><div>' +
             '<b>도감에 없는 정체불명의 미생물</b>' +
-            '<span>→ <u>정체불명의 버튼</u>을 누른 뒤 반송</span>' +
-            '<em>원래 종과 차이가 매우 미세하니 현미경 고배율로 대조</em></div></li>' +
+            '<span>→ 메인 화면 <u>정체불명의 버튼</u> 위치에서 ① <u>안전뚜껑 열기</u> ② <u>붉은 버튼 누르기(무장)</u> ③ <u>반송구 클릭</u></span>' +
+            '<em>원래 종과 차이가 매우 미세하니 현미경 고배율로 대조 · 모니터 판정 사이트에서도 버튼+반송 제출 가능</em></div></li>' +
           '<li class="warn"><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">04</span><div>' +
             '<b>일련번호 감식</b>' +
             '<span>도감 공식 번호와 <u>한 글자라도 틀리거나</u> <u>감식 불가</u>가 뜨면 → <u>정체불명</u>으로 보고 <u>정체불명의 버튼</u>을 누른 뒤 반송</span></div></li>' +
           '<li class="warn"><span class="rp-chk" aria-hidden="true">✓</span><span class="rp-num">05</span><div>' +
             '<b>근무 일정 및 해고 규정</b>' +
             '<span>총 <u>5일차</u>, 하루 <u>5개 샘플</u> 처리</span>' +
+            '<span>샘플 투입구 클릭 → 바로 샘플 수령 (이미 보유 중이면 안내)</span>' +
             '<span><u>정체불명</u> 오처리 시 → <u>즉시 게임오버</u></span>' +
             '<span><u>오발송</u> 통과 · <u>구역 담당</u> 반송 · <u>오발송</u>에 <u>비상 버튼</u> 오사용 시 → <u>일차 종료 후 해고</u></span></div></li>' +
         '</ol>'+
@@ -3173,6 +3968,8 @@
         statsAtDayStart: { ok: statsAtDayStart.ok, wrong: statsAtDayStart.wrong },
         coverOpen: coverOpen,
         buttonArmed: buttonArmed,
+        dispatchChoice: dispatchChoice,
+        resultModal: !!(mainResultEl && !mainResultEl.hidden),
         result: result ? {
           ok: result.ok, no: result.no, code: result.code, name: result.name, action: result.action,
           actionLabel: result.actionLabel, diff: result.diff, serialNote: result.serialNote, why: result.why,
@@ -3241,7 +4038,7 @@
         if (Z_ORDER[ins.id]) b.style.zIndex = Z_ORDER[ins.id];
         b.addEventListener('pointerenter', function(e){
           setHover(ins.id);
-          if (e.pointerType === 'mouse') showTip(ins, r);
+          if (e.pointerType === 'mouse' && ins.id !== 'button') showTip(ins, r);
         });
         b.addEventListener('pointerleave', function(){ setHover(null); hideTip(); });
         frag.appendChild(b);
@@ -3272,11 +4069,33 @@
         '<span class="tl tl-full">' + ins.tab + '</span>' +
         '<span class="tl tl-short">' + (ins.tabShort || ins.tab) + '</span>';
       t.addEventListener('click', function(){
+        if (ins.id === 'intake') { if (current) goBack(); mainIntakeClick(); return; }
+        if (ins.id === 'button') { if (current) goBack(); mainButtonAdvance(); return; }
+        if (ins.id === 'return') { if (current) goBack(); mainReturnClick(); return; }
         if (current === ins.id) goBack(); else select(ins.id);
       });
       dfrag.appendChild(t);
     });
     dock.appendChild(dfrag);
+
+    // 전체 화면 설비 상단 공통 빠른 전환 버튼 (6개 설비 전부)
+    [mxQuickEl, wkfQuickEl, cxQuickEl].forEach(function(navEl){
+      if (!navEl) return;
+      const qfrag = document.createDocumentFragment();
+      LIST.forEach(function(ins){
+        const q = document.createElement('button');
+        q.type = 'button';
+        q.className = 'fs-q';
+        q.dataset.id = ins.id;
+        q.title = ins.name + '로 전환';
+        const qlabel = ins.id === 'rules' ? '수칙' : (ins.tabShort || ins.tab);
+        q.innerHTML = '<span class="qi" aria-hidden="true">' + ins.icon + '</span>' +
+          '<span class="qtx">' + qlabel + '</span>';
+        q.addEventListener('click', function(){ if (current !== ins.id) select(ins.id); });
+        qfrag.appendChild(q);
+      });
+      navEl.appendChild(qfrag);
+    });
 
     // 모바일 기본 화면의 설비 목록(인덱스)
     const ifrag = document.createDocumentFragment();
@@ -3365,10 +4184,41 @@
     return clampView({ k: k, tx: tx, ty: ty });
   }
 
+  const WK_HINTS = {
+    intake: '샘플을 받으면 코드만 표시돼요. 현미경과 일련번호 감식으로 판별하세요.',
+    return: '현미경·감식 결과를 바탕으로 보내기 / 반송 / 버튼+반송을 고르세요.',
+    button: '안전 커버를 연 뒤 붉은 버튼을 누르세요. 정체불명이면 누른 채 즉시 반송하세요.',
+    rules: '근무수칙 01~05 — 필요 시 수칙을 더 추가할 수 있어요.'
+  };
+
+  function cameraViewFor(ins){
+    // 모든 설비로 카메라 줌인: 해당 설비 중심을 화면 쪽으로 당기며 확대한다.
+    const bb = unionBox(ins.regions);
+    const cx = ((bb.x + bb.w / 2) / 100) * base.w0;
+    const cy = ((bb.y + bb.h / 2) / 100) * base.h0;
+    const k = isMobile ? 2.4 : 2.6;
+    let tx = base.vw / 2 - base.ox - k * cx;
+    let ty = base.vh / 2 - base.oy - k * cy;
+    // 확대 중 방 이미지 바깥 빈 공간이 드러나지 않도록 클램프
+    tx = Math.max(base.vw - base.ox - k * base.w0, Math.min(-base.ox, tx));
+    ty = Math.max(base.vh - base.oy - k * base.h0, Math.min(-base.oy, ty));
+    return { k: k, tx: tx, ty: ty };
+  }
+
+  function anyFullscreen(){
+    return app.classList.contains('is-mxfull') || app.classList.contains('is-wkfull') || app.classList.contains('is-codex');
+  }
+  function moveDetailToWork(){
+    if (pDetailEl && wkfCardEl && pDetailEl.parentNode !== wkfCardEl) wkfCardEl.appendChild(pDetailEl);
+  }
+  function moveDetailBack(){
+    if (pDetailEl && pDetailEl.parentNode !== panel) panel.appendChild(pDetailEl);
+  }
+
   function applyView(animate){
     if (animate === false) scene.classList.add('no-anim');
     else scene.classList.remove('no-anim');
-    clampView(view);
+    if (!anyFullscreen()) clampView(view);
     scene.style.transform = 'translate3d(' + view.tx.toFixed(2) + 'px,' + view.ty.toFixed(2) + 'px,0) scale(' + view.k.toFixed(4) + ')';
     scene.style.setProperty('--k', view.k.toFixed(3));
     app.classList.toggle('is-zoomed', view.k > 1.02);
@@ -3392,6 +4242,9 @@
     pDesc.textContent = ins.desc;
     const i = LIST.findIndex(function(x){ return x.id === ins.id; });
     pCount.textContent = (i + 1) + ' / ' + LIST.length;
+    if (wkfIcoEl) wkfIcoEl.textContent = ins.icon;
+    if (wkfTitleEl) wkfTitleEl.textContent = ins.name;
+    if (wkfHintEl) wkfHintEl.textContent = WK_HINTS[ins.id] || '';
     document.title = ins.name + ' · 미생물 연구관찰실';
   }
 
@@ -3404,6 +4257,11 @@
       el.classList.toggle('on', on);
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    Array.prototype.forEach.call(document.querySelectorAll('.fs-q'), function(el){
+      const on = el.dataset.id === current;
+      el.classList.toggle('on', on);
+      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    });
   }
 
   function syncHash(){
@@ -3414,39 +4272,76 @@
   }
 
   function select(id, instant){
+    // 메인 화면에서 바로 처리하는 설비들 — 전용 전체 화면 없음
+    if (id === 'intake') { if (current) goBack(); mainIntakeClick(); return; }
+    if (id === 'button') { if (current) goBack(); return; }
+    if (id === 'return') { if (current) goBack(); mainReturnClick(); return; }
     const ins = BY_ID[id];
     if (!ins) return;
     hideTip();
+    const toMx = (id === 'microscope');
+    const toCodex = (id === 'monitor');
+    const toWk = (id === 'rules');
     current = id;
     app.classList.add('is-selected');
     app.dataset.current = id;
-    const wantCodex = (id === 'monitor');
-    app.classList.toggle('is-codex', wantCodex);
-    if (wantCodex) cxOpen(); else cxClose();
+    app.classList.toggle('is-codex', toCodex);
+    app.classList.toggle('is-mxfull', toMx);
+    app.classList.toggle('is-wkfull', toWk);
+    if (mxFullEl) mxFullEl.setAttribute('aria-hidden', toMx ? 'false' : 'true');
+    if (wkFullEl) wkFullEl.setAttribute('aria-hidden', toWk ? 'false' : 'true');
+    if (!toMx) { mxStageAreaEl.innerHTML = ''; mxBotEl.innerHTML = ''; mxPowerBadgeEl = null; }
+    if (toCodex) cxOpen(); else cxClose();
+    if (toWk) { clearTimeout(hostTimer); moveDetailToWork(); }
+    else {
+      clearTimeout(hostTimer);
+      hostTimer = setTimeout(function(){ if (!current || current !== 'rules') moveDetailBack(); }, 400);
+    }
     updatePanel(ins);
     renderWork();
     updateActive();
-    measure();               // 패널 내용이 바뀌면 무대 높이가 달라질 수 있어 다시 잰다
-    view = focusViewFor(ins);
+    measure();
+    // 어느 설비든 카메라가 해당 설비로 빨려 들어가며 전용 화면으로 크로스페이드
+    view = cameraViewFor(ins);
+    clearTimeout(camTimer);
+    scene.classList.add('cam-zoom');
     applyView(!instant);
+    camTimer = setTimeout(function(){ scene.classList.remove('cam-zoom'); }, 460);
     syncHash();
   }
 
   function goBack(){
     if (!current) return;
     hideTip();
+    const wasFs = anyFullscreen();
+    const wasMx0 = app.classList.contains('is-mxfull');
     current = null;
     app.classList.remove('is-selected');
     app.classList.remove('is-codex');
+    app.classList.remove('is-mxfull');
+    app.classList.remove('is-wkfull');
     app.dataset.current = '';
+    if (mxFullEl) mxFullEl.setAttribute('aria-hidden', 'true');
+    if (wkFullEl) wkFullEl.setAttribute('aria-hidden', 'true');
+    if (wasMx0) { mxStageAreaEl.innerHTML = ''; mxBotEl.innerHTML = ''; mxPowerBadgeEl = null; }
     cxClose();
+    if (app.classList.contains('is-wkfull') || wkFullEl) { /* rules p-detail returned after fade */ }
+    clearTimeout(hostTimer);
+    hostTimer = setTimeout(function(){ if (!current) moveDetailBack(); }, 400);
     mxStop();
     mxCv = null; mxCtx = null;
     document.title = baseTitle;
     updateActive();
     measure();
     view = { k: 1, tx: 0, ty: 0 };
-    applyView(true);
+    clearTimeout(camTimer);
+    if (wasFs) {
+      scene.classList.add('cam-zoom');
+      applyView(true);
+      camTimer = setTimeout(function(){ scene.classList.remove('cam-zoom'); }, 460);
+    } else {
+      applyView(true);
+    }
     syncHash();
   }
 
@@ -3502,12 +4397,44 @@
     const b = e.target.closest ? e.target.closest('.hotspot') : null;
     if (!b) return;
     if (Date.now() - lastDragEnd < 140) return;     // 드래그 끝의 클릭 무시
-    if (b.dataset.id === current) return;
-    select(b.dataset.id);
+    const id = b.dataset.id;
+    if (id === 'intake') { mainIntakeClick(); return; }
+    if (id === 'button') { mainButtonAdvance(); return; }
+    if (id === 'return') { mainReturnClick(); return; }
+    if (id === current) return;
+    select(id);
   });
 
   /* ---------- 버튼 ---------- */
   btnBack.addEventListener('click', goBack);
+  if (mxBackEl) mxBackEl.addEventListener('click', goBack);
+  if (wkfBackEl) wkfBackEl.addEventListener('click', goBack);
+  // 메인 화면 비상 버튼 직접 조작 (안전뚜껑 → 붉은 버튼 → 무장/해제)
+  if (ubCoverEl) ubCoverEl.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if (overlay || current) return;
+    if (!coverOpen) { openCover(); beep(620, 0.05); showToast('안전뚜껑 열림 — 다시 눌러 비상 버튼 가동'); }
+  });
+  if (ubPressEl) ubPressEl.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if (overlay || current) return;
+    if (!coverOpen) { showToast('먼저 안전뚜껑을 여세요', 'warn'); return; }
+    if (!buttonArmed) { pressButton(); showToast('비상 버튼 눌림 — 비상 반송 대기 (반송구 클릭)', 'warn'); }
+    else { releaseButton(); showToast('비상 버튼 해제됨'); }
+  });
+  if (ubReleaseEl) ubReleaseEl.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if (overlay || current) return;
+    if (buttonArmed) { releaseButton(); showToast('비상 버튼 해제됨'); }
+  });
+  if (ubQuickEl) ubQuickEl.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if (overlay || current) return;
+    if (!buttonArmed) return;
+    if (!sample) { showToast('투입구에서 먼저 샘플을 받으세요', 'warn'); return; }
+    dispatchChoice = null;
+    judge('buttonReturn');
+  });
 
   function setMarks(on){
     app.classList.toggle('show-marks', on);
@@ -3538,7 +4465,8 @@
   let rafId = 0;
   function relayout(){
     measure();
-    if (current) view = focusViewFor(BY_ID[current]);
+    if (current && anyFullscreen()) view = cameraViewFor(BY_ID[current]);
+    else if (current) view = focusViewFor(BY_ID[current]);
     else view = { k: 1, tx: 0, ty: 0 };
     applyView(false);
     hideTip();
