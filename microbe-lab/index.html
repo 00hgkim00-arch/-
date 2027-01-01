@@ -2569,7 +2569,11 @@
       if (action !== 'buttonReturn') instant = true;              // 정체불명 오처리 → 즉시 게임오버
     } else if (sp.status === 'return') {
       if (action === 'send') firedReason = '샘플 ' + padNo(no) + ' — 오발송(' + sp.code + ') 통과 처리';
-      else if (action === 'buttonReturn') memo = '오판(절차 착오) — 오발송에 버튼+반송 사용';  // 해고 사유 아님
+      else if (action === 'buttonReturn') {
+        // 결과 카드에는 오판(절차 착오)로만 표시하고, 일차 종료 후 해고 사유로도 기록
+        memo = '오판(절차 착오) — 오발송에 버튼+반송 사용';
+        firedReason = '샘플 ' + padNo(no) + ' — 오발송(' + sp.code + ')에 비상 버튼 오사용 반송';
+      }
     } else if (sp.status === 'send') {
       if (action === 'return') firedReason = '샘플 ' + padNo(no) + ' — 구역 담당(' + sp.code + ') 반송 처리';
       else if (action === 'buttonReturn') firedReason = '샘플 ' + padNo(no) + ' — 구역 담당(' + sp.code + ') 버튼+반송 처리';
@@ -2737,7 +2741,7 @@
         '<p class="end-lead">' + ov.day + '일차 근무 중 아래의 중대한 처리 오류가 확인되어 <b>해고</b>되었습니다.</p>' +
         '<ol class="end-reasons">' + ov.reasons.map(function(r){ return '<li>' + escHtml(r) + '</li>'; }).join('') + '</ol>' +
         '<div class="end-box">' + summaryRowsHTML(ov.log) + '</div>' +
-        '<p class="end-note">이번 일차 성적: 정확 ' + st.ok + ' · 오판 ' + st.wrong + ' — 오발송 통과와 구역 담당 반송은 일차가 끝날 때 해고로 이어집니다.</p>' +
+        '<p class="end-note">이번 일차 성적: 정확 ' + st.ok + ' · 오판 ' + st.wrong + ' — 오발송 통과 · 오발송에 비상 버튼 오사용 · 구역 담당 반송은 일차가 끝날 때 해고로 이어집니다.</p>' +
         '<div class="end-actions">' +
           '<button type="button" class="end-btn ghost" data-act="restart">처음부터 다시 (1일차)</button>' +
           '<button type="button" class="end-btn primary" data-act="retry">이 일차 다시</button>' +
@@ -3070,7 +3074,7 @@
             '<b>근무 일정 및 해고 규정</b>' +
             '<span>총 <u>5일차</u>, 하루 <u>5개 샘플</u> 처리</span>' +
             '<span><u>정체불명</u> 오처리 시 → <u>즉시 게임오버</u></span>' +
-            '<span><u>오발송</u> 통과 · <u>구역 담당</u> 반송 시 → <u>일차 종료 후 해고</u></span></div></li>' +
+            '<span><u>오발송</u> 통과 · <u>구역 담당</u> 반송 · <u>오발송</u>에 <u>비상 버튼</u> 오사용 시 → <u>일차 종료 후 해고</u></span></div></li>' +
         '</ol>'+
         '<p class="rp-foot">필요 시 수칙을 더 추가할 수 있어요</p>' +
       '</div>';
